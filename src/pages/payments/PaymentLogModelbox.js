@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock3,
   Copy,
   RotateCcw,
   ShieldAlert,

@@ -3,7 +3,6 @@ import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer } from 'rechart
 import {
   Download, PlusCircle, SlidersHorizontal, ChevronDown, ChevronUp, X,
   FileText, RefreshCw, MoreVertical, TrendingUp, Zap, Landmark, CreditCard, Wallet,
-  CheckCircle2, Circle,
 } from 'lucide-react';
 
 import DataTable from '../../components/table/DataTable';

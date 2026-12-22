@@ -28,9 +28,9 @@ const navigation = [
   label:"Dashaboard",
   icon: MdDashboard,
   children:[ 
-  { label: "Overview",  path: routePaths. OVERVIEW},
+  { label: "Overview",  path: routePaths.OVERVIEW},
    { label: "Analytics", path: routePaths.ANALYTICS },
-    { label: "Reports", path: routePaths. REPORTS },
+    { label: "Reports", path: routePaths.REPORTS },
    ]
   },
   {
@@ -105,7 +105,7 @@ const navigation = [
       { label: "Pending", path: routePaths.WITHDRAW_PENDING },
       { label: "Approved", path: routePaths.WITHDRAW_APPROVED },
       { label: "Rejected", path: routePaths.WITHDRAW_REJECTED },
-      { label: "Bankdetails", path: routePaths. WITHDRAW_BANKDETAILS },
+      { label: "Bankdetails", path: routePaths.WITHDRAW_BANKDETAILS },
     ],
   },
   {
@@ -163,7 +163,7 @@ const navigation = [
       { label: "Interest Categories", path: routePaths.INTEREST_CATEGORIES },
       { label: "Languages", path: routePaths.LANGUAGES },
        { label: "Life Style Categories", path: routePaths. LIFESTYLE_CATEGORIES },
-        { label: "Lifestyle", path: routePaths. LIFESTYLE},
+        { label: "Lifestyle", path: routePaths.LIFESTYLE},
     ],
   },
    {
@@ -171,10 +171,10 @@ const navigation = [
     icon: MdReport,
     children: [
       { label: "Revenue Reports", path: routePaths.REVENUE_REPORTS},
-      { label: "Rj Reports", path: routePaths. RJ_REPORTS},
-      { label: "Call Reports", path: routePaths. CALL_REPORTS },
-      { label: "Transaction Reports", path: routePaths. TRANSACTION_REPORTS },
-       { label: "User Reports", path: routePaths. USER_REPORTS },
+      { label: "Rj Reports", path: routePaths.RJ_REPORTS},
+      { label: "Call Reports", path: routePaths.CALL_REPORTS },
+      { label: "Transaction Reports", path: routePaths.TRANSACTION_REPORTS },
+       { label: "User Reports", path: routePaths.USER_REPORTS },
     ],
   },
   {
@@ -184,7 +184,7 @@ const navigation = [
       { label: "Active Users", path: routePaths.ACTIVE_USERS_LIVE },
       { label: "Active Calls", path: routePaths.ACTIVE_CALLS_LIVE },
       { label: "Server Status", path: routePaths.SERVER_STATUS },
-      { label: "Online Rj", path: routePaths.ONLINE_RJ },
+      { label: "Online Rj", path: routePaths.ONLINE_RJ_LIVE },
       { label: "Api Status", path: routePaths.API_STATUS },
     ],
   },

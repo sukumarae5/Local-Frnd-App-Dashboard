@@ -15,7 +15,6 @@ import {
   SignalHigh,
   TriangleAlert,
   Smartphone,
-  Wifi,
   CheckCircle2,
   LogIn,
   PhoneOff,

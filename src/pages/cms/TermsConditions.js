@@ -363,9 +363,10 @@ const TermsConditions = () => {
     [page]
   );
 
-  const revisionList = Array.isArray(revisions)
-    ? revisions
-    : [];
+   const revisionList = useMemo(
+    () => (Array.isArray(revisions) ? revisions : []),
+    [revisions]
+  );
 
   const filteredSections = useMemo(() => {
     const query = search.trim().toLowerCase();

@@ -10,7 +10,6 @@ import {
   Send,
   Mail,
   CircleDot,
-  CheckCircle2,
 } from "lucide-react";
 
 // ---------------------------------------------------------------------------
