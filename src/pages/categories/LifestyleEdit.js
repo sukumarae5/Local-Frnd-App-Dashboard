@@ -5,7 +5,7 @@ import {
   lifestyleFetchRequest,
   lifestyleUpdateRequest,
   lifestyleUpdateReset,
-} from "../../Features/LifeStyle/LifestyleAction";
+} from "../../features/LifeStyle/LifestyleAction";
 
 const LifestyleEdit = ({
   lifestyle,

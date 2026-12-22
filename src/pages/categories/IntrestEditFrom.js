@@ -17,7 +17,7 @@ import {
 import {
   interestEditRequest,
   interestEditReset,
-} from "../../Features/Interest/InterestAction";
+} from "../../features/Interest/InterestAction";
 
 
 const IntrestEditFrom = ({

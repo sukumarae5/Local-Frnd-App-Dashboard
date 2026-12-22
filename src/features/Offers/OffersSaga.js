@@ -12,7 +12,7 @@ import {
   EDITOFFERS,
   DELETEOFFERS,
   DASHBOARDOFFERS,
-} from "../../Api/OffersApi";
+} from "../../api/OffersApi";
 
 import {
   GET_OFFERS_REQUEST,
@@ -21,7 +21,7 @@ import {
   ADD_OFFER_REQUEST,
   EDIT_OFFER_REQUEST,
   DELETE_OFFER_REQUEST,
-} from "../../Features/Offers/Offers.Type";
+} from "./Offers.Type";
 
 import {
   getOffersSuccess,

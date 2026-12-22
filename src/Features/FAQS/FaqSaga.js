@@ -13,7 +13,7 @@ import {
   ADDCATEGORIESFAQ,
   EDITFAQ,
   DELETEFAQ,
-} from "../../Api/FaqApi";
+} from "../../api/FaqApi";
 
 import {
   FAQ_FETCH_REQUEST,

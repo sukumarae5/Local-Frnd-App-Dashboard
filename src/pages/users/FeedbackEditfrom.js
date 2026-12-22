@@ -14,7 +14,7 @@ import {
   feedbackFetchRequest,
   feedbackClearError,
   feedbackClearSuccess,
-} from "../../Features/Feedback/FeedbackAction";
+} from "../../features/Feedback/FeedbackAction";
 
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500";

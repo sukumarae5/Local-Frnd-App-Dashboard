@@ -12,7 +12,7 @@ import {
   EDITPLANS,
   DELETEPLANS,
   DASHBOARDPLANS,
-} from "../../Api/PlansApi";
+} from "../../api/PlansApi";
 
 import {
   PLANS_FETCH_REQUEST,

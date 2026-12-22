@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   languageAddRequest,
   languageAddClear,
-} from "../../Features/Languages/LanguageAction";
+} from "../../features/Languages/LanguageAction";
 
 const INITIAL_FORM = {
   code: "",

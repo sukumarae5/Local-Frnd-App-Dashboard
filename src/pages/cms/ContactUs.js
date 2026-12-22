@@ -31,7 +31,7 @@ import {
   contactusStatusReset,
   contactusPublishRequest,
   contactusPublishReset,
-} from "../../Features/Contactus/ContactusAction";
+} from "../../features/Contactus/ContactusAction";
 
 // ========================================
 // EXISTING TABS

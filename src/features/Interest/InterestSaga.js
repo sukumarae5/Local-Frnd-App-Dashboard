@@ -12,7 +12,7 @@ import {
   EDITINTEREST,
   DELETEINTEREST,
   STATSINTEREST,
-} from "../../Api/InterestApi";
+} from "../../api/InterestApi";
 
 import {
   INTEREST_FETCH_REQUEST,

@@ -11,7 +11,7 @@ import {
   ADDLIFESTYLE,
   EDITLIFESTYLE,
   DELETELIFESTYLE,
-} from "../../Api/LifeStyleApi";
+} from "../../api/LifestyleApi";
 
 import {
   LIFESTYLE_FETCH_REQUEST,

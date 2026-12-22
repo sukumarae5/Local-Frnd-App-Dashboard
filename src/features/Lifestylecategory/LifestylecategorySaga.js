@@ -109,7 +109,7 @@ function* deleteLifestylecategorySaga(action) {
   }
 }
 
-export function* watchFetchLifestylecategory() {
+export function* LifestylecategorySaga() {
 yield takeLatest(FETCH_LIFESTYLECATEGORY_REQUEST, fetchLifestylecategorySaga);
 yield takeLatest(ADD_LIFESTYLECATEGORY_REQUEST, addLifestylecategorySaga);
     yield takeLatest(UPDATE_LIFESTYLECATEGORY_REQUEST,updateLifestylecategorySaga);

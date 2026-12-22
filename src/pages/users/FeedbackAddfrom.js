@@ -6,7 +6,7 @@ import {
   feedbackCreateRequest,
   feedbackClearError,
   feedbackClearSuccess,
-} from "../../Features/Feedback/FeedbackAction";
+} from "../../features/Feedback/FeedbackAction";
 
 const INITIAL_FORM = {
   userId: "",

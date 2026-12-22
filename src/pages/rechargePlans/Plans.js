@@ -41,7 +41,7 @@ import {
   plansDeleteRequest,
   plansDeleteReset,
   plansDashboardRequest,
-} from "../../Features/Plans/PlansAction";
+} from "../../features/Plans/PlansAction";
 
 /* =========================================================
    STAT CARD

@@ -38,7 +38,7 @@ import {
 
   deleteOfferRequest,
   clearDeleteOfferStatus,
-} from "../../Features/Offers/OffersAction";
+} from "../../features/Offers/OffersAction";
 
 
 // =========================================================

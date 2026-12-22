@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 
 import {
   Link,
-  useLocation,
   useNavigate,
 } from "react-router-dom";
 
@@ -17,7 +16,7 @@ import {
   loginRequest,
   clearLoginError,
   clearLoginSuccess,
-} from "../../Features/Login/LoginAction";
+} from "../../features/Login/LoginAction";
 
 const Login = () => {
   const dispatch = useDispatch();

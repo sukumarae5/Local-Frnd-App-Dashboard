@@ -25,7 +25,7 @@ import {
   contactusFetchRequest,
   contactusSectionDeleteRequest,
   contactusSectionDeleteReset,
-} from "../../Features/Contactus/ContactusAction";
+} from "../../features/Contactus/ContactusAction";
 
 import ContactusSectionEdit from "./ContactusSectionEdit";
 

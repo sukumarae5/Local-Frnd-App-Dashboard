@@ -21,7 +21,7 @@ import {
   DELETE_OFFER_SUCCESS,
   DELETE_OFFER_FAILURE,
   CLEAR_DELETE_OFFER_STATUS,
-} from "../../Features/Offers/Offers.Type";
+} from "./Offers.Type";
 
 
 // ======================================================

@@ -17,7 +17,7 @@ import {
 import {
   contactusSectionEditRequest,
   contactusSectionEditReset,
-} from "../../Features/Contactus/ContactusAction";
+} from "../../features/Contactus/ContactusAction";
 
 // ========================================
 // STYLES

@@ -1,32 +1,32 @@
 import { combineReducers } from "redux";
 
-import LoginReducer from "../Features/Login/LoginReducer";
-import UsersReducer from "../Features/Users/UsersReducer";
-import LanguageReducer from "../Features/Languages/LanguageReducer";
-import InterestReducer from "../Features/Interest/InterestReducer";
-import PlansReducer from "../Features/Plans/PlansReducer";
-import OffersReducer from "../Features/Offers/OffersReducer";
+import LoginReducer from "../features/Login/LoginReducer";
+import UsersReducer from "../features/user/userReducer";
+import LanguageReducer from "../features/Languages/LanguageReducer";
+import InterestReducer from "../features/Interest/InterestReducer";
+import PlansReducer from "../features/Plans/PlansReducer";
+import OffersReducer from "../features/Offers/OffersReducer";
 
-import LifestyleCategoriesReducer from "../Features/Lifestyle.categories/LifestyleCategoriesReducer";
-import lifestyleReducer from "Features/LifeStyle/LifestyleReducer";
+import LifestyleCategoriesReducer from "../features/Lifestyle.categories/LifestyleCategoriesReducer";
+import lifestyleReducer from "../features/LifeStyle/LifestyleReducer";
 
 // About Us
-import AboutusReducer from "../Features/Aboutus/AboutusReducer";
+import AboutusReducer from "../features/Aboutus/AboutusReducer";
 
 // Contact Us
-import ContactusReducer from "../Features/Contactus/ContactusReducer";
+import ContactusReducer from "../features/Contactus/ContactusReducer";
 
 // FAQ
-import FaqReducer from "../Features/FAQS/FaqReducer";
+import FaqReducer from "../features/FAQS/FaqReducer";
 
 // Terms & Conditions
-import TermsconditionsReducer from "../Features/TermsConditions/TermsconditionsReducer";
+import TermsconditionsReducer from "../features/TermsConditions/TermsconditionsReducer";
 
 // Privacy Policy
-import PrivacypolicyReducer from "../Features/PrivacyPolicy/PrivacypolicyReducer";
+import PrivacypolicyReducer from "../features/PrivacyPolicy/PrivacypolicyReducer";
 
 // Feedback
-import FeedbackReducer from "../Features/Feedback/FeedbackReducer";
+import FeedbackReducer from "../features/Feedback/FeedbackReducer";
 
 const rootReducer = combineReducers({
   login: LoginReducer,

@@ -32,7 +32,7 @@ import {
   feedbackGetByIdRequest,
   feedbackClearError,
   feedbackClearSuccess,
-} from "../../Features/Feedback/FeedbackAction";
+} from "../../features/Feedback/FeedbackAction";
 
 import FeedbackAddfrom from "./FeedbackAddfrom";
 import FeedbackEditfrom from "./FeedbackEditfrom";

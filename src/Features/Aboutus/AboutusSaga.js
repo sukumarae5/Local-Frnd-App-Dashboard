@@ -9,7 +9,7 @@ import {
   DELETEABOUTUS,
   PUBLISHABOUTUS,
   DRAFTABOUTUS,
-} from "../../Api/AboutApi";
+} from "../../api/AboutApi";
 
 import {
   ABOUTUS_FETCH_REQUEST,

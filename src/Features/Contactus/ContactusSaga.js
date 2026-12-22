@@ -15,7 +15,7 @@ import {
   DELETECONTACTUS,
   CONTACTUS_STATUS,
   CONTACTUS_PUBLISH,
-} from "../../Api/ContactusApi";
+} from "../../api/ContactusApi";
 
 import {
   CONTACTUS_FETCH_REQUEST,

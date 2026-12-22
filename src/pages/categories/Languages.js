@@ -33,7 +33,7 @@ import {
   languageAddClear,
   languageDeleteRequest,
   languageDeleteClear,
-} from "../../Features/Languages/LanguageAction";
+} from "../../features/Languages/LanguageAction";
 
 import LanguageEditeFrom from "./LanguageEditeFrom";
 

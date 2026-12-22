@@ -7,7 +7,7 @@ import {
   loginRequest,
   logoutRequest,
   clearLoginError,
-} from "../Features/Login/LoginAction";
+} from "../features/Login/LoginAction";
 
 const useAuth = () => {
   const dispatch = useDispatch();

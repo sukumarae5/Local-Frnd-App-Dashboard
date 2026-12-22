@@ -10,7 +10,7 @@ import {
 import {
   faqEditRequest,
   faqEditReset,
-} from "../../Features/FAQS/FaqAction";
+} from "../../features/FAQS/FaqAction";
 
 const FaqEdit = ({
   isOpen,

@@ -1,32 +1,30 @@
 import { all, fork } from "redux-saga/effects";
 
-import LoginSaga from "../Features/Login/LoginSaga";
-import UsersSaga from "../Features/Users/UsersSaga";
-import LanguageSaga from "../Features/Languages/LanguageSaga";
-import InterestSaga from "../Features/Interest/InterestSaga";
-import PlansSaga from "../Features/Plans/PlansSaga";
-import OffersSaga from "../Features/Offers/OffersSaga";
+import LoginSaga from "../features/Login/LoginSaga";
+import UsersSaga from "../features/user/userSaga";
+import LanguageSaga from "../features/Languages/LanguageSaga";
+import InterestSaga from "../features/Interest/InterestSaga";
+import PlansSaga from "../features/Plans/PlansSaga";
+import OffersSaga from "../features/Offers/OffersSaga";
 
-import LifestyleCategroiesSaga from "../Features/Lifestyle.categories/LifestyleCategoriesSaga";
-import lifestyleSaga from "Features/LifeStyle/LifestyleSaga";
-
+import LifestyleCategrorySaga from "../features/Lifestyle.categories/LifestyleCategoriesSaga";
+import lifestyleSaga from "../features/LifeStyle/LifestyleSaga";
 // About Us
-import AboutusSaga from "../Features/Aboutus/AboutusSaga";
-
+import AboutusSaga from "../features/Aboutus/AboutusSaga";
 // Contact Us
-import ContactusSaga from "../Features/Contactus/ContactusSaga";
+import ContactusSaga from "../features/Contactus/ContactusSaga";
 
 // FAQ
-import FaqSaga from "../Features/FAQS/FaqSaga";
+import FaqSaga from "../features/FAQS/FaqSaga";
 
 // Terms & Conditions
-import TermsconditionsSaga from "../Features/TermsConditions/TermsconditionsSaga";
+import TermsconditionsSaga from "../features/TermsConditions/TermsconditionsSaga";
 
 // Privacy Policy
-import PrivacypolicySaga from "../Features/PrivacyPolicy/PrivacypolicySaga";
+import PrivacypolicySaga from "../features/PrivacyPolicy/PrivacypolicySaga";
 
 // Feedback
-import FeedbackSaga from "../Features/Feedback/FeedbackSaga";
+import FeedbackSaga from "../features/Feedback/FeedbackSaga";
 
 export default function* rootSaga() {
   yield all([
@@ -36,15 +34,13 @@ export default function* rootSaga() {
     fork(InterestSaga),
     fork(PlansSaga),
     fork(OffersSaga),
-    fork(LifestyleCategroiesSaga),
+    fork(LifestyleCategrorySaga),
     fork(lifestyleSaga),
-
     fork(AboutusSaga),
     fork(ContactusSaga),
     fork(FaqSaga),
     fork(TermsconditionsSaga),
     fork(PrivacypolicySaga),
-
     fork(FeedbackSaga),
   ]);
 }
