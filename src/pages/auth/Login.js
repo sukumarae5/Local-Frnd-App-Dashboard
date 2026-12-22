@@ -22,8 +22,6 @@ import {
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
-
   const {
     loading = false,
     error = null,

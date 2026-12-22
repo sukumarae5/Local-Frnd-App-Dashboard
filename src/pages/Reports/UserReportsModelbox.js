@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
-  CheckCircle2,
   MessageSquare,
   ShieldCheck,
   X,

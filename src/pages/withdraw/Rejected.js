@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, Tooltip } from 'recharts';
 import {
   SlidersHorizontal, Download, FileText, ChevronDown, X, Calendar,
-  AlertTriangle, ShieldAlert, ChevronLeft, ChevronRight, CircleDot,
+  AlertTriangle, ShieldAlert, CircleDot,
 } from 'lucide-react';
 
 import DataTable from '../../components/table/DataTable';

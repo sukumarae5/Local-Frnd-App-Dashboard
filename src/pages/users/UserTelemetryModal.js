@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  X, Wifi, BatteryMedium, Globe, Monitor, PhoneCall, AppWindow, ScanFace,
+  X, Wifi, BatteryMedium, Globe, Monitor, PhoneCall,
 } from "lucide-react";
 import Card from "../../components/ui/Card";
 

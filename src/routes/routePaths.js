@@ -109,7 +109,7 @@ MY_PROFILE:
   ACTIVE_USERS_LIVE: "/live-monitoring/active-users",
   ACTIVE_CALLS_LIVE: "/live-monitoring/active-calls",
   SERVER_STATUS: "/live-monitoring/server-status",
-  ONLINE_RJ: "/live-monitoring/online-rj",
+  ONLINE_RJ_LIVE: "/live-monitoring/online-rj",
   API_STATUS: "/live-monitoring/api-status",
 
   // notifications

@@ -53,7 +53,7 @@ import {
   PRIVACYPOLICY_RESTORE_REQUEST,
   PRIVACYPOLICY_DELETE_SECTION_REQUEST,
   PRIVACYPOLICY_CLEAR_FEEDBACK,
-} from "../../Features/PrivacyPolicy/PrivacypolicyType";
+} from "../../features/PrivacyPolicy/PrivacypolicyType";
 
 // ==========================================
 // INITIAL POLICY
@@ -859,9 +859,6 @@ const PrivacyPolicy = () => {
       .slice(1)
       .toLowerCase();
 
-  const published =
-    String(pageStatus).toLowerCase() ===
-    "published";
 
   const version =
     page?.version ??

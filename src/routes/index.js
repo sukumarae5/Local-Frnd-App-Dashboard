@@ -29,9 +29,9 @@ import RJEarnings from "pages/rj/RJEarnings";
 import RJRatings from "pages/rj/RJRatings";
 import RJPerformance from "pages/rj/RJPerformance";
 import RjCategories from "pages/rj/RjCategories";
-import CoinPackages from "pages/coins/CoinPackages";
-import CoinPurchaseHistory from "pages/coins/CoinPurchaseHistory";
-import CoinTransactions from "pages/coins/CoinTransactions";
+import CoinPackages from "pages/Coins/CoinPackages";
+import CoinPurchaseHistory from "pages/Coins/CoinPurchaseHistory";
+import CoinTransactions from "pages/Coins/CoinTransactions";
 import Plans from "pages/rechargePlans/Plans";
 import Offers from "pages/rechargePlans/Offers";
 import PendingRequests from "pages/withdraw/PendingRequests";
@@ -117,15 +117,15 @@ const router = createBrowserRouter([
 
           { path: routePaths.ALL_USERS, element: <AllUsers /> },
           {path:routePaths.USER_VERIFICATION,element:<UserVerifiication/>},
-          {path:routePaths. USER_ACTIVITY,element:<UserActivity/>},
-           {path:routePaths. USER_FEEDBACK,element:<UserFeedback/>},
-           {path:routePaths. BLOCKED_USERS,element:<BlockedUsers/>},
-           {path:routePaths. USER_WALLET,element:<UserWallet/>},
+          {path:routePaths.USER_ACTIVITY,element:<UserActivity/>},
+           {path:routePaths.USER_FEEDBACK,element:<UserFeedback/>},
+           {path:routePaths.BLOCKED_USERS,element:<BlockedUsers/>},
+           {path:routePaths.USER_WALLET,element:<UserWallet/>},
 
 
-           {path:routePaths. ALL_RJ,element:<AllRj/>},
+           {path:routePaths.ALL_RJ,element:<AllRj/>},
            {path: routePaths.PENDING_APPROVAL,element:<PendingApproval/>},
-           {path:routePaths.ONLINE_RJ,element:<OnlineRJ/>},
+           {path:routePaths.ONLINE_RJ_LIVE,element:<OnlineRJ/>},
            {path:routePaths.OFFLINE_RJ,element:<OfflineRJ/>},
             {path:routePaths.VERIFIED_RJ,element:<VerifiedRJ/>},
              {path:routePaths.RJ_EARNINGS,element:<RJEarnings/>},
@@ -140,61 +140,61 @@ const router = createBrowserRouter([
 
 
             {path:routePaths.PLANS,element:<Plans/>},
-            {path:routePaths. OFFERS,element:<Offers/>},
+            {path:routePaths.OFFERS,element:<Offers/>},
 
             {path:routePaths.WITHDRAW_PENDING,element:<PendingRequests/>},
             {path:routePaths.WITHDRAW_APPROVED,element:<Approved/>},
-            {path:routePaths. WITHDRAW_REJECTED,element:<Rejected/>},
-            {path:routePaths. WITHDRAW_BANKDETAILS,element:<BankDetails/>},
+            {path:routePaths.WITHDRAW_REJECTED,element:<Rejected/>},
+            {path:routePaths.WITHDRAW_BANKDETAILS,element:<BankDetails/>},
 
-            {path:routePaths. ALL_PAYMENTS,element:<AllPayments/>},
-            {path:routePaths. PAYMENT_REFUNDS,element:<Refunds/>},
-            {path:routePaths. PAYMENT_GATEWAY,element:<PaymentGateway/>},
-            {path:routePaths. PAYMENT_LOGS,element:<PaymentLogs/>},
-            {path:routePaths. PAYMENT_FAILED,element:<Failed/>},
-            {path:routePaths. PAYMENT_SUCCESSFUL,element:<Successful/>},
+            {path:routePaths.ALL_PAYMENTS,element:<AllPayments/>},
+            {path:routePaths.PAYMENT_REFUNDS,element:<Refunds/>},
+            {path:routePaths.PAYMENT_GATEWAY,element:<PaymentGateway/>},
+            {path:routePaths.PAYMENT_LOGS,element:<PaymentLogs/>},
+            {path:routePaths.PAYMENT_FAILED,element:<Failed/>},
+            {path:routePaths.PAYMENT_SUCCESSFUL,element:<Successful/>},
 
             //..Banners
-            {path:routePaths. HOME_BANNERS,element:<HomeBanners/>},
-            {path:routePaths. PROMOTIONAL_BANNERS,element:<PromotionalBanners/>},
-            {path:routePaths. SPLASH_SCREENS,element:<SplashScreens/>},
+            {path:routePaths.HOME_BANNERS,element:<HomeBanners/>},
+            {path:routePaths.PROMOTIONAL_BANNERS,element:<PromotionalBanners/>},
+            {path:routePaths.SPLASH_SCREENS,element:<SplashScreens/>},
 
             // ..categories
-            {path:routePaths.  VOICE_CALL_CATEGORIES,element:<VoiceCallCategories/>},
-            {path:routePaths.  VIDEO_CALL_CATEGORIES,element:<VideoCallCategories/>},
-            {path:routePaths.  INTEREST_CATEGORIES,element:<InterestCategories/>},
-            {path:routePaths.   LANGUAGES,element:<Languages/>},
-            {path:routePaths.   LIFESTYLE_CATEGORIES,element:<LifestyleCategories/>},
-            {path:routePaths.   LIFESTYLE,element:<LifeStyle/>},
+            {path:routePaths.VOICE_CALL_CATEGORIES,element:<VoiceCallCategories/>},
+            {path:routePaths.VIDEO_CALL_CATEGORIES,element:<VideoCallCategories/>},
+            {path:routePaths.INTEREST_CATEGORIES,element:<InterestCategories/>},
+            {path:routePaths.LANGUAGES,element:<Languages/>},
+            {path:routePaths.LIFESTYLE_CATEGORIES,element:<LifestyleCategories/>},
+            {path:routePaths.LIFESTYLE,element:<LifeStyle/>},
 
             // liveMonitoring
 
-            {path:routePaths.  ACTIVE_USERS_LIVE,element:<ActiveUsers/>},
-            {path:routePaths. ACTIVE_CALLS_LIVE ,element:<ActiveCalls/>},
-            {path:routePaths. SERVER_STATUS ,element:<ServerStatus/>},
-            {path:routePaths.  ONLINE_RJ ,element:<OnlineRJ/>},
-            {path:routePaths.  API_STATUS ,element:<APIStatus/>},
+            {path:routePaths.ACTIVE_USERS_LIVE,element:<ActiveUsers/>},
+            {path:routePaths.ACTIVE_CALLS_LIVE ,element:<ActiveCalls/>},
+            {path:routePaths.SERVER_STATUS ,element:<ServerStatus/>},
+            {path:routePaths.ONLINE_RJ ,element:<OnlineRJ/>},
+            {path:routePaths.API_STATUS ,element:<APIStatus/>},
 
           //notifications
-          {path:routePaths.   PUSH_NOTIFICATIONS,element:<PushNotifications/>},
-          {path:routePaths.   ANNOUNCEMENTS,element:<Announcement/>},
-          {path:routePaths.   SMS,element:<SMS/>},
-            {path:routePaths.   EMAIL,element:<Email/>},
-            {path:routePaths.   SCHEDULED,element:<ScheduledNotifications/>},
+          {path:routePaths.PUSH_NOTIFICATIONS,element:<PushNotifications/>},
+          {path:routePaths.ANNOUNCEMENTS,element:<Announcement/>},
+          {path:routePaths.SMS,element:<SMS/>},
+            {path:routePaths.EMAIL,element:<Email/>},
+            {path:routePaths.SCHEDULED,element:<ScheduledNotifications/>},
 
             //CMS
-              {path:routePaths.  PRIVACY_POLICY,element:<PrivacyPolicy/>},
-              {path:routePaths.  TERMS_CONDITIONS,element:<TermsConditions/>},
-              {path:routePaths.  FAQ,element:<FAQ/>},
-              {path:routePaths.  ABOUT_US ,element:<AboutUs/>},
-              {path:routePaths.  CONTACT_US ,element:<ContactUs/>},
+              {path:routePaths.PRIVACY_POLICY,element:<PrivacyPolicy/>},
+              {path:routePaths.TERMS_CONDITIONS,element:<TermsConditions/>},
+              {path:routePaths.FAQ,element:<FAQ/>},
+              {path:routePaths.ABOUT_US ,element:<AboutUs/>},
+              {path:routePaths.CONTACT_US ,element:<ContactUs/>},
 
               //Reports
-              {path:routePaths.  REVENUE_REPORTS ,element:<RevenueReports/>},
-              {path:routePaths.  RJ_REPORTS ,element:<RjReports/>},
-              {path:routePaths.  CALL_REPORTS ,element:<CallReports/>},
-              {path:routePaths.   TRANSACTION_REPORTS ,element:<TransactionReports/>},
-              {path:routePaths.   USER_REPORTS ,element:<UserReports/>},
+              {path:routePaths.REVENUE_REPORTS ,element:<RevenueReports/>},
+              {path:routePaths.RJ_REPORTS ,element:<RjReports/>},
+              {path:routePaths.CALL_REPORTS ,element:<CallReports/>},
+              {path:routePaths.TRANSACTION_REPORTS ,element:<TransactionReports/>},
+              {path:routePaths.USER_REPORTS ,element:<UserReports/>},
 
 
           ...flattenedNavRoutes.map((item) => ({

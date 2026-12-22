@@ -65,7 +65,7 @@ const FeedbackEditfrom = ({ feedback, onClose }) => {
     setResolutionNote(feedback?.resolutionNote || "");
     setAssignedToId(feedback?.assignedToId ?? "");
     setPriority(feedback?.priority || "medium");
-  }, [feedbackId]);
+  }, [feedback]);
 
   // Handle successful backend update.
   useEffect(() => {

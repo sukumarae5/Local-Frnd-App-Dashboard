@@ -5,7 +5,6 @@ import {
   Plus,
   Image as ImageIcon,
   Rocket,
-  MousePointerClick,
   Target,
   Search,
   Menu,
