@@ -5,7 +5,7 @@ import { Plus, Trash2, X, Save } from "lucide-react";
 import {
   termsconditionsAddRequest,
   termsconditionsAddReset,
-} from "../../Features/TermsConditions/TermsconditionsActions";
+} from "../../features/TermsConditions/TermsconditionsActions";
 
 const createInitialForm = (page) => ({
   language: page?.language || "en",

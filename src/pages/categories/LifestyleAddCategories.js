@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   lifestyleCategoriesAddRequest,
   lifestyleCategoriesAddReset,
-} from "../../Features/Lifestyle.categories/LifestyleCategoriesAction";
+} from "../../features/Lifestyle.categories/LifestyleCategoriesAction";
 
 const LifestyleAddCategories = ({
   isOpen,

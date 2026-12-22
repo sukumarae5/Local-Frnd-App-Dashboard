@@ -11,7 +11,7 @@ import {
   ADDLANGUAGE,
   EDITLANGUAGE,
   DELETELANGUAGE,
-} from "../../Api/LanguagesApi";
+} from "../../api/LanguagesApi";
 
 import {
   LANGUAGE_FETCH_REQUEST,

@@ -31,7 +31,7 @@ import {
 import {
   contactusEditRequest,
   contactusEditReset,
-} from "../../Features/Contactus/ContactusAction";
+} from "../../features/Contactus/ContactusAction";
 
 // ========================================
 // STYLES

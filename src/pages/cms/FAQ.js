@@ -44,7 +44,7 @@ import {
   faqFetchRequest,
   faqDeleteRequest,
   faqDeleteReset,
-} from "../../Features/FAQS/FaqAction";
+} from "../../features/FAQS/FaqAction";
 
 // ==========================================
 // CATEGORIES

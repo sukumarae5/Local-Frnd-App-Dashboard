@@ -46,7 +46,7 @@ import {
   termsconditionsMutationReset,
   termsconditionsDeleteRequest,
   termsconditionsDeleteReset,
-} from "../../Features/TermsConditions/TermsconditionsActions";
+} from "../../features/TermsConditions/TermsconditionsActions";
 
 // =====================================================
 // HELPERS

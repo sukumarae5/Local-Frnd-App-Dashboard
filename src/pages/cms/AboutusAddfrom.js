@@ -10,7 +10,7 @@ import {
   Layers,
 } from "lucide-react";
 
-import { aboutusAddRequest } from "../../Features/Aboutus/AboutusAction";
+import { aboutusAddRequest } from "../../features/Aboutus/AboutusAction";
 
 let nextId = 0;
 

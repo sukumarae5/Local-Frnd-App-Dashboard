@@ -44,7 +44,7 @@ import {
   aboutusPublishReset,
   aboutusDraftRequest,
   aboutusDraftReset,
-} from "../../Features/Aboutus/AboutusAction";
+} from "../../features/Aboutus/AboutusAction";
 
 import AboutusAddfrom from "./AboutusAddfrom";
 import AboutusEdit from "./AboutusEdit";

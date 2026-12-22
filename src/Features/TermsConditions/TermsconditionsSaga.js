@@ -3,7 +3,7 @@ import { call, put, takeLatest } from "redux-saga/effects";
 import axios from "axios";
 
 import * as T from "./TermsconditionsType";
-import * as API from "../../Api/TermsConditionsApi";
+import * as API from "../../api/TermsConditionsApi";
 
 const getError = (error) =>
   error.response?.data?.message ||

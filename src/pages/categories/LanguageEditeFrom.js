@@ -18,8 +18,7 @@ import {
   languageEditRequest,
   languageEditClear,
   languageFetchRequest,
-} from "../../Features/Languages/LanguageAction";
-
+} from "../../features/Languages/LanguageAction";
 /* ================================================================== */
 /* Toggle                                                             */
 /* ================================================================== */

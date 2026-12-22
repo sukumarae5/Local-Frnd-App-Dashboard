@@ -5,7 +5,7 @@ import { CheckCircle2, X, AlertCircle } from "lucide-react";
 import {
   faqCategoryAddRequest,
   faqCategoryAddReset,
-} from "../../Features/FAQS/FaqAction";
+} from "../../features/FAQS/FaqAction";
 
 const initialForm = {
   name: "",

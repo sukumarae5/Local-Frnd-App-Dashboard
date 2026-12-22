@@ -6,7 +6,7 @@ import { X, Plus, Trash2 } from "lucide-react";
 import {
   aboutusEditRequest,
   aboutusEditReset,
-} from "../../Features/Aboutus/AboutusAction";
+} from "../../features/Aboutus/AboutusAction";
 
 const AboutusEdit = ({
   section,

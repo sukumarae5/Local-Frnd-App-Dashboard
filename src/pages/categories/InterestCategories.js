@@ -31,7 +31,7 @@ import {
   interestDeleteRequest,
   interestDeleteReset,
   interestStatsRequest,
-} from "../../Features/Interest/InterestAction";
+} from "../../features/Interest/InterestAction";
 
 import InterestAddFrom from "./InterestAddFrom";
 

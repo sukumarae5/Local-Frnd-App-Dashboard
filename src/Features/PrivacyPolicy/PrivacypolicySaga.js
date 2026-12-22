@@ -14,7 +14,7 @@ import {
   PRIVACYPOLICY_REVISIONS,
   PRIVACYPOLICY_RESTORE,
   PRIVACYPOLICY_STATUS,
-} from "../../Api/PrivacyPolicyApi";
+} from "../../api/PrivacyPolicyApi";
 
 import {
   PRIVACYPOLICY_FETCH_REQUEST,

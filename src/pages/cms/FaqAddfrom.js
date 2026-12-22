@@ -6,7 +6,7 @@ import {
   faqAddRequest,
   faqAddReset,
   faqFetchRequest,
-} from "../../Features/FAQS/FaqAction";
+} from "../../features/FAQS/FaqAction";
 
 const initialForm = {
   categoryPublicId: "",

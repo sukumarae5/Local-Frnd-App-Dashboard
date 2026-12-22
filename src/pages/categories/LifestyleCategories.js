@@ -10,7 +10,7 @@ import {
   lifestyleCategoriesEditReset,
   lifestyleCategoriesDeleteRequest,
   lifestyleCategoriesDeleteReset,
-} from "../../Features/Lifestyle.categories/LifestyleCategoriesAction";
+} from "../../features/Lifestyle.categories/LifestyleCategoriesAction";
 
 import LifestyleAddCategories from "./LifestyleAddCategories";
 import LifestyleEditCategories from "./LifestyleEditCategories";

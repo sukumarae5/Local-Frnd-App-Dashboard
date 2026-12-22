@@ -28,7 +28,7 @@ import {
 import {
   myProfileRequest,
   refreshTokenRequest,
-} from "../../Features/Login/LoginAction";
+} from "../../features/Login/LoginAction";
 
 const MyProfile = () => {
   const dispatch =

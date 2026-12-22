@@ -49,7 +49,7 @@ import {
 
   usersDeleteRequest,
   usersDeleteReset,
-} from "../../Features/Users/UsersAction";
+} from "../../features/Users/UsersAction";
 
 /* ========================================================= */
 /* STAT CARDS                                                */

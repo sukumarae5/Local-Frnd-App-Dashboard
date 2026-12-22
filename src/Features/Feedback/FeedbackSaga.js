@@ -15,7 +15,7 @@ import {
   FEEDBACK_UPDATE_STATUS,
   FEEDBACK_ASSIGN,
   FEEDBACK_PRIORITY,
-} from "../../Api/FeedbackApi";
+} from "../../api/FeedbackApi";
 
 import * as types from "./FeedbackType";
 import * as actions from "./FeedbackAction";

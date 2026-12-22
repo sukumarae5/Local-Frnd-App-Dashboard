@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { lifestyleAddRequest } from "../../Features/LifeStyle/LifestyleAction";
+import { lifestyleAddRequest } from "../../features/LifeStyle/LifestyleAction";
 
 const LifestyleAddfrom = ({ onClose }) => {
   const dispatch = useDispatch();

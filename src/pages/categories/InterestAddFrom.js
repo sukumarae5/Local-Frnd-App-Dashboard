@@ -17,7 +17,7 @@ import {
 import {
   interestAddRequest,
   interestAddReset,
-} from "../../Features/Interest/InterestAction";
+} from "../../features/Interest/InterestAction";
 
 
 const INITIAL_FORM = {

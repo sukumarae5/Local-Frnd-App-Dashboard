@@ -28,7 +28,7 @@ import {
   usersFetchRequest,
   usersStatusRequest,
   usersStatusReset,
-} from "../../Features/Users/UsersAction";
+} from "../../features/Users/UsersAction";
 
 const UserDetailsModal = ({
   user,

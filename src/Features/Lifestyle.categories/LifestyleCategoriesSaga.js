@@ -11,7 +11,7 @@ import {
   ADDLIFESTYLECATEGORIES,
   EDITLIFESTYLECATEGORIES,
   DELETELIFESTYLECATEGORIES,
-} from "../../Api/LifeStyleCategoriesApi";
+} from "../../api/LifeStyleCategoriesApi";
 
 import {
   LIFESTYLE_CATEGORIES_FETCH_REQUEST,

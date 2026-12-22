@@ -21,7 +21,7 @@ import {
   lifestyleFetchRequest,
   lifestyleDeleteRequest,
   lifestyleDeleteReset,
-} from "../../Features/LifeStyle/LifestyleAction";
+} from "../../features/LifeStyle/LifestyleAction";
 
 import LifestyleAddfrom from "./LifestyleAddfrom";
 import LifestyleEdit from "./LifestyleEdit";

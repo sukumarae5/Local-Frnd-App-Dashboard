@@ -12,7 +12,7 @@ import {
   LOGOUT,
   MYPROFILE,
   REFRESH,
-} from "../../Api/LoginApi";
+} from "../../api/LoginApi";
 
 import {
   LOGIN_REQUEST,
