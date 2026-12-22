@@ -1,37 +1,35 @@
 {
-  "name": "local_frnd_app_dashboard",
+  "name": "lokalfrnd-admin",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@reacticons/bootstrap-icons": "^1.9.1",
-    "@reduxjs/toolkit": "^2.9.2",
+    "@tailwindcss/vite": "^4.3.2",
     "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^6.8.0",
-    "@testing-library/react": "^16.3.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^13.5.0",
-    "axios": "^1.13.1",
-    "bootstrap": "^5.3.8",
-    "bootstrap-icons": "^1.13.1",
-    "lucide-react": "^0.548.0",
-    "react": "^19.2.0",
-    "react-bootstrap": "^2.10.10",
-    "react-bootstrap-icons": "^1.11.6",
-    "react-dom": "^19.2.0",
-    "react-icons": "^5.5.0",
-    "react-redux": "^9.2.0",
-    "react-router-dom": "^7.9.4",
+    "axios": "^1.20.0",
+    "lucide-react": "^1.25.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-hook-form": "^7.81.0",
+    "react-hot-toast": "^2.6.0",
+    "react-icons": "^5.7.0",
+    "react-redux": "^9.3.0",
+    "react-router-dom": "^7.18.1",
     "react-scripts": "5.0.1",
+    "recharts": "^3.9.2",
     "redux": "^5.0.1",
-    "redux-saga": "^1.4.2",
-    "redux-thunk": "^3.1.0",
-    "web-vitals": "^2.1.4"
+    "redux-saga": "^1.5.1",
+    "web-vitals": "^2.1.4",
+    "zustand": "^5.0.14"
   },
   "scripts": {
-  "start": "set NODE_OPTIONS=--max_old_space_size=4096 && react-scripts start",
-  "build": "set NODE_OPTIONS=--max_old_space_size=4096 && react-scripts build",
-  "test": "react-scripts test",
-  "eject": "react-scripts eject"
-},
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
   "eslintConfig": {
     "extends": [
       "react-app",
@@ -49,5 +47,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
   }
 }

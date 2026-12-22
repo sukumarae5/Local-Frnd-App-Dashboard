@@ -2,14 +2,16 @@ import {
   LIFESTYLE_FETCH_REQUEST,
   LIFESTYLE_FETCH_SUCCESS,
   LIFESTYLE_FETCH_FAILURE,
+
   LIFESTYLE_ADD_REQUEST,
   LIFESTYLE_ADD_SUCCESS,
   LIFESTYLE_ADD_FAILURE,
-  LIFESTYLE_ADD_RESET,
+
   LIFESTYLE_UPDATE_REQUEST,
   LIFESTYLE_UPDATE_SUCCESS,
   LIFESTYLE_UPDATE_FAILURE,
   LIFESTYLE_UPDATE_RESET,
+
   LIFESTYLE_DELETE_REQUEST,
   LIFESTYLE_DELETE_SUCCESS,
   LIFESTYLE_DELETE_FAILURE,
@@ -17,142 +19,285 @@ import {
 } from "./LifestyleType";
 
 const initialState = {
-  loading: false,
-  lifestyleData: [],
-  error: "",
+  lifestyles: {
+    items: [],
 
+    meta: {
+      total: 0,
+      page: 1,
+      limit: 10,
+      totalPages: 1,
+    },
+  },
+
+  // FETCH
+  loading: false,
+  error: null,
+
+  // ADD
   addLoading: false,
   addSuccess: false,
-  addError: "",
+  addError: null,
 
+  // UPDATE
   updateLoading: false,
   updateSuccess: false,
-  updateError: "",
+  updateError: null,
+  updateMessage: null,
+  updatedLifestyle: null,
 
+  // DELETE
   deleteLoading: false,
   deleteSuccess: false,
-  deleteError: "",
+  deleteError: null,
+  deleteMessage: null,
+  deletedPublicId: null,
 };
 
-const LifestyleReducer = (state = initialState, action) => {
+const lifestyleReducer = (
+  state = initialState,
+  action
+) => {
   switch (action.type) {
+
+    // =========================================================
+    // FETCH
+    // =========================================================
+
     case LIFESTYLE_FETCH_REQUEST:
       return {
         ...state,
+
         loading: true,
-        error: "",
+        error: null,
       };
 
     case LIFESTYLE_FETCH_SUCCESS:
       return {
         ...state,
+
         loading: false,
-        lifestyleData: action.payload,
-        error: "",
+
+        lifestyles:
+          action.payload,
+
+        error: null,
       };
 
     case LIFESTYLE_FETCH_FAILURE:
       return {
         ...state,
+
         loading: false,
-        lifestyleData: [],
-        error: action.payload,
+
+        error:
+          action.payload,
       };
+
+    // =========================================================
+    // ADD
+    // =========================================================
 
     case LIFESTYLE_ADD_REQUEST:
       return {
         ...state,
+
         addLoading: true,
+
         addSuccess: false,
-        addError: "",
+
+        addError: null,
       };
 
-    case LIFESTYLE_ADD_SUCCESS:
+    case LIFESTYLE_ADD_SUCCESS: {
+      const currentItems =
+        Array.isArray(
+          state.lifestyles?.items
+        )
+          ? state.lifestyles.items
+          : [];
+
+      const newLifestyle =
+        action.payload?.data ||
+        action.payload;
+
       return {
         ...state,
+
         addLoading: false,
+
         addSuccess: true,
-        addError: "",
+
+        addError: null,
+
+        lifestyles: {
+          ...state.lifestyles,
+
+          items:
+            newLifestyle
+              ? [
+                  ...currentItems,
+                  newLifestyle,
+                ]
+              : currentItems,
+
+          meta: {
+            ...(
+              state.lifestyles?.meta ||
+              {}
+            ),
+
+            total:
+              Number(
+                state.lifestyles
+                  ?.meta?.total || 0
+              ) + 1,
+          },
+        },
       };
+    }
 
     case LIFESTYLE_ADD_FAILURE:
       return {
         ...state,
+
         addLoading: false,
+
         addSuccess: false,
-        addError: action.payload,
+
+        addError:
+          action.payload,
       };
 
-    case LIFESTYLE_ADD_RESET:
-      return {
-        ...state,
-        addLoading: false,
-        addSuccess: false,
-        addError: "",
-      };
+    // =========================================================
+    // UPDATE
+    // =========================================================
 
     case LIFESTYLE_UPDATE_REQUEST:
       return {
         ...state,
+
         updateLoading: true,
+
         updateSuccess: false,
-        updateError: "",
+
+        updateError: null,
+
+        updateMessage: null,
+
+        updatedLifestyle: null,
       };
 
     case LIFESTYLE_UPDATE_SUCCESS:
       return {
         ...state,
+
         updateLoading: false,
+
         updateSuccess: true,
-        updateError: "",
+
+        updateError: null,
+
+        updateMessage:
+          action.payload?.message ||
+          "Lifestyle updated successfully",
+
+        updatedLifestyle:
+          action.payload?.data ||
+          null,
       };
 
     case LIFESTYLE_UPDATE_FAILURE:
       return {
         ...state,
+
         updateLoading: false,
+
         updateSuccess: false,
-        updateError: action.payload,
+
+        updateError:
+          action.payload,
+
+        updateMessage: null,
       };
 
     case LIFESTYLE_UPDATE_RESET:
       return {
         ...state,
+
         updateLoading: false,
+
         updateSuccess: false,
-        updateError: "",
+
+        updateError: null,
+
+        updateMessage: null,
+
+        updatedLifestyle: null,
       };
+
+    // =========================================================
+    // DELETE
+    // =========================================================
 
     case LIFESTYLE_DELETE_REQUEST:
       return {
         ...state,
+
         deleteLoading: true,
+
         deleteSuccess: false,
-        deleteError: "",
+
+        deleteError: null,
+
+        deleteMessage: null,
+
+        deletedPublicId:
+          action.payload,
       };
 
     case LIFESTYLE_DELETE_SUCCESS:
       return {
         ...state,
+
         deleteLoading: false,
+
         deleteSuccess: true,
-        deleteError: "",
+
+        deleteError: null,
+
+        deleteMessage:
+          action.payload?.message ||
+          "Lifestyle deleted successfully",
       };
 
     case LIFESTYLE_DELETE_FAILURE:
       return {
         ...state,
+
         deleteLoading: false,
+
         deleteSuccess: false,
-        deleteError: action.payload,
+
+        deleteError:
+          action.payload,
+
+        deleteMessage: null,
       };
 
     case LIFESTYLE_DELETE_RESET:
       return {
         ...state,
+
         deleteLoading: false,
+
         deleteSuccess: false,
-        deleteError: "",
+
+        deleteError: null,
+
+        deleteMessage: null,
+
+        deletedPublicId: null,
       };
 
     default:
@@ -160,4 +305,4 @@ const LifestyleReducer = (state = initialState, action) => {
   }
 };
 
-export default LifestyleReducer;
+export default lifestyleReducer;

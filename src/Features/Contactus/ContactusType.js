@@ -1,0 +1,105 @@
+
+export const CONTACTUS_FETCH_REQUEST =
+  "CONTACTUS_FETCH_REQUEST";
+
+export const CONTACTUS_FETCH_SUCCESS =
+  "CONTACTUS_FETCH_SUCCESS";
+
+export const CONTACTUS_FETCH_FAILURE =
+  "CONTACTUS_FETCH_FAILURE";
+
+// ======================================
+// ADD - EXISTING
+// ======================================
+
+export const CONTACTUS_ADD_REQUEST =
+  "CONTACTUS_ADD_REQUEST";
+
+export const CONTACTUS_ADD_SUCCESS =
+  "CONTACTUS_ADD_SUCCESS";
+
+export const CONTACTUS_ADD_FAILURE =
+  "CONTACTUS_ADD_FAILURE";
+
+export const CONTACTUS_ADD_RESET =
+  "CONTACTUS_ADD_RESET";
+
+// ======================================
+// TABLE EDIT - EXISTING
+// ======================================
+
+export const CONTACTUS_EDIT_REQUEST =
+  "CONTACTUS_EDIT_REQUEST";
+
+export const CONTACTUS_EDIT_SUCCESS =
+  "CONTACTUS_EDIT_SUCCESS";
+
+export const CONTACTUS_EDIT_FAILURE =
+  "CONTACTUS_EDIT_FAILURE";
+
+export const CONTACTUS_EDIT_RESET =
+  "CONTACTUS_EDIT_RESET";
+
+// ======================================
+// SECTION PATCH - EXISTING
+// ======================================
+
+export const CONTACTUS_SECTION_EDIT_REQUEST =
+  "CONTACTUS_SECTION_EDIT_REQUEST";
+
+export const CONTACTUS_SECTION_EDIT_SUCCESS =
+  "CONTACTUS_SECTION_EDIT_SUCCESS";
+
+export const CONTACTUS_SECTION_EDIT_FAILURE =
+  "CONTACTUS_SECTION_EDIT_FAILURE";
+
+export const CONTACTUS_SECTION_EDIT_RESET =
+  "CONTACTUS_SECTION_EDIT_RESET";
+
+// ======================================
+// SECTION DELETE - EXISTING
+// ======================================
+
+export const CONTACTUS_SECTION_DELETE_REQUEST =
+  "CONTACTUS_SECTION_DELETE_REQUEST";
+
+export const CONTACTUS_SECTION_DELETE_SUCCESS =
+  "CONTACTUS_SECTION_DELETE_SUCCESS";
+
+export const CONTACTUS_SECTION_DELETE_FAILURE =
+  "CONTACTUS_SECTION_DELETE_FAILURE";
+
+export const CONTACTUS_SECTION_DELETE_RESET =
+  "CONTACTUS_SECTION_DELETE_RESET";
+
+// ======================================
+// STATUS PATCH - NEW
+// ======================================
+
+export const CONTACTUS_STATUS_REQUEST =
+  "CONTACTUS_STATUS_REQUEST";
+
+export const CONTACTUS_STATUS_SUCCESS =
+  "CONTACTUS_STATUS_SUCCESS";
+
+export const CONTACTUS_STATUS_FAILURE =
+  "CONTACTUS_STATUS_FAILURE";
+
+export const CONTACTUS_STATUS_RESET =
+  "CONTACTUS_STATUS_RESET";
+
+// ======================================
+// PUBLISH POST - NEW
+// ======================================
+
+export const CONTACTUS_PUBLISH_REQUEST =
+  "CONTACTUS_PUBLISH_REQUEST";
+
+export const CONTACTUS_PUBLISH_SUCCESS =
+  "CONTACTUS_PUBLISH_SUCCESS";
+
+export const CONTACTUS_PUBLISH_FAILURE =
+  "CONTACTUS_PUBLISH_FAILURE";
+
+export const CONTACTUS_PUBLISH_RESET =
+  "CONTACTUS_PUBLISH_RESET";

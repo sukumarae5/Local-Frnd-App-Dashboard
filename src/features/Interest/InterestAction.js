@@ -1,88 +1,181 @@
 import {
-  FETCH_INTEREST_REQUEST,
-  FETCH_INTEREST_SUCCESS,
-  FETCH_INTEREST_FAILURE,
-  ADD_INTEREST_REQUEST,
-  ADD_INTEREST_SUCCESS,
-  ADD_INTEREST_FAILURE,
-  RESET_ADD_INTEREST_STATE,
-  EDIT_INTEREST_REQUEST,
-  EDIT_INTEREST_SUCCESS,
-  EDIT_INTEREST_FAILURE,
-  RESET_EDIT_INTEREST_STATE,
-  DELETE_INTEREST_REQUEST,
-  DELETE_INTEREST_SUCCESS,
-  DELETE_INTEREST_FAILURE,
-  RESET_DELETE_INTEREST_STATE,
+  INTEREST_FETCH_REQUEST,
+  INTEREST_FETCH_SUCCESS,
+  INTEREST_FETCH_FAILURE,
+
+  INTEREST_ADD_REQUEST,
+  INTEREST_ADD_SUCCESS,
+  INTEREST_ADD_FAILURE,
+  INTEREST_ADD_RESET,
+
+  INTEREST_EDIT_REQUEST,
+  INTEREST_EDIT_SUCCESS,
+  INTEREST_EDIT_FAILURE,
+  INTEREST_EDIT_RESET,
+
+  INTEREST_DELETE_REQUEST,
+  INTEREST_DELETE_SUCCESS,
+  INTEREST_DELETE_FAILURE,
+  INTEREST_DELETE_RESET,
+
+  INTEREST_STATS_REQUEST,
+  INTEREST_STATS_SUCCESS,
+  INTEREST_STATS_FAILURE,
 } from "./InterestType";
 
-export const fetchInterestRequest = () => ({
-  type: FETCH_INTEREST_REQUEST,
-});
 
-export const fetchInterestSuccess = (payload) => ({
-  type: FETCH_INTEREST_SUCCESS,
+// ============================================================
+// FETCH
+// ============================================================
+
+export const interestFetchRequest = (
+  payload = {}
+) => ({
+  type: INTEREST_FETCH_REQUEST,
   payload,
 });
 
-export const fetchInterestFailure = (payload) => ({
-  type: FETCH_INTEREST_FAILURE,
+
+export const interestFetchSuccess = (
+  payload
+) => ({
+  type: INTEREST_FETCH_SUCCESS,
   payload,
 });
 
-export const addInterestRequest = (payload) => ({
-  type: ADD_INTEREST_REQUEST,
+
+export const interestFetchFailure = (
+  error
+) => ({
+  type: INTEREST_FETCH_FAILURE,
+  payload: error,
+});
+
+
+// ============================================================
+// ADD
+// ============================================================
+
+export const interestAddRequest = (
+  payload
+) => ({
+  type: INTEREST_ADD_REQUEST,
   payload,
 });
 
-export const addInterestSuccess = (payload) => ({
-  type: ADD_INTEREST_SUCCESS,
+
+export const interestAddSuccess = (
+  payload
+) => ({
+  type: INTEREST_ADD_SUCCESS,
   payload,
 });
 
-export const addInterestFailure = (payload) => ({
-  type: ADD_INTEREST_FAILURE,
+
+export const interestAddFailure = (
+  error
+) => ({
+  type: INTEREST_ADD_FAILURE,
+  payload: error,
+});
+
+
+export const interestAddReset = () => ({
+  type: INTEREST_ADD_RESET,
+});
+
+
+// ============================================================
+// EDIT
+// ============================================================
+
+export const interestEditRequest = (
+  publicId,
+  data
+) => ({
+  type: INTEREST_EDIT_REQUEST,
+
+  payload: {
+    publicId,
+    data,
+  },
+});
+
+
+export const interestEditSuccess = (
+  payload
+) => ({
+  type: INTEREST_EDIT_SUCCESS,
   payload,
 });
 
-export const resetAddInterestState = () => ({
-  type: RESET_ADD_INTEREST_STATE,
+
+export const interestEditFailure = (
+  error
+) => ({
+  type: INTEREST_EDIT_FAILURE,
+  payload: error,
 });
 
-export const editInterestRequest = (payload) => ({
-  type: EDIT_INTEREST_REQUEST,
+
+export const interestEditReset = () => ({
+  type: INTEREST_EDIT_RESET,
+});
+
+
+// ============================================================
+// DELETE
+// ============================================================
+
+export const interestDeleteRequest = (
+  publicId
+) => ({
+  type: INTEREST_DELETE_REQUEST,
+  payload: publicId,
+});
+
+
+export const interestDeleteSuccess = (
+  payload
+) => ({
+  type: INTEREST_DELETE_SUCCESS,
   payload,
 });
 
-export const editInterestSuccess = (payload) => ({
-  type: EDIT_INTEREST_SUCCESS,
+
+export const interestDeleteFailure = (
+  error
+) => ({
+  type: INTEREST_DELETE_FAILURE,
+  payload: error,
+});
+
+
+export const interestDeleteReset = () => ({
+  type: INTEREST_DELETE_RESET,
+});
+
+
+// ============================================================
+// STATS
+// ============================================================
+
+export const interestStatsRequest = () => ({
+  type: INTEREST_STATS_REQUEST,
+});
+
+
+export const interestStatsSuccess = (
+  payload
+) => ({
+  type: INTEREST_STATS_SUCCESS,
   payload,
 });
 
-export const editInterestFailure = (payload) => ({
-  type: EDIT_INTEREST_FAILURE,
-  payload,
-});
 
-export const resetEditInterestState = () => ({
-  type: RESET_EDIT_INTEREST_STATE,
-});
-
-export const deleteInterestRequest = (payload) => ({
-  type: DELETE_INTEREST_REQUEST,
-  payload,
-});
-
-export const deleteInterestSuccess = (payload) => ({
-  type: DELETE_INTEREST_SUCCESS,
-  payload,
-});
-
-export const deleteInterestFailure = (payload) => ({
-  type: DELETE_INTEREST_FAILURE,
-  payload,
-});
-
-export const resetDeleteInterestState = () => ({
-  type: RESET_DELETE_INTEREST_STATE,
+export const interestStatsFailure = (
+  error
+) => ({
+  type: INTEREST_STATS_FAILURE,
+  payload: error,
 });

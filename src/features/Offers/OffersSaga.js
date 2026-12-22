@@ -1,384 +1,527 @@
-import { call, put, takeLatest } from "redux-saga/effects";
+import {
+  call,
+  put,
+  takeLatest,
+} from "redux-saga/effects";
+
 import axios from "axios";
 
-import { OFFERS } from "../../api/OffersApi";
-
-import * as types from "./OffersType";
+import {
+  OFFERS,
+  ADDOFFERS,
+  EDITOFFERS,
+  DELETEOFFERS,
+  DASHBOARDOFFERS,
+} from "../../Api/OffersApi";
 
 import {
-  fetchOffersSuccess,
-  fetchOffersFailure,
+  GET_OFFERS_REQUEST,
+  GET_OFFERS_DASHBOARD_REQUEST,
 
-  fetchOfferSuccess,
-  fetchOfferFailure,
+  ADD_OFFER_REQUEST,
+  EDIT_OFFER_REQUEST,
+  DELETE_OFFER_REQUEST,
+} from "../../Features/Offers/Offers.Type";
+
+import {
+  getOffersSuccess,
+  getOffersFailure,
+
+  getOffersDashboardSuccess,
+  getOffersDashboardFailure,
 
   addOfferSuccess,
   addOfferFailure,
 
-  updateOfferSuccess,
-  updateOfferFailure,
+  editOfferSuccess,
+  editOfferFailure,
 
   deleteOfferSuccess,
   deleteOfferFailure,
+} from "./OffersAction";
 
-} from "./OffersActions";
 
-/////////////////////////////////////////////////////////
-// API METHODS
-/////////////////////////////////////////////////////////
+// ======================================================
+// API
+// ======================================================
 
-const getOffersApi = async () => {
-
-  const response = await axios.get(OFFERS);
-
-  return response.data;
-
+const fetchOffersApi = () => {
+  return axios.get(OFFERS);
 };
 
-const getOfferApi = async (id) => {
 
-  const response = await axios.get(`${OFFERS}/${id}`);
-
-  return response.data;
-
+const fetchOffersDashboardApi = () => {
+  return axios.get(DASHBOARDOFFERS);
 };
 
-const addOfferApi = async (formData) => {
 
-  const response = await axios.post(
+const addOfferApi = (formData) => {
+  return axios.post(
+    ADDOFFERS,
+    formData
+  );
+};
 
-    OFFERS,
 
-    formData,
+const editOfferApi = ({
+  offersPublicId,
+  formData,
+}) => {
+  return axios.put(
+    `${EDITOFFERS}${offersPublicId}`,
+    formData
+  );
+};
+
+
+const deleteOfferApi = (
+  offersPublicId
+) => {
+  return axios.delete(
+    `${DELETEOFFERS}${offersPublicId}`
+  );
+};
+
+
+// ======================================================
+// EXTRACT OFFERS
+// ======================================================
+
+const extractOffers = (response) => {
+  const body = response?.data;
+
+  if (Array.isArray(body)) {
+    return body;
+  }
+
+  if (Array.isArray(body?.results)) {
+    return body.results;
+  }
+
+  if (Array.isArray(body?.offers)) {
+    return body.offers;
+  }
+
+  if (Array.isArray(body?.data)) {
+    return body.data;
+  }
+
+  if (
+    Array.isArray(
+      body?.data?.results
+    )
+  ) {
+    return body.data.results;
+  }
+
+  if (
+    Array.isArray(
+      body?.data?.offers
+    )
+  ) {
+    return body.data.offers;
+  }
+
+  if (
+    Array.isArray(
+      body?.data?.data
+    )
+  ) {
+    return body.data.data;
+  }
+
+  return [];
+};
+
+
+// ======================================================
+// EXTRACT DASHBOARD
+// ======================================================
+
+const extractDashboard = (response) => {
+  const body = response?.data;
+
+  if (!body) {
+    return {};
+  }
+
+  /*
+    Supported formats:
 
     {
-
-      headers:{
-
-        "Content-Type":"multipart/form-data"
-
-      }
-
+      total_offers: 100
     }
-
-  );
-
-  return response.data;
-
-};
-
-const updateOfferApi = async ({id,formData}) => {
-
-  const response = await axios.put(
-
-    `${OFFERS}/${id}`,
-
-    formData,
 
     {
-
-      headers:{
-
-        "Content-Type":"multipart/form-data"
-
+      data: {
+        total_offers: 100
       }
-
     }
 
-  );
+    {
+      result: {
+        total_offers: 100
+      }
+    }
 
-  return response.data;
+    {
+      dashboard: {
+        total_offers: 100
+      }
+    }
+  */
 
+  if (
+    body?.data &&
+    typeof body.data === "object" &&
+    !Array.isArray(body.data)
+  ) {
+    return body.data;
+  }
+
+  if (
+    body?.result &&
+    typeof body.result === "object"
+  ) {
+    return body.result;
+  }
+
+  if (
+    body?.dashboard &&
+    typeof body.dashboard === "object"
+  ) {
+    return body.dashboard;
+  }
+
+  return body;
 };
 
-const deleteOfferApi = async(id)=>{
 
-    const response=await axios.delete(
+// ======================================================
+// ERROR MESSAGE HELPER
+// ======================================================
 
-        `${OFFERS}/${id}`
+const getErrorMessage = (
+  error,
+  fallbackMessage
+) => {
+  return (
+    error?.response?.data?.message ||
+    error?.response?.data?.error ||
+    error?.message ||
+    fallbackMessage
+  );
+};
 
+
+// ======================================================
+// GET OFFERS SAGA
+// ======================================================
+
+function* getOffersSaga() {
+  try {
+    const response =
+      yield call(
+        fetchOffersApi
+      );
+
+    console.log(
+      "GET OFFERS RESPONSE:",
+      response?.data
     );
 
-    return response.data;
+    const offers =
+      extractOffers(response);
 
-};
+    console.log(
+      "OFFERS SENT TO REDUX:",
+      offers
+    );
 
-/////////////////////////////////////////////////////////
-// FETCH OFFERS
-/////////////////////////////////////////////////////////
+    yield put(
+      getOffersSuccess(offers)
+    );
 
-function* fetchOffersSaga(){
+  } catch (error) {
 
-try{
+    console.error(
+      "GET OFFERS ERROR:",
+      error
+    );
 
-const response=yield call(getOffersApi);
+    const message =
+      getErrorMessage(
+        error,
+        "Failed to fetch offers"
+      );
 
-yield put(
-
-fetchOffersSuccess(
-
-response.data || []
-
-)
-
-);
-
-}catch(error){
-
-yield put(
-
-fetchOffersFailure(
-
-error.response?.data?.message ||
-
-error.message
-
-)
-
-);
-
+    yield put(
+      getOffersFailure(message)
+    );
+  }
 }
 
+
+// ======================================================
+// GET OFFERS DASHBOARD SAGA
+// ======================================================
+
+function* getOffersDashboardSaga() {
+  try {
+    const response =
+      yield call(
+        fetchOffersDashboardApi
+      );
+
+    console.log(
+      "OFFERS DASHBOARD RESPONSE:",
+      response?.data
+    );
+
+    const dashboard =
+      extractDashboard(response);
+
+    console.log(
+      "DASHBOARD SENT TO REDUX:",
+      dashboard
+    );
+
+    yield put(
+      getOffersDashboardSuccess(
+        dashboard
+      )
+    );
+
+  } catch (error) {
+
+    console.error(
+      "OFFERS DASHBOARD ERROR:",
+      error
+    );
+
+    const message =
+      getErrorMessage(
+        error,
+        "Failed to fetch offers dashboard"
+      );
+
+    yield put(
+      getOffersDashboardFailure(
+        message
+      )
+    );
+  }
 }
 
-/////////////////////////////////////////////////////////
-// FETCH SINGLE OFFER
-/////////////////////////////////////////////////////////
 
-function* fetchOfferSaga(action){
+// ======================================================
+// ADD OFFER SAGA
+// ======================================================
 
-try{
+function* addOfferSaga(action) {
+  try {
+    const response =
+      yield call(
+        addOfferApi,
+        action.payload
+      );
 
-const response=yield call(
+    console.log(
+      "ADD OFFER RESPONSE:",
+      response?.data
+    );
 
-getOfferApi,
+    const responseData =
+      response?.data || {};
 
-action.payload
+    const message =
+      responseData?.message ||
+      responseData?.data?.message ||
+      responseData?.result?.message ||
+      "Offer added successfully";
 
-);
+    yield put(
+      addOfferSuccess({
+        ...responseData,
+        message,
+      })
+    );
 
-yield put(
+  } catch (error) {
 
-fetchOfferSuccess(
+    console.error(
+      "ADD OFFER ERROR:",
+      error
+    );
 
-response.data
+    const message =
+      getErrorMessage(
+        error,
+        "Failed to add offer"
+      );
 
-)
-
-);
-
-}catch(error){
-
-yield put(
-
-fetchOfferFailure(
-
-error.response?.data?.message ||
-
-error.message
-
-)
-
-);
-
+    yield put(
+      addOfferFailure(message)
+    );
+  }
 }
 
+
+// ======================================================
+// EDIT OFFER SAGA
+// ======================================================
+
+function* editOfferSaga(action) {
+  try {
+    const {
+      offersPublicId,
+      formData,
+    } = action.payload;
+
+    console.log(
+      "EDIT OFFER PUBLIC ID:",
+      offersPublicId
+    );
+
+    const response =
+      yield call(
+        editOfferApi,
+        {
+          offersPublicId,
+          formData,
+        }
+      );
+
+    console.log(
+      "EDIT OFFER RESPONSE:",
+      response?.data
+    );
+
+    const responseData =
+      response?.data || {};
+
+    const message =
+      responseData?.message ||
+      responseData?.data?.message ||
+      responseData?.result?.message ||
+      "Offer updated successfully";
+
+    yield put(
+      editOfferSuccess({
+        ...responseData,
+        message,
+      })
+    );
+
+  } catch (error) {
+
+    console.error(
+      "EDIT OFFER ERROR:",
+      error
+    );
+
+    const message =
+      getErrorMessage(
+        error,
+        "Failed to update offer"
+      );
+
+    yield put(
+      editOfferFailure(message)
+    );
+  }
 }
 
-/////////////////////////////////////////////////////////
-// ADD OFFER
-/////////////////////////////////////////////////////////
 
-function* addOfferSaga(action){
+// ======================================================
+// DELETE OFFER SAGA
+// ======================================================
 
-try{
+function* deleteOfferSaga(action) {
+  try {
+    const offersPublicId =
+      action.payload;
 
-const response=yield call(
+    console.log(
+      "DELETE OFFER PUBLIC ID:",
+      offersPublicId
+    );
 
-addOfferApi,
+    const response =
+      yield call(
+        deleteOfferApi,
+        offersPublicId
+      );
 
-action.payload
+    console.log(
+      "DELETE OFFER RESPONSE:",
+      response?.data
+    );
 
-);
+    const responseData =
+      response?.data || {};
 
-yield put(
+    const message =
+      responseData?.message ||
+      responseData?.data?.message ||
+      responseData?.result?.message ||
+      "Offer deleted successfully";
 
-addOfferSuccess(
+    yield put(
+      deleteOfferSuccess({
+        ...responseData,
+        message,
+      })
+    );
 
-response.data
+  } catch (error) {
 
-)
+    console.error(
+      "DELETE OFFER ERROR:",
+      error
+    );
 
-);
+    const message =
+      getErrorMessage(
+        error,
+        "Failed to delete offer"
+      );
 
-yield put({
-
-type:types.FETCH_OFFERS_REQUEST
-
-});
-
-}catch(error){
-
-yield put(
-
-addOfferFailure(
-
-error.response?.data?.message ||
-
-error.message
-
-)
-
-);
-
+    yield put(
+      deleteOfferFailure(message)
+    );
+  }
 }
 
-}
 
-/////////////////////////////////////////////////////////
-// UPDATE OFFER
-/////////////////////////////////////////////////////////
-
-function* updateOfferSaga(action){
-
-try{
-
-const response=yield call(
-
-updateOfferApi,
-
-action.payload
-
-);
-
-yield put(
-
-updateOfferSuccess(
-
-response.data
-
-)
-
-);
-
-yield put({
-
-type:types.FETCH_OFFERS_REQUEST
-
-});
-
-}catch(error){
-
-yield put(
-
-updateOfferFailure(
-
-error.response?.data?.message ||
-
-error.message
-
-)
-
-);
-
-}
-
-}
-
-/////////////////////////////////////////////////////////
-// DELETE OFFER
-/////////////////////////////////////////////////////////
-
-function* deleteOfferSaga(action){
-
-try{
-
-const response=yield call(
-
-deleteOfferApi,
-
-action.payload
-
-);
-
-yield put(
-
-deleteOfferSuccess(
-
-response.data
-
-)
-
-);
-
-yield put({
-
-type:types.FETCH_OFFERS_REQUEST
-
-});
-
-}catch(error){
-
-yield put(
-
-deleteOfferFailure(
-
-error.response?.data?.message ||
-
-error.message
-
-)
-
-);
-
-}
-
-}
-
-/////////////////////////////////////////////////////////
-// WATCHER
-/////////////////////////////////////////////////////////
-
-export function* watchOffersSaga(){
-
-yield takeLatest(
-
-types.FETCH_OFFERS_REQUEST,
-
-fetchOffersSaga
-
-);
-
-yield takeLatest(
-
-types.FETCH_OFFER_REQUEST,
-
-fetchOfferSaga
-
-);
-
-yield takeLatest(
-
-types.ADD_OFFER_REQUEST,
-
-addOfferSaga
-
-);
-
-yield takeLatest(
-
-types.UPDATE_OFFER_REQUEST,
-
-updateOfferSaga
-
-);
-
-yield takeLatest(
-
-types.DELETE_OFFER_REQUEST,
-
-deleteOfferSaga
-
-);
-
+// ======================================================
+// ROOT OFFERS SAGA
+// ======================================================
+
+export default function* OffersSaga() {
+
+  yield takeLatest(
+    GET_OFFERS_REQUEST,
+    getOffersSaga
+  );
+
+  yield takeLatest(
+    GET_OFFERS_DASHBOARD_REQUEST,
+    getOffersDashboardSaga
+  );
+
+  yield takeLatest(
+    ADD_OFFER_REQUEST,
+    addOfferSaga
+  );
+
+  yield takeLatest(
+    EDIT_OFFER_REQUEST,
+    editOfferSaga
+  );
+
+  yield takeLatest(
+    DELETE_OFFER_REQUEST,
+    deleteOfferSaga
+  );
 }

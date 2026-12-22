@@ -1,26 +1,50 @@
-import { all } from "redux-saga/effects";
-import userSaga from "../features/user/userSaga";
-import watchFetchPhotos from "../features/photos/photosSaga";
-import { watchFetchLanguages } from "../features/Languages/LanguagesSaga";
-import { watchFetchCalls } from "../features/Calls/CallsSaga";
-import { watchFetchCallsHistory } from "../features/CallsShistory/CallsHistorySaga";
-import { watchFetchCoins } from "../features/Coins/CoinsSaga";
-import { watchOffersSaga } from "../features/Offers/OffersSaga";
-import { watchFetchInterest } from "../features/Interest/InterestSaga";
-import { watchFetchLifestyle } from "../features/Lifestyle/LifestyleSaga";
-import { watchFetchLifestylecategory } from "../features/Lifestylecategory/LifestylecategorySaga";
+import { all, fork } from "redux-saga/effects";
+
+import LoginSaga from "../Features/Login/LoginSaga";
+import UsersSaga from "../Features/Users/UsersSaga";
+import LanguageSaga from "../Features/Languages/LanguageSaga";
+import InterestSaga from "../Features/Interest/InterestSaga";
+import PlansSaga from "../Features/Plans/PlansSaga";
+import OffersSaga from "../Features/Offers/OffersSaga";
+
+import LifestyleCategroiesSaga from "../Features/Lifestyle.categories/LifestyleCategoriesSaga";
+import lifestyleSaga from "Features/LifeStyle/LifestyleSaga";
+
+// About Us
+import AboutusSaga from "../Features/Aboutus/AboutusSaga";
+
+// Contact Us
+import ContactusSaga from "../Features/Contactus/ContactusSaga";
+
+// FAQ
+import FaqSaga from "../Features/FAQS/FaqSaga";
+
+// Terms & Conditions
+import TermsconditionsSaga from "../Features/TermsConditions/TermsconditionsSaga";
+
+// Privacy Policy
+import PrivacypolicySaga from "../Features/PrivacyPolicy/PrivacypolicySaga";
+
+// Feedback
+import FeedbackSaga from "../Features/Feedback/FeedbackSaga";
 
 export default function* rootSaga() {
   yield all([
-    userSaga(),
-    watchFetchPhotos(),
-    watchFetchLanguages(),
-    watchFetchCalls(),
-    watchFetchCallsHistory(),
-    watchFetchCoins(),
-    watchOffersSaga(),
-    watchFetchInterest(),
-    watchFetchLifestyle(),
-    watchFetchLifestylecategory(),
+    fork(LoginSaga),
+    fork(UsersSaga),
+    fork(LanguageSaga),
+    fork(InterestSaga),
+    fork(PlansSaga),
+    fork(OffersSaga),
+    fork(LifestyleCategroiesSaga),
+    fork(lifestyleSaga),
+
+    fork(AboutusSaga),
+    fork(ContactusSaga),
+    fork(FaqSaga),
+    fork(TermsconditionsSaga),
+    fork(PrivacypolicySaga),
+
+    fork(FeedbackSaga),
   ]);
 }

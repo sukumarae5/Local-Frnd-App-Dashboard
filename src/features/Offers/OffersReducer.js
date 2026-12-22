@@ -1,152 +1,304 @@
-// src/features/Offers/OffersReducer.js
+import {
+  GET_OFFERS_REQUEST,
+  GET_OFFERS_SUCCESS,
+  GET_OFFERS_FAILURE,
 
-import * as types from "./OffersType";
+  GET_OFFERS_DASHBOARD_REQUEST,
+  GET_OFFERS_DASHBOARD_SUCCESS,
+  GET_OFFERS_DASHBOARD_FAILURE,
+
+  ADD_OFFER_REQUEST,
+  ADD_OFFER_SUCCESS,
+  ADD_OFFER_FAILURE,
+  CLEAR_ADD_OFFER_STATUS,
+
+  EDIT_OFFER_REQUEST,
+  EDIT_OFFER_SUCCESS,
+  EDIT_OFFER_FAILURE,
+  CLEAR_EDIT_OFFER_STATUS,
+
+  DELETE_OFFER_REQUEST,
+  DELETE_OFFER_SUCCESS,
+  DELETE_OFFER_FAILURE,
+  CLEAR_DELETE_OFFER_STATUS,
+} from "../../Features/Offers/Offers.Type";
+
 
 const initialState = {
-  loading: false,
-  saving: false,
-  deleting: false,
+  // =========================
+  // GET OFFERS
+  // =========================
+
   offers: [],
-  selectedOffer: null,
-  success: false,
+  loading: false,
   error: null,
+
+
+  // =========================
+  // DASHBOARD
+  // =========================
+
+  dashboard: {},
+  dashboardLoading: false,
+  dashboardError: null,
+
+
+  // =========================
+  // ADD
+  // =========================
+
+  addLoading: false,
+  addSuccess: false,
+  addMessage: "",
+  addError: null,
+
+
+  // =========================
+  // EDIT
+  // =========================
+
+  editLoading: false,
+  editSuccess: false,
+  editMessage: "",
+  editError: null,
+
+
+  // =========================
+  // DELETE
+  // =========================
+
+  deleteLoading: false,
+  deleteSuccess: false,
+  deleteMessage: "",
+  deleteError: null,
 };
 
-const OffersReducer = (state = initialState, action) => {
+
+const OffersReducer = (
+  state = initialState,
+  action
+) => {
   switch (action.type) {
-    case types.FETCH_OFFERS_REQUEST:
+
+    // ==================================================
+    // GET OFFERS
+    // ==================================================
+
+    case GET_OFFERS_REQUEST:
       return {
         ...state,
+
         loading: true,
         error: null,
       };
 
-    case types.FETCH_OFFERS_SUCCESS:
+
+    case GET_OFFERS_SUCCESS:
       return {
         ...state,
+
         loading: false,
-        offers: Array.isArray(action.payload) ? action.payload : [],
+        offers: action.payload,
         error: null,
       };
 
-    case types.FETCH_OFFERS_FAILURE:
+
+    case GET_OFFERS_FAILURE:
       return {
         ...state,
+
         loading: false,
         error: action.payload,
       };
 
-    case types.FETCH_OFFER_REQUEST:
+
+    // ==================================================
+    // GET DASHBOARD
+    // ==================================================
+
+    case GET_OFFERS_DASHBOARD_REQUEST:
       return {
         ...state,
-        loading: true,
-        selectedOffer: null,
-        error: null,
+
+        dashboardLoading: true,
+        dashboardError: null,
       };
 
-    case types.FETCH_OFFER_SUCCESS:
+
+    case GET_OFFERS_DASHBOARD_SUCCESS:
       return {
         ...state,
-        loading: false,
-        selectedOffer: action.payload,
-        error: null,
+
+        dashboardLoading: false,
+        dashboard: action.payload || {},
+        dashboardError: null,
       };
 
-    case types.FETCH_OFFER_FAILURE:
+
+    case GET_OFFERS_DASHBOARD_FAILURE:
       return {
         ...state,
-        loading: false,
-        selectedOffer: null,
-        error: action.payload,
+
+        dashboardLoading: false,
+        dashboardError: action.payload,
       };
 
-    case types.ADD_OFFER_REQUEST:
+
+    // ==================================================
+    // ADD OFFER
+    // ==================================================
+
+    case ADD_OFFER_REQUEST:
       return {
         ...state,
-        saving: true,
-        success: false,
-        error: null,
+
+        addLoading: true,
+        addSuccess: false,
+        addMessage: "",
+        addError: null,
       };
 
-    case types.UPDATE_OFFER_REQUEST:
+
+    case ADD_OFFER_SUCCESS:
       return {
         ...state,
-        saving: true,
-        success: false,
-        error: null,
+
+        addLoading: false,
+        addSuccess: true,
+
+        addMessage:
+          action.payload?.message ||
+          "Offer added successfully",
+
+        addError: null,
       };
 
-    case types.ADD_OFFER_SUCCESS:
+
+    case ADD_OFFER_FAILURE:
       return {
         ...state,
-        saving: false,
-        success: true,
-        error: null,
+
+        addLoading: false,
+        addSuccess: false,
+        addMessage: "",
+        addError: action.payload,
       };
 
-    case types.UPDATE_OFFER_SUCCESS:
+
+    case CLEAR_ADD_OFFER_STATUS:
       return {
         ...state,
-        saving: false,
-        success: true,
-        selectedOffer: action.payload ?? state.selectedOffer,
-        error: null,
+
+        addLoading: false,
+        addSuccess: false,
+        addMessage: "",
+        addError: null,
       };
 
-    case types.ADD_OFFER_FAILURE:
+
+    // ==================================================
+    // EDIT OFFER
+    // ==================================================
+
+    case EDIT_OFFER_REQUEST:
       return {
         ...state,
-        saving: false,
-        success: false,
-        error: action.payload,
+
+        editLoading: true,
+        editSuccess: false,
+        editMessage: "",
+        editError: null,
       };
 
-    case types.UPDATE_OFFER_FAILURE:
+
+    case EDIT_OFFER_SUCCESS:
       return {
         ...state,
-        saving: false,
-        success: false,
-        error: action.payload,
+
+        editLoading: false,
+        editSuccess: true,
+
+        editMessage:
+          action.payload?.message ||
+          "Offer updated successfully",
+
+        editError: null,
       };
 
-    case types.DELETE_OFFER_REQUEST:
+
+    case EDIT_OFFER_FAILURE:
       return {
         ...state,
-        deleting: true,
-        success: false,
-        error: null,
+
+        editLoading: false,
+        editSuccess: false,
+        editMessage: "",
+        editError: action.payload,
       };
 
-    case types.DELETE_OFFER_SUCCESS:
+
+    case CLEAR_EDIT_OFFER_STATUS:
       return {
         ...state,
-        deleting: false,
-        success: true,
-        error: null,
-        offers: action.payload
-          ? state.offers.filter(
-              (offer) =>
-                String(offer.id) !== String(action.payload)
-            )
-          : state.offers,
+
+        editLoading: false,
+        editSuccess: false,
+        editMessage: "",
+        editError: null,
       };
 
-    case types.DELETE_OFFER_FAILURE:
+
+    // ==================================================
+    // DELETE OFFER
+    // ==================================================
+
+    case DELETE_OFFER_REQUEST:
       return {
         ...state,
-        deleting: false,
-        success: false,
-        error: action.payload,
+
+        deleteLoading: true,
+        deleteSuccess: false,
+        deleteMessage: "",
+        deleteError: null,
       };
 
-    case types.RESET_OFFER_STATE:
+
+    case DELETE_OFFER_SUCCESS:
       return {
         ...state,
-        saving: false,
-        deleting: false,
-        success: false,
-        error: null,
+
+        deleteLoading: false,
+        deleteSuccess: true,
+
+        deleteMessage:
+          action.payload?.message ||
+          "Offer deleted successfully",
+
+        deleteError: null,
       };
+
+
+    case DELETE_OFFER_FAILURE:
+      return {
+        ...state,
+
+        deleteLoading: false,
+        deleteSuccess: false,
+        deleteMessage: "",
+        deleteError: action.payload,
+      };
+
+
+    case CLEAR_DELETE_OFFER_STATUS:
+      return {
+        ...state,
+
+        deleteLoading: false,
+        deleteSuccess: false,
+        deleteMessage: "",
+        deleteError: null,
+      };
+
 
     default:
       return state;

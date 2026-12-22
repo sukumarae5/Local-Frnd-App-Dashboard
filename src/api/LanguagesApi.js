@@ -1,4 +1,4 @@
-export const LANGUAGES=`${process.env.REACT_APP_API_IPADDRES}/api/language/getlanguages`
-export const LANGUAGESDELETE=`${process.env.REACT_APP_API_IPADDRES}/api/language`
-export const LANGUAGESADD=`${process.env.REACT_APP_API_IPADDRES}/api/language/add`
-export const LANGUAGESEDIT=`${process.env.REACT_APP_API_IPADDRES}/api/language/updatelanguage`
+export const LANGUAGE=`${process.env.REACT_APP_API}/api/language/`
+export const ADDLANGUAGE=`${process.env.REACT_APP_API}/api/language/`
+export const EDITLANGUAGE=`${process.env.REACT_APP_API}/api/language/`
+export const DELETELANGUAGE=`${process.env.REACT_APP_API}/api/language/`

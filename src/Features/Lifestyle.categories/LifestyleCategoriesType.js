@@ -1,0 +1,63 @@
+// =========================================================
+// FETCH LIFESTYLE CATEGORIES
+// =========================================================
+
+export const LIFESTYLE_CATEGORIES_FETCH_REQUEST =
+  "LIFESTYLE_CATEGORIES_FETCH_REQUEST";
+
+export const LIFESTYLE_CATEGORIES_FETCH_SUCCESS =
+  "LIFESTYLE_CATEGORIES_FETCH_SUCCESS";
+
+export const LIFESTYLE_CATEGORIES_FETCH_FAILURE =
+  "LIFESTYLE_CATEGORIES_FETCH_FAILURE";
+
+
+// =========================================================
+// ADD LIFESTYLE CATEGORY
+// =========================================================
+
+export const LIFESTYLE_CATEGORIES_ADD_REQUEST =
+  "LIFESTYLE_CATEGORIES_ADD_REQUEST";
+
+export const LIFESTYLE_CATEGORIES_ADD_SUCCESS =
+  "LIFESTYLE_CATEGORIES_ADD_SUCCESS";
+
+export const LIFESTYLE_CATEGORIES_ADD_FAILURE =
+  "LIFESTYLE_CATEGORIES_ADD_FAILURE";
+
+export const LIFESTYLE_CATEGORIES_ADD_RESET =
+  "LIFESTYLE_CATEGORIES_ADD_RESET";
+
+
+// =========================================================
+// EDIT LIFESTYLE CATEGORY
+// =========================================================
+
+export const LIFESTYLE_CATEGORIES_EDIT_REQUEST =
+  "LIFESTYLE_CATEGORIES_EDIT_REQUEST";
+
+export const LIFESTYLE_CATEGORIES_EDIT_SUCCESS =
+  "LIFESTYLE_CATEGORIES_EDIT_SUCCESS";
+
+export const LIFESTYLE_CATEGORIES_EDIT_FAILURE =
+  "LIFESTYLE_CATEGORIES_EDIT_FAILURE";
+
+export const LIFESTYLE_CATEGORIES_EDIT_RESET =
+  "LIFESTYLE_CATEGORIES_EDIT_RESET";
+
+
+// =========================================================
+// DELETE LIFESTYLE CATEGORY
+// =========================================================
+
+export const LIFESTYLE_CATEGORIES_DELETE_REQUEST =
+  "LIFESTYLE_CATEGORIES_DELETE_REQUEST";
+
+export const LIFESTYLE_CATEGORIES_DELETE_SUCCESS =
+  "LIFESTYLE_CATEGORIES_DELETE_SUCCESS";
+
+export const LIFESTYLE_CATEGORIES_DELETE_FAILURE =
+  "LIFESTYLE_CATEGORIES_DELETE_FAILURE";
+
+export const LIFESTYLE_CATEGORIES_DELETE_RESET =
+  "LIFESTYLE_CATEGORIES_DELETE_RESET";
