@@ -162,7 +162,7 @@ const navigation = [
       { label: "Video Call Categories", path: routePaths.VIDEO_CALL_CATEGORIES },
       { label: "Interest Categories", path: routePaths.INTEREST_CATEGORIES },
       { label: "Languages", path: routePaths.LANGUAGES },
-       { label: "Life Style Categories", path: routePaths. LIFESTYLE_CATEGORIES },
+       { label: "Life Style Categories", path: routePaths.LIFESTYLE_CATEGORIES },
         { label: "Lifestyle", path: routePaths.LIFESTYLE},
     ],
   },
