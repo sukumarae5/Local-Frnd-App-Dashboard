@@ -1,209 +1,28 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import { getLiveCalls, forceEndCall } from "../../api/CallsApi";
 import {
   Phone,
   Mic,
   Video,
   Users,
   Clock,
-  Wallet,
-  Star,
-  BarChart3,
   RefreshCw,
-  SlidersHorizontal,
   ChevronDown,
-  MoreVertical,
   SignalHigh,
   TriangleAlert,
   Smartphone,
   CheckCircle2,
-  LogIn,
+
   PhoneOff,
-  Download,
-  Gauge,
-  Radio,
-  Cpu,
-  Activity,
-} from "lucide-react";
+  } from "lucide-react";
 
 import DataTable from "../../components/table/DataTable";
 import TablePagination from "../../components/table/TablePagination";
 
-// ---- mock data ---------------------------------------------------------
-
-const statCardsRow1 = [
-  {
-    label: "ACTIVE CALLS",
-    value: "2,845",
-    delta: "+12%",
-    icon: Phone,
-    iconTone: "bg-indigo-100 text-indigo-600",
-  },
-  {
-    label: "ACTIVE VOICE",
-    value: "1,965",
-    icon: Mic,
-    iconTone: "bg-gray-100 text-gray-500",
-  },
-  {
-    label: "ACTIVE VIDEO",
-    value: "880",
-    icon: Video,
-    iconTone: "bg-orange-100 text-orange-500",
-  },
-  {
-    label: "CONNECTED USERS",
-    value: "5,690",
-    icon: Users,
-    iconTone: "bg-gray-100 text-gray-500",
-  },
-];
-
-const statCardsRow2 = [
-  {
-    label: "AVG DURATION",
-    value: "18m 42s",
-    icon: Clock,
-    iconTone: "bg-gray-100 text-gray-500",
-  },
-  {
-    label: "LIVE REVENUE",
-    value: "₹4,82,300",
-    icon: Wallet,
-    iconTone: "bg-emerald-100 text-emerald-600",
-  },
-  {
-    label: "QUALITY SCORE",
-    value: "4.8",
-    valueSuffix: "/ 5",
-    icon: Star,
-    iconTone: "bg-yellow-100 text-yellow-500",
-  },
-  {
-    label: "PEAK CONCURRENT",
-    value: "3,920",
-    icon: BarChart3,
-    iconTone: "bg-indigo-100 text-indigo-600",
-  },
-];
-
-// Each call row also carries a `detail` object — this is what drives the
-// right-hand "Call Details" panel once you click that row, the same
-// click-to-inspect pattern used on the Active Users table.
-const calls = [
-  {
-    id: "c-88241",
-    callId: "#C-88241",
-    status: "connected",
-    user: "Arjun K.",
-    rj: "Priya",
-    category: "Dating",
-    location: "Mumbai",
-    userAvatar: "https://i.pravatar.cc/64?img=68",
-    rjAvatar: "https://i.pravatar.cc/64?img=47",
-    type: "video",
-    duration: "22:18",
-    revenue: "₹842.00",
-    coins: "420 Coins",
-    network: "5G",
-    networkQuality: "good",
-    detail: {
-      status: "ACTIVE",
-      userTag: "USER (PREMIUM)",
-      rjTag: "HOST (TOP RATED)",
-      connectedNote: "User Arjun K. connected with Priya",
-      connectedAgo: "2s ago",
-      latency: "42ms",
-      packetLoss: "0.1%",
-      device: "iPhone 15 Pro",
-      os: "iOS 17.4",
-      appVersion: "App v4.2.1",
-      timeline: [
-        { icon: LogIn, tone: "sky", title: "User Joined", detail: "User Rahul M. joined lobby", time: "5s ago" },
-        { icon: CheckCircle2, tone: "green", title: "Call Connected", detail: "Arjun K. connected with Priya", time: "2s ago" },
-      ],
-    },
-  },
-  {
-    id: "c-88240",
-    callId: "#C-88240",
-    status: "reconnecting",
-    user: "Samir V.",
-    rj: "Sneha",
-    category: "Career",
-    location: "Delhi",
-    userAvatar: "https://i.pravatar.cc/64?img=13",
-    rjAvatar: "https://i.pravatar.cc/64?img=25",
-    type: "voice",
-    duration: "10:01",
-    revenue: "₹110.00",
-    coins: "55 Coins",
-    network: "POOR",
-    networkQuality: "poor",
-    detail: {
-      status: "RECONNECTING",
-      userTag: "USER",
-      rjTag: "HOST",
-      connectedNote: "Attempting to restore Samir V.'s connection to Sneha",
-      connectedAgo: "11s ago",
-      latency: "310ms",
-      packetLoss: "6.4%",
-      device: "Redmi Note 12",
-      os: "Android 13",
-      appVersion: "App v4.2.1",
-      timeline: [
-        { icon: LogIn, tone: "sky", title: "User Joined", detail: "User Samir V. joined lobby", time: "10m ago" },
-        { icon: CheckCircle2, tone: "green", title: "Call Connected", detail: "Samir V. connected with Sneha", time: "9m ago" },
-        { icon: TriangleAlert, tone: "orange", title: "Connection Unstable", detail: "Packet loss spike detected", time: "11s ago" },
-      ],
-    },
-  },
-  {
-    id: "c-88239",
-    callId: "#C-88239",
-    status: "connected",
-    user: "Rohit T.",
-    rj: "Meera",
-    category: "Language",
-    location: "Bangalore",
-    userAvatar: "https://i.pravatar.cc/64?img=33",
-    rjAvatar: "https://i.pravatar.cc/64?img=29",
-    type: "voice",
-    duration: "31:07",
-    revenue: "₹560.00",
-    coins: "210 Coins",
-    network: "4G",
-    networkQuality: "good",
-    detail: {
-      status: "ACTIVE",
-      userTag: "USER",
-      rjTag: "HOST (TOP RATED)",
-      connectedNote: "User Rohit T. connected with Meera",
-      connectedAgo: "31m ago",
-      latency: "58ms",
-      packetLoss: "0.3%",
-      device: "Pixel 8",
-      os: "Android 14",
-      appVersion: "App v4.2.1",
-      timeline: [
-        { icon: LogIn, tone: "sky", title: "User Joined", detail: "User Rohit T. joined lobby", time: "32m ago" },
-        { icon: CheckCircle2, tone: "green", title: "Call Connected", detail: "Rohit T. connected with Meera", time: "31m ago" },
-      ],
-    },
-  },
-];
-
-const systemStatus = [
-  { label: "WEBSOCKET STATUS", value: "Healthy", pct: 96, tone: "bg-emerald-500", icon: Radio },
-  { label: "TURN/STUN SERVERS", value: "Stable", pct: 90, tone: "bg-teal-500", icon: Activity },
-  { label: "API LATENCY", value: "Elevated", pct: 62, tone: "bg-orange-500", icon: Gauge },
-  { label: "CPU USAGE (NODE)", value: "Normal", pct: 44, tone: "bg-emerald-500", icon: Cpu },
-];
-
 const filterDefs = [
   { key: "callType", label: "CALL TYPE", placeholder: "All Types", options: ["Voice", "Video"] },
-  { key: "status", label: "STATUS", placeholder: "All Statuses", options: ["Connected", "Reconnecting"] },
-  { key: "category", label: "CATEGORY", placeholder: "All Categories", options: ["Dating", "Career", "Language"] },
-  { key: "network", label: "NETWORK", placeholder: "All Networks", options: ["5G", "4G", "Poor"] },
+  { key: "status", label: "STATUS", placeholder: "All Statuses", options: ["Connected", "Ringing"] },
 ];
 
 // ---- small building blocks ---------------------------------------------
@@ -237,7 +56,7 @@ function StatusPill({ status }) {
     <span className="flex items-center gap-1.5">
       <span className={`h-2 w-2 rounded-full ${isConnected ? "bg-emerald-500" : "bg-orange-500"}`} />
       <span className={`text-[11px] font-semibold tracking-wide ${isConnected ? "text-emerald-600" : "text-orange-500"}`}>
-        {isConnected ? "CONNECTED" : "RECONNECTING"}
+        {isConnected ? "CONNECTED" : "RINGING"}
       </span>
     </span>
   );
@@ -267,13 +86,12 @@ function NetworkBadge({ network, quality }) {
   );
 }
 
-function FilterSelect({ def }) {
+function FilterSelect({ def, value, onChange }) {
   return (
     <div className="flex-1 min-w-[140px]">
       <p className="text-[10px] font-medium tracking-wide text-gray-400 mb-1">{def.label}</p>
       <div className="relative">
-        <select
-          defaultValue=""
+        <select value={value} onChange={(e) => onChange(def.key, e.target.value)}
           className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-8 text-sm text-gray-600 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
         >
           <option value="">{def.placeholder}</option>
@@ -298,18 +116,98 @@ function TelemetryBox({ label, value, tone }) {
 
 // ---- main component ------------------------------------------------------
 
+const clock = (s = 0) => `${Math.floor(s / 60)}m ${s % 60}s`;
+const avatar = (p) => p.avatarUrl || `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#e0e7ff"/><text x="32" y="41" font-size="26" text-anchor="middle" fill="#4f46e5">${(p.name || "?")[0]}</text></svg>`)}`;
+
+const toCall = (c) => ({
+  id: c.sessionPublicId,
+  callId: `#${c.sessionPublicId.slice(0, 8)}`,
+  status: c.status === "ongoing" ? "connected" : "ringing",
+  user: c.caller.name || "-",
+  rj: c.receiver.name || "-",
+  category: c.source === "friend" ? "Friend" : c.callMode,
+  location: c.source,
+  userAvatar: avatar(c.caller),
+  rjAvatar: avatar(c.receiver),
+  type: c.callType === "video" ? "video" : "voice",
+  seconds: c.durationSecs,
+  duration: clock(c.durationSecs),
+  revenue: "—",
+  coins: "",
+  network: "—",
+  detail: {
+    status: c.status.toUpperCase(),
+    userTag: `CALLER · ${c.caller.displayCode || c.caller.userId}`,
+    rjTag: `RECEIVER · ${c.receiver.rjDisplayCode || c.receiver.displayCode || c.receiver.userId}`,
+    connectedNote: `${c.caller.name} → ${c.receiver.name}`,
+    connectedAgo: new Date(c.startedAt).toLocaleTimeString("en-IN"),
+    latency: "—",
+    packetLoss: "—",
+    device: "Device not reported",
+    os: "—",
+    appVersion: "—",
+    timeline: [],
+  },
+});
+
 export default function ActiveCalls() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedRows, setSelectedRows] = useState([]);
   const [sortBy, setSortBy] = useState(null);
   const [sortDirection, setSortDirection] = useState("asc");
+  const [activeCallId, setActiveCallId] = useState(null);
+  const [live, setLive] = useState([]);
+  const [filters, setFilters] = useState({ callType: "", status: "" });
+  const [auto, setAuto] = useState(true);
+  const [updated, setUpdated] = useState("—");
 
-  const [activeCallId, setActiveCallId] = useState(calls[0].id);
-  const activeCall = useMemo(
-    () => calls.find((c) => c.id === activeCallId) ?? calls[0],
-    [activeCallId]
-  );
+  const load = useCallback(async () => {
+    try {
+      setLive((await getLiveCalls()).calls.map(toCall));
+      setUpdated(new Date().toLocaleTimeString("en-IN"));
+    } catch (e) {
+      toast.error(e.response?.data?.message || e.message, { id: "active-calls" });
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    if (!auto) return undefined;
+    const timer = setInterval(load, 5000);
+    return () => clearInterval(timer);
+  }, [load, auto]);
+
+  const calls = live.filter((c) =>
+    (!filters.callType || c.type === filters.callType.toLowerCase()) &&
+    (!filters.status || c.status === filters.status.toLowerCase()));
+  const activeCall = calls.find((c) => c.id === activeCallId) ?? calls[0];
+  const changeFilter = (key, value) => { setFilters((f) => ({ ...f, [key]: value })); setPage(1); };
+
+  const connected = live.filter((c) => c.status === "connected");
+  const count = (type) => live.filter((c) => c.type === type).length;
+  const card = (label, value, icon, iconTone) => ({ label, value, icon, iconTone });
+  const statCardsRow1 = [
+    card("ACTIVE CALLS", live.length, Phone, "bg-indigo-100 text-indigo-600"),
+    card("ACTIVE VOICE", count("voice"), Mic, "bg-gray-100 text-gray-500"),
+    card("ACTIVE VIDEO", count("video"), Video, "bg-orange-100 text-orange-500"),
+    card("CONNECTED USERS", connected.length * 2, Users, "bg-gray-100 text-gray-500"),
+  ];
+  const statCardsRow2 = [
+    card("AVG DURATION", connected.length ? clock(Math.round(connected.reduce((t, c) => t + c.seconds, 0) / connected.length)) : "—", Clock, "bg-gray-100 text-gray-500"),
+    card("RINGING", live.length - connected.length, Phone, "bg-yellow-100 text-yellow-500"),
+  ];
+
+  const disconnect = async () => {
+    if (!window.confirm(`Disconnect the call ${activeCall.detail.connectedNote}?`)) return;
+    try {
+      await forceEndCall(activeCall.id);
+      toast.success("Call ended");
+      await load();
+    } catch (e) {
+      toast.error(e.response?.data?.message || e.message);
+    }
+  };
 
   const sortedCalls = useMemo(() => {
     if (!sortBy) return calls;
@@ -318,7 +216,7 @@ export default function ActiveCalls() {
       if (sortBy === "userRj") return a.user.localeCompare(b.user) * dir;
       return 0;
     });
-  }, [sortBy, sortDirection]);
+  }, [calls, sortBy, sortDirection]);
 
   const totalItems = sortedCalls.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
@@ -389,18 +287,7 @@ export default function ActiveCalls() {
       label: "Network",
       width: "90px",
       render: (row) => <NetworkBadge network={row.network} quality={row.networkQuality} />,
-    },
-    {
-      key: "actions",
-      label: "",
-      width: "48px",
-      align: "center",
-      render: () => (
-        <button className="text-gray-400 hover:text-gray-600">
-          <MoreVertical size={16} />
-        </button>
-      ),
-    },
+    }
   ];
 
   return (
@@ -418,17 +305,14 @@ export default function ActiveCalls() {
           <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-500">
             <span>Auto Refresh</span>
             <label className="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" defaultChecked className="sr-only peer" />
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="sr-only peer" />
               <div className="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-indigo-600 transition-colors" />
               <div className="absolute left-0.5 top-0.5 h-4 w-4 bg-white rounded-full transition-transform peer-checked:translate-x-4" />
             </label>
-            <span className="text-gray-400">Last: 2s ago</span>
+            <span className="text-gray-400">Last: {updated}</span>
           </div>
-          <button className="flex items-center gap-1.5 text-sm text-gray-700 bg-white border border-gray-200 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+          <button onClick={load} className="flex items-center gap-1.5 text-sm text-gray-700 bg-white border border-gray-200 px-3 py-2 rounded-lg hover:bg-gray-50">
             <RefreshCw size={14} /> Refresh Now
-          </button>
-          <button className="flex items-center gap-1.5 text-sm text-white bg-indigo-600 px-3 py-2 rounded-lg hover:bg-indigo-500 transition-colors">
-            <SlidersHorizontal size={14} /> Advanced Filters
           </button>
         </div>
       </div>
@@ -448,7 +332,7 @@ export default function ActiveCalls() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
             <div className="flex flex-wrap gap-3">
               {filterDefs.map((def) => (
-                <FilterSelect key={def.key} def={def} />
+                <FilterSelect key={def.key} def={def} value={filters[def.key]} onChange={changeFilter} />
               ))}
             </div>
           </div>
@@ -481,27 +365,10 @@ export default function ActiveCalls() {
               }}
             />
           </div>
-
-          {/* system status footer */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {systemStatus.map((s) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] font-medium tracking-wide text-gray-400">
-                    <Icon size={12} /> {s.label}
-                  </div>
-                  <p className="text-sm font-semibold text-gray-800 mt-1">{s.value}</p>
-                  <div className="h-1.5 w-full bg-gray-100 rounded-full mt-2 overflow-hidden">
-                    <div className={`h-full rounded-full ${s.tone}`} style={{ width: `${s.pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
         {/* right column: call details panel — driven by activeCall, set on row click */}
+        {activeCall && (
         <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
           <div className="bg-indigo-600 text-white px-4 py-3 flex items-center justify-between">
             <div>
@@ -573,15 +440,13 @@ export default function ActiveCalls() {
 
             {/* actions */}
             <div className="grid grid-cols-1 gap-2 mt-4">
-              <button className="flex items-center justify-center gap-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 transition-colors rounded-lg py-2.5">
+              <button onClick={disconnect} className="flex items-center justify-center gap-1.5 text-xs font-medium bg-red-500 hover:bg-red-600 rounded-lg py-2.5">
                 <PhoneOff size={13} /> Disconnect Call
-              </button>
-              <button className="flex items-center justify-center gap-1.5 text-xs font-medium bg-white/15 hover:bg-white/25 transition-colors rounded-lg py-2">
-                <Download size={13} /> Download Transcript
               </button>
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

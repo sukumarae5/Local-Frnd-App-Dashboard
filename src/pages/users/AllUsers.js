@@ -35,6 +35,7 @@ import Button from "../../components/ui/Button";
 
 import UserDetailsModal from "../../pages/users/UserDetailsModal";
 import AddUserModel from "../../pages/users/AddUserModel";
+import useUserStats from "./useUserStats";
 import EditUserModel from "../../pages/users/EditUserModel";
 
 import {
@@ -55,56 +56,6 @@ import {
 /* STAT CARDS                                                */
 /* ========================================================= */
 
-const statCards = [
-  {
-    label: "Total Users",
-    value: "248,540",
-    delta: "+12%",
-    tone: "text-emerald-600",
-    bars: [4, 6, 5, 8, 6, 9],
-    barColor: "#818cf8",
-  },
-  {
-    label: "Active Users",
-    value: "182,104",
-    delta: "+5%",
-    tone: "text-emerald-600",
-    bars: [5, 7, 6, 9, 7, 10],
-    barColor: "#a78bfa",
-  },
-  {
-    label: "Online Now",
-    value: "12,492",
-    delta: "+18%",
-    tone: "text-emerald-600",
-    bars: [3, 5, 4, 8, 7, 9],
-    barColor: "#34d399",
-  },
-  {
-    label: "New Today",
-    value: "1,208",
-    delta: "+18%",
-    tone: "text-emerald-600",
-    bars: [6, 5, 7, 6, 8, 7],
-    barColor: "#38bdf8",
-  },
-  {
-    label: "Verified",
-    value: "204,112",
-    delta: "82%",
-    tone: "text-indigo-600",
-    bars: [7, 8, 6, 9, 8, 9],
-    barColor: "#4f46e5",
-  },
-  {
-    label: "Blocked",
-    value: "1,402",
-    delta: "+2%",
-    tone: "text-rose-600",
-    bars: [3, 2, 4, 2, 3, 2],
-    barColor: "#f43f5e",
-  },
-];
 
 /* ========================================================= */
 /* FILTERS                                                   */
@@ -540,6 +491,9 @@ const normalizeUser = (
         name
       ),
 
+
+    avatarUrl: user?.avatarUrl,
+
     phone,
 
     email,
@@ -648,6 +602,7 @@ function StatCard({
         {value}
       </p>
 
+      {bars && (
       <div className="mt-2 h-8">
         <ResponsiveContainer
           width="100%"
@@ -667,6 +622,7 @@ function StatCard({
           >
             <Bar
               dataKey="v"
+              minPointSize={3}
               radius={[
                 3,
                 3,
@@ -683,6 +639,7 @@ function StatCard({
           </BarChart>
         </ResponsiveContainer>
       </div>
+      )}
     </div>
   );
 }
@@ -872,6 +829,8 @@ const AllUsers = () => {
     (state) =>
       state.users
   );
+
+  const statCards = useUserStats(users);
 
   /* ======================================================= */
   /* INITIAL FETCH                                           */
@@ -1542,9 +1501,13 @@ const AllUsers = () => {
           }
           className="flex items-center gap-3 text-left"
         >
+          {row.avatarUrl ? (
+            <img src={row.avatarUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
+          ) : (
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-600">
             {row.avatar}
           </span>
+          )}
 
           <div>
             <p className="font-medium text-gray-700 hover:underline">

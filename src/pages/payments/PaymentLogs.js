@@ -2,15 +2,15 @@ import React, { useMemo, useState } from "react";
 import {
   Activity,
   AlertCircle,
-  CheckCircle2,
+
   ChevronDown,
   CircleDot,
   Filter,
   Radio,
   RefreshCw,
   Search,
-  Webhook,
-  XCircle,
+
+
 } from "lucide-react";
 import {
   Area,
@@ -21,233 +21,77 @@ import {
 } from "recharts";
 
 import PaymentLogModelbox from "./PaymentLogModelbox";
+import useApi from './useApi';
 
-const summaryCards = [
+// No API provides these three yet.
+const gatewayHealth = [];
+const latencyData = [];
+const liveFeed = [];
+
+const baseCards = [
   {
     label: "Total Payment Logs",
-    value: "1.2M",
-    note: "+4%",
+    value: "—",
+    note: "",
     noteClass: "text-emerald-500",
     progress: true,
   },
   {
     label: "Successful",
-    value: "980K",
-    note: "81.6% Conversion",
+    value: "—",
+    note: "",
     noteClass: "text-emerald-500",
     accentClass: "border-l-[3px] border-l-emerald-500",
   },
   {
     label: "Failed",
-    value: "12K",
-    note: "1.0% Failure Rate",
+    value: "—",
+    note: "",
     noteClass: "text-red-500",
     accentClass: "border-l-[3px] border-l-red-500",
   },
   {
     label: "API Requests",
-    value: "2.4M",
-    note: "Avg. 80 req/sec",
+    value: "—",
+    note: "",
     noteClass: "text-slate-500",
   },
   {
     label: "Webhook Events",
-    value: "450K",
-    note: "99.9% Delivered",
+    value: "—",
+    note: "",
     noteClass: "text-slate-500",
   },
   {
     label: "Retry Attempts",
-    value: "8.2K",
-    note: "12% Recovery",
+    value: "—",
+    note: "",
     noteClass: "text-slate-500",
   },
   {
     label: "Refund Events",
-    value: "2.1K",
-    note: "₹4.2L Total",
+    value: "—",
+    note: "",
     noteClass: "text-slate-500",
   },
   {
     label: "Avg API Latency",
-    value: "240ms",
-    note: "↓12ms vs Yday",
+    value: "—",
+    note: "",
     noteClass: "text-emerald-500",
   },
   {
     label: "Gateway Error Rate",
-    value: "0.8%",
-    note: "Check PhonePe logs",
+    value: "—",
+    note: "",
     noteClass: "text-orange-500",
     accentClass: "border-l-[3px] border-l-orange-400",
   },
 ];
 
-const initialLogs = [
-  {
-    timestamp: "10:15:21",
-    logId: "LOG-99281",
-    paymentId: "PAY-100001",
-    user: "Rahul Sharma",
-    gateway: "Razorpay",
-    eventType: "Payment Successful",
-    level: "Info",
-    traceId: "tr_71821ad4",
-    requestId: "req_991",
-    endpoint: "/v1/payments/capture",
-    timeline: ["initiated", "authorized"],
-    payload: {
-      payment_id: "PAY-100001",
-      gateway: "Razorpay",
-      amount: 1240,
-      currency: "INR",
-      status: "captured",
-    },
-  },
-  {
-    timestamp: "10:17:43",
-    logId: "LOG-99282",
-    paymentId: "PAY-100002",
-    user: "Priya Verma",
-    gateway: "PhonePe",
-    eventType: "Payment Failed",
-    level: "Error",
-    traceId: "tr_88219af2",
-    requestId: "req_992",
-    endpoint: "/v1/payments/capture",
-    timeline: ["initiated", "authorized", "timeout", "retry"],
-    payload: {
-      payment_id: "PAY-100002",
-      gateway: "PhonePe",
-      error: {
-        code: "api_timeout",
-        message: "PhonePe capture request timed out",
-      },
-      retry: true,
-      status: "scheduled",
-    },
-  },
-  {
-    timestamp: "10:19:55",
-    logId: "LOG-99283",
-    paymentId: "PAY-100003",
-    user: "Arjun Patel",
-    gateway: "Cashfree",
-    eventType: "Webhook Received",
-    level: "Info",
-    traceId: "tr_21985bc7",
-    requestId: "req_993",
-    endpoint: "/v1/webhooks/cashfree",
-    timeline: ["initiated", "authorized"],
-    payload: {
-      payment_id: "PAY-100003",
-      gateway: "Cashfree",
-      webhook_event: "PAYMENT_SUCCESS",
-      signature_verified: true,
-    },
-  },
-  {
-    timestamp: "10:21:08",
-    logId: "LOG-99284",
-    paymentId: "PAY-100004",
-    user: "Sneha Rao",
-    gateway: "Razorpay",
-    eventType: "Refund Initiated",
-    level: "Warning",
-    traceId: "tr_54129ff3",
-    requestId: "req_994",
-    endpoint: "/v1/refunds/create",
-    timeline: ["initiated", "authorized"],
-    payload: {
-      payment_id: "PAY-100004",
-      gateway: "Razorpay",
-      refund_amount: 799,
-      status: "processing",
-    },
-  },
-  {
-    timestamp: "10:24:36",
-    logId: "LOG-99285",
-    paymentId: "PAY-100005",
-    user: "Karan Singh",
-    gateway: "PhonePe",
-    eventType: "Retry Attempted",
-    level: "Warning",
-    traceId: "tr_73028ce6",
-    requestId: "req_995",
-    endpoint: "/v1/payments/retry",
-    timeline: ["initiated", "timeout", "retry"],
-    payload: {
-      payment_id: "PAY-100005",
-      gateway: "PhonePe",
-      retry_attempt: 2,
-      status: "processing",
-    },
-  },
-  {
-    timestamp: "10:28:02",
-    logId: "LOG-99286",
-    paymentId: "PAY-100006",
-    user: "Meera Nair",
-    gateway: "Cashfree",
-    eventType: "Payment Successful",
-    level: "Info",
-    traceId: "tr_99142aa8",
-    requestId: "req_996",
-    endpoint: "/v1/payments/capture",
-    timeline: ["initiated", "authorized"],
-    payload: {
-      payment_id: "PAY-100006",
-      gateway: "Cashfree",
-      amount: 2250,
-      currency: "INR",
-      status: "captured",
-    },
-  },
-];
 
-const gatewayHealth = [
-  { name: "Razorpay", status: "Healthy", tone: "emerald" },
-  { name: "PhonePe", status: "Warning", tone: "orange" },
-  { name: "Cashfree", status: "Healthy", tone: "emerald" },
-];
 
-const latencyData = [
-  { value: 210 },
-  { value: 180 },
-  { value: 225 },
-  { value: 270 },
-  { value: 295 },
-  { value: 260 },
-  { value: 190 },
-  { value: 115 },
-  { value: 80 },
-  { value: 310 },
-];
 
-const liveFeed = [
-  {
-    title: "Razorpay Success",
-    detail: "PAY-100009 | 10:24:01",
-    icon: CheckCircle2,
-    iconClass: "text-emerald-500",
-    bgClass: "bg-emerald-50",
-  },
-  {
-    title: "PhonePe Failure",
-    detail: "PAY-200101 | 10:23:44",
-    icon: XCircle,
-    iconClass: "text-red-500",
-    bgClass: "bg-red-50",
-  },
-  {
-    title: "Webhook Received",
-    detail: "ID_988219 | 10:23:12",
-    icon: Webhook,
-    iconClass: "text-indigo-500",
-    bgClass: "bg-indigo-50",
-  },
-];
 
 const gatewayStyle = {
   Razorpay: "bg-indigo-100 text-indigo-700",
@@ -472,8 +316,7 @@ const LiveFeedCard = () => (
 );
 
 const PaymentLogs = () => {
-  const [logs, setLogs] = useState(initialLogs);
-  const [selectedLog, setSelectedLog] = useState(null);
+    const [selectedLog, setSelectedLog] = useState(null);
   const [liveMonitoring, setLiveMonitoring] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [page, setPage] = useState(1);
@@ -485,6 +328,32 @@ const PaymentLogs = () => {
     logLevel: "All Levels",
     gateway: "All Gateways",
   });
+  const [list] = useApi("payment-logs", {
+    page,
+    limit: 10,
+    search: filters.query.trim() || undefined,
+    level: filters.logLevel === "All Levels" ? undefined : filters.logLevel.toLowerCase(),
+    gateway: filters.gateway === "All Gateways" ? undefined : filters.gateway.toLowerCase(),
+  });
+  const [dash] = useApi("payment-logs/dashboard");
+  const cap = (v) => (v ? v.charAt(0).toUpperCase() + v.slice(1) : "—");
+  const logs = (list?.logs || []).map((l) => ({
+    timestamp: new Date(l.createdAt).toLocaleString("en-IN"),
+    logId: l.logCode,
+    paymentId: l.payment?.displayCode || "—",
+    user: l.payment?.userFullName || "—",
+    gateway: cap(l.gateway),
+    eventType: l.eventType,
+    level: cap(l.level),
+    traceId: l.traceId || "—",
+    requestId: l.requestId || "—",
+    endpoint: l.endpoint || "—",
+    timeline: [],
+    payload: l.rawPayload || {},
+  }));
+  const stats = dash?.stats || {};
+  const totals = { "Total Payment Logs": stats.total, Successful: stats.infoCount, Failed: stats.errorCount };
+  const summaryCards = baseCards.map((card) => ({ ...card, value: totals[card.label]?.toLocaleString("en-IN") ?? "—" }));
 
   const filteredLogs = useMemo(() => {
     const query = filters.query.trim().toLowerCase();
@@ -522,47 +391,13 @@ const PaymentLogs = () => {
     setPage(1);
   };
 
-  const handleRetry = (log) => {
-    setLogs((current) =>
-      current.map((item) =>
-        item.logId === log.logId
-          ? {
-              ...item,
-              eventType: "Retry Attempted",
-              level: "Warning",
-              timeline: ["initiated", "authorized", "timeout", "retry"],
-              payload: {
-                ...item.payload,
-                retry: true,
-                status: "scheduled",
-              },
-            }
-          : item
-      )
-    );
-
-    setActionMessage(`${log.logId} retry has been scheduled.`);
+  // The backend has no retry or report API, so these must not pretend to work.
+  const handleRetry = () => {
+    setActionMessage("Retry is not available yet. Nothing was sent.");
     setSelectedLog(null);
   };
-
-  const handleReportIssue = (log) => {
-    setLogs((current) =>
-      current.map((item) =>
-        item.logId === log.logId
-          ? {
-              ...item,
-              eventType: "Issue Reported",
-              level: "Warning",
-              payload: {
-                ...item.payload,
-                issue_reported: true,
-              },
-            }
-          : item
-      )
-    );
-
-    setActionMessage(`${log.logId} issue has been reported.`);
+  const handleReportIssue = () => {
+    setActionMessage("Issue reporting is not available yet. Nothing was saved.");
     setSelectedLog(null);
   };
 
@@ -870,6 +705,7 @@ const PaymentLogs = () => {
 
                   <button
                     type="button"
+                    disabled={page >= (list?.pagination.totalPages || 1)}
                     onClick={() => setPage((current) => current + 1)}
                     className="rounded-lg bg-indigo-600 px-4 py-2 text-[10px] font-semibold text-white transition hover:bg-indigo-700"
                   >

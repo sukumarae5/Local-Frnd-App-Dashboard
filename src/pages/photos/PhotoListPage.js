@@ -7,7 +7,7 @@ import {
 import AppTable from "../../components/tables/AppTable";
 import { AppButtonRow } from "../../components/button/AppButton";
 import { Modal } from "react-bootstrap";
-import PhotoForms from "../../components/forms/PhotoForms";
+import PhotoForms from "../../components/Forms/PhotoForms";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 // ✅ import pagination

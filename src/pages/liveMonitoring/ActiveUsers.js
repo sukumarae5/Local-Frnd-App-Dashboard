@@ -1,4 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { getAllPages } from "../../api/ReportApi";
+import { getLiveCalls } from "../../api/CallsApi";
+
 import {
   Users,
   Wifi,
@@ -14,10 +19,6 @@ import {
   MapPin,
   Wifi as WifiIcon,
   LogIn,
-  CoinsIcon,
-  PhoneCall,
-  ShieldAlert,
-  LogOut,
   Send,
   WalletCards,
 } from "lucide-react";
@@ -33,24 +34,19 @@ import TableSearch from "../../components/table/TableSearch";
 
 // ---- mock data ---------------------------------------------------------
 
-const spark = (base, variance, trendUp = true) =>
-  Array.from({ length: 12 }, (_, i) => ({
-    v: base + (trendUp ? i * variance : -i * variance) + Math.random() * variance,
-  }));
-
 const statCards = [
   {
     label: "Active Users",
-    value: "7,842",
-    delta: "+14%",
+    value: "—",
+    delta: null,
     deltaTone: "up",
     icon: Users,
     iconTone: "purple",
-    spark: spark(400, 8),
+    spark: [],
   },
   {
     label: "Online IQs",
-    value: "985",
+    value: "—",
     delta: null,
     icon: Wifi,
     iconTone: "blue",
@@ -58,24 +54,24 @@ const statCards = [
   },
   {
     label: "Voice Calls",
-    value: "1,245",
-    delta: "+8%",
+    value: "—",
+    delta: null,
     deltaTone: "up",
     icon: Phone,
     iconTone: "orange",
-    spark: spark(300, 6),
+    spark: [],
   },
   {
     label: "Video Calls",
-    value: "542",
+    value: "—",
     delta: null,
     icon: Video,
     iconTone: "pink",
-    spark: spark(300, -4, false),
+    spark: [],
   },
   {
     label: "Chat Sessions",
-    value: "2,018",
+    value: "—",
     delta: null,
     icon: MessageSquare,
     iconTone: "cyan",
@@ -83,14 +79,14 @@ const statCards = [
   },
   {
     label: "New Users Today",
-    value: "+324",
+    value: "—",
     delta: null,
     icon: UserPlus,
     iconTone: "green",
   },
   {
     label: "Avg Session",
-    value: "24m",
+    value: "—",
     delta: null,
     icon: Clock,
     iconTone: "yellow",
@@ -98,7 +94,7 @@ const statCards = [
   },
   {
     label: "Average Revenue",
-    value: "₹16.84L",
+    value: "—",
     delta: null,
     icon: Wallet,
     iconTone: "emerald",
@@ -122,133 +118,6 @@ const iconToneMap = {
 // app this would come from the API response for that user (or a
 // separate `GET /users/:id` call fired on click) instead of being
 // baked into the table row.
-const users = [
-  {
-    id: "u-1",
-    name: "Rahul Sharma",
-    location: "LF, UP",
-    avatar: "https://i.pravatar.cc/64?img=12",
-    status: "live",
-    activity: "Voice Call",
-    activityTone: "orange",
-    duration: "14m 32s",
-    durationSeconds: 872,
-    wallet: "₹1,420",
-    walletValue: 1420,
-    detail: {
-      userId: "LF-62910",
-      tier: "PLATINUM USER",
-      activeTag: "ACTIVE NOW",
-      device: "Android 14 (SG)",
-      ip: "182.168.1.45",
-      detailLocation: "Hyderabad, Telangana",
-      loginTime: "10:14 AM",
-      sessionWith: "IU Muskan (Online)",
-      rate: "₹15/min",
-      billing: "₹210",
-    },
-  },
-  {
-    id: "u-2",
-    name: "Ananya Patel",
-    location: "LF, UP",
-    avatar: "https://i.pravatar.cc/64?img=32",
-    status: "live",
-    activity: "Video Call",
-    activityTone: "pink",
-    duration: "05m 12s",
-    durationSeconds: 312,
-    wallet: "₹450",
-    walletValue: 450,
-    detail: {
-      userId: "LF-58231",
-      tier: "GOLD USER",
-      activeTag: "ACTIVE NOW",
-      device: "iOS 17 (IN)",
-      ip: "103.22.14.9",
-      detailLocation: "Pune, Maharashtra",
-      loginTime: "09:52 AM",
-      sessionWith: "Karan V. (Online)",
-      rate: "₹20/min",
-      billing: "₹104",
-    },
-  },
-  {
-    id: "u-3",
-    name: "Vikram",
-    location: "VS, UP",
-    avatar: "https://i.pravatar.cc/64?img=51",
-    status: "live",
-    activity: "Browsing",
-    activityTone: "blue",
-    duration: "02m 41s",
-    durationSeconds: 161,
-    wallet: "₹0",
-    walletValue: 0,
-    detail: {
-      userId: "LF-77410",
-      tier: "FREE USER",
-      activeTag: "BROWSING",
-      device: "Windows 11 (Chrome)",
-      ip: "45.112.8.201",
-      detailLocation: "Lucknow, Uttar Pradesh",
-      loginTime: "11:03 AM",
-      sessionWith: null,
-      rate: null,
-      billing: "₹0",
-    },
-  },
-  {
-    id: "u-4",
-    name: "Sameer Khan",
-    location: "LF, UP",
-    avatar: "https://i.pravatar.cc/64?img=15",
-    status: "idle",
-    activity: "Idle session",
-    activityTone: "gray",
-    duration: "45m 10s",
-    durationSeconds: 2710,
-    wallet: "₹8,920",
-    walletValue: 8920,
-    detail: {
-      userId: "LF-91820",
-      tier: "GOLD USER",
-      activeTag: "IDLE",
-      device: "Android 13 (SG)",
-      ip: "27.4.66.150",
-      detailLocation: "Noida, Uttar Pradesh",
-      loginTime: "10:20 AM",
-      sessionWith: null,
-      rate: null,
-      billing: "₹0",
-    },
-  },
-  {
-    id: "u-5",
-    name: "Priya D.",
-    location: "LF, UP",
-    avatar: "https://i.pravatar.cc/64?img=45",
-    status: "live",
-    activity: "Chatting",
-    activityTone: "cyan",
-    duration: "12m 08s",
-    durationSeconds: 728,
-    wallet: "₹230",
-    walletValue: 230,
-    detail: {
-      userId: "LF-40217",
-      tier: "PLATINUM USER",
-      activeTag: "ACTIVE NOW",
-      device: "iOS 18 (IN)",
-      ip: "117.198.22.6",
-      detailLocation: "Jaipur, Rajasthan",
-      loginTime: "11:40 AM",
-      sessionWith: "Aryan K.",
-      rate: "₹5/min",
-      billing: "₹60",
-    },
-  },
-];
 
 const activityColorMap = {
   orange: "bg-orange-500/15 text-orange-400",
@@ -258,43 +127,6 @@ const activityColorMap = {
   gray: "bg-slate-500/15 text-slate-400",
 };
 
-const feed = [
-  {
-    icon: LogIn,
-    tone: "sky",
-    title: "New User Joined",
-    detail: "User Rohan Verma just logged in from Mumbai.",
-    time: "Just now",
-  },
-  {
-    icon: CoinsIcon,
-    tone: "yellow",
-    title: "Coin Purchase",
-    detail: "Ananya Patel purchased ₹500 Coins pack.",
-    time: "2m ago",
-  },
-  {
-    icon: PhoneCall,
-    tone: "green",
-    title: "Voice Call Started",
-    detail: "Rahul Sharma started a call with IU Muskan.",
-    time: "5m ago",
-  },
-  {
-    icon: ShieldAlert,
-    tone: "red",
-    title: "Potential Spam Detected",
-    detail: "System flagged User ID LF-1120 for rapid message sending.",
-    time: "9m ago",
-  },
-  {
-    icon: LogOut,
-    tone: "slate",
-    title: "User Logged Out",
-    detail: "Vikram Singh ended their session.",
-    time: "12m ago",
-  },
-];
 
 const feedToneMap = {
   sky: "bg-sky-500/15 text-sky-400",
@@ -394,6 +226,55 @@ function StatusDot({ status }) {
 // ---- main component ------------------------------------------------------
 
 export default function ActiveUsers() {
+  const [online, setOnline] = useState([]);
+  const [calls, setCalls] = useState([]);
+  const [activity, setActivity] = useState([]);
+
+  useEffect(() => {
+    const load = async () => {
+      const api = `${process.env.REACT_APP_API}/api`;
+      try {
+        const [list, live, recent] = await Promise.all([
+          getAllPages("users", "users", { onlineOnly: true }),
+          getLiveCalls(),
+          axios.get(`${api}/activity/feed`, { params: { limit: 10 } }),
+        ]);
+        setOnline(list);
+        setCalls(live.calls);
+        setActivity(recent.data.data);
+      } catch (e) {
+        toast.error(e.response?.data?.message || e.message, { id: "active-users" });
+      }
+    };
+    load();
+    const timer = setInterval(load, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const clock = (v) => `${Math.floor(v / 60)}m ${v % 60}s`;
+  const users = online.map((u) => {
+    const call = calls.find((c) => String(c.caller.userId) === u.id || String(c.receiver.userId) === u.id);
+    return {
+      id: u.id, name: u.fullName, location: [u.city, u.state].filter(Boolean).join(", ") || "—",
+      avatar: u.avatarUrl || "", status: "live",
+      activity: call ? (call.callType === "video" ? "Video Call" : "Voice Call") : "Online",
+      activityTone: "orange", duration: call ? clock(call.durationSecs) : "—", durationSeconds: call?.durationSecs || 0,
+      wallet: `₹${Number(u.wallet?.balance || 0).toLocaleString("en-IN")}`, walletValue: Number(u.wallet?.balance || 0),
+      detail: {
+        userId: u.displayCode, tier: u.subscription || "Free", activeTag: call ? "In a call" : "Online",
+        sessionWith: call ? (String(call.caller.userId) === u.id ? call.receiver.name : call.caller.name) : "—",
+        rate: "—", billing: "—", device: "—", ip: "—", loginTime: "—",
+        detailLocation: [u.city, u.state].filter(Boolean).join(", ") || "—",
+      },
+    };
+  });
+  const feed = activity.map((a) => ({
+    icon: LogIn, tone: "sky", title: a.activityType, detail: a.user.fullName,
+    time: new Date(a.createdAt).toLocaleTimeString("en-IN"),
+  }));
+  const inCall = users.filter((u) => u.activity !== "Online").length;
+  const liveValues = { "Active Users": users.length, "Voice Calls": calls.filter((c) => c.callType === "audio").length, "Video Calls": calls.filter((c) => c.callType === "video").length, "In Call": inCall };
+
   // ---- table state: search / sort / paginate / select -------------------
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(null);
@@ -405,11 +286,11 @@ export default function ActiveUsers() {
   // ---- which user's details show in the right-hand card -----------------
   // Defaults to the first user so the card isn't empty on first load,
   // then swaps to whoever gets clicked in the table.
-  const [activeUserId, setActiveUserId] = useState(users[0].id);
-  const activeUser = useMemo(
-    () => users.find((u) => u.id === activeUserId) ?? users[0],
-    [activeUserId]
-  );
+  const [activeUserId, setActiveUserId] = useState(null);
+  const activeUser = users.find((u) => u.id === activeUserId) || users[0] || {
+    name: "No online users", avatar: "", location: "—", status: "", activity: "", activityTone: "orange",
+    duration: "—", wallet: "—", detail: {},
+  };
 
   const filteredUsers = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -432,7 +313,7 @@ export default function ActiveUsers() {
       });
     }
     return rows;
-  }, [search, sortBy, sortDirection]);
+  }, [search, sortBy, sortDirection, users]);
 
   const totalItems = filteredUsers.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
@@ -550,7 +431,7 @@ export default function ActiveUsers() {
 
       {/* stat cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3 mb-6">
-        {statCards.map((c) => (
+        {statCards.map((c) => ({ ...c, value: liveValues[c.label] ?? "—" })).map((c) => (
           <StatCard key={c.label} card={c} />
         ))}
       </div>

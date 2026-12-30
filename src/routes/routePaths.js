@@ -18,8 +18,9 @@ MY_PROFILE:
   // users
   ALL_USERS: "/users/all",
   USER_VERIFICATION: "/users/verification",
-  USER_KYC: "/users/kyc",
   USER_ACTIVITY: "/users/activity",
+  USER_SOCIAL: "/users/social",
+  AVATARS: "/categories/avatars",
   USER_WALLET: "/users/wallet",
   BLOCKED_USERS: "/users/blocked",
   USER_FEEDBACK: "/users/feedback",
@@ -33,7 +34,7 @@ MY_PROFILE:
   RJ_EARNINGS: "/rj/earnings",
   RJ_RATINGS: "/rj/ratings",
   RJ_PERFORMANCE: "/rj/performance",
-  RJ_CATEGORIES: "/rj/categories",
+  
 
   // calls
   LIVE_CALLS: "/calls/live",
@@ -41,7 +42,6 @@ MY_PROFILE:
   MISSED_CALLS: "/calls/missed",
   REJECTED_CALLS: "/calls/rejected",
   CALL_ANALYTICS: "/calls/analytics",
-  CALL_CHARGES: "/calls/charges",
 
   // wallet
   WALLET_USER: "/wallet/user",

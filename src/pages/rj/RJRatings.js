@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import useAllRows from "./useAllRows";
 import {
   RefreshCw, Download, BarChart3, ChevronRight, Search, ChevronDown, Calendar,
   Star, MessageSquareText, Smile, Star as StarIcon,
@@ -16,39 +17,32 @@ import TablePagination from "../../components/table/TablePagination";
 // for the real time-series once reviews.service.js returns one.
 const statCards = [
   {
-    label: "Avg Rating", value: "4.8 / 5.0", delta: "+2.4% vs LY", deltaTone: "text-emerald-600",
+    label: "Avg Rating", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Star, iconBg: "bg-indigo-100", iconColor: "text-indigo-600", stroke: "#4f46e5",
-    trend: [5, 7, 4, 6, 5, 8, 6, 9].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "Total Reviews", value: "45,320", delta: "+12% growth", deltaTone: "text-emerald-600",
+    label: "Total Reviews", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: MessageSquareText, iconBg: "bg-violet-100", iconColor: "text-violet-600", stroke: "#7c3aed",
-    trend: [3, 4, 5, 5, 6, 7, 8, 9].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "5-Star Reviews", value: "30,245", delta: "66% of total", deltaTone: "text-amber-500",
+    label: "5-Star Reviews", value: "—", delta: "", deltaTone: "text-amber-500",
     icon: Smile, iconBg: "bg-amber-100", iconColor: "text-amber-500", stroke: "#f59e0b",
-    trend: [4, 5, 4, 5, 6, 5, 7, 11].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "Positive Sentiment", value: "82%", delta: "+5% point gain", deltaTone: "text-emerald-600",
+    label: "Positive Sentiment", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Smile, iconBg: "bg-emerald-100", iconColor: "text-emerald-600", stroke: "#22c55e",
-    trend: [3, 4, 5, 5, 6, 7, 7, 8].map((v, i) => ({ i, v })),
+    trend: [],
   },
 ];
 
 // In a real page this comes from reviews.service.js, already paginated
 // server-side (page/pageSize as query params, totalItems from the
 // response). Flat array here is a stand-in.
-const allReviews = [
-  {
-    id: "REV-1", rjName: "Priya Sharma", avatar: "PS", rjId: "RJ-88021",
-    userName: "Kavya Sethi", preview: "Absolutely amazing session! Priya was so...",
-    rating: 2,
-  },
-];
 
-const TOTAL_RECORDS = 45320;
+
 
 /* ------------------------------------------------------------------ */
 /*  Building blocks                                                   */
@@ -141,6 +135,13 @@ const reviewColumns = [
 /* ------------------------------------------------------------------ */
 
 const RJRatings = () => {
+  const reload = 0;
+  const { rows, stats } = useAllRows("rj-review", "reviews", reload);
+  const allReviews = useMemo(() => rows.map((r) => ({
+    id: r.id, rjId: r.rj.displayCode, rjName: r.rj.fullName, userName: r.user.fullName,
+    avatar: r.rj.fullName?.slice(0, 2).toUpperCase(), rating: r.rating, preview: r.reviewPreview || "—",
+  })), [rows]);
+
   const [search, setSearch] = useState("");
   const [selectedRows, setSelectedRows] = useState(["REV-1"]);
   const [page, setPage] = useState(1);
@@ -152,7 +153,7 @@ const RJRatings = () => {
     return allReviews.filter((row) =>
       [row.rjName, row.rjId, row.userName].some((field) => field.toLowerCase().includes(q))
     );
-  }, [search]);
+  }, [search, allReviews]);
 
   const paginatedReviews = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -185,7 +186,7 @@ const RJRatings = () => {
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((s) => <StatCard key={s.label} {...s} />)}
+        {statCards.map((s) => <StatCard key={s.label} {...s} value={{ "Avg Rating": stats.avgRating, "Total Reviews": stats.totalReviews, "5-Star Reviews": stats.fiveStarReviews, "Positive Sentiment": stats.positiveSentimentPct === undefined ? undefined : `${stats.positiveSentimentPct}%` }[s.label] ?? "—"} />)}
       </div>
 
       {/* Filter panel */}
@@ -224,7 +225,7 @@ const RJRatings = () => {
       <TablePagination
         page={page}
         pageSize={pageSize}
-        totalItems={search.trim() ? filteredReviews.length : TOTAL_RECORDS}
+        totalItems={search.trim() ? filteredReviews.length : allReviews.length}
         onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size);

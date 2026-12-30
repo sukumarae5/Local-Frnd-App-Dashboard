@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { getAllPages, getPaymentDashboard } from "../../api/ReportApi";
 import {
   ChevronRight, Calendar, SlidersHorizontal, Download, Printer, RotateCw,
   Wallet, Coins, Phone, Video, Tag, CalendarRange, TrendingUp, Sparkles,
@@ -140,31 +142,8 @@ function StatusPill({ status }) {
 /*  Data                                                               */
 /* ------------------------------------------------------------------ */
 
-const finRows = [
-  { label: 'NET REVENUE', value: '₹3,92,40k' },
-  { label: 'TAXES (GST)', value: '₹72,45k', tone: 'red' },
-  { label: 'COMMISSION', value: '₹1,12,00k' },
-  { label: 'RJ PAYOUTS', value: '₹1,54,30k' },
-  { label: 'REFUNDS', value: '₹12,45k', tone: 'red' },
-  { label: 'SETTLEMENTS', value: '₹82,45k' },
-  { label: 'GATEWAY FEES', value: '₹12,45k' },
-  { label: 'PROFIT', value: '₹1,26,45k', tone: 'indigo' },
-];
 
-const trendMonths = [
-  { month: 'JAN', back: 60, front: 45 },
-  { month: 'FEB', back: 78, front: 62 },
-  { month: 'MAR', back: 88, front: 72 },
-  { month: 'APR', back: 58, front: 40 },
-  { month: 'MAY', back: 96, front: 96, dark: true },
-  { month: 'JUN', back: 90, front: 78 },
-];
 
-const distribution = [
-  { percent: 38, color: '#4F46E5', label: 'Coin Purchases', sub: 'MOST ACTIVE' },
-  { percent: 27, color: '#8B5CF6', label: 'Video Calls', sub: 'HIGH MARGIN' },
-  { percent: 19, color: '#C2751C', label: 'Voice Calls', sub: 'STEADY VOLUME' },
-];
 
 const ledgerColumns = [
   {
@@ -202,18 +181,51 @@ const ledgerColumns = [
   },
 ];
 
-const ledgerRows = [
-  { id: 1, invoice: 'LF-INV-89241', user: 'Rahul Sharma', source: 'Coin Purchase (500)', amount: '₹4,999', commission: '₹499', tax: '₹900', status: 'SUCCESSFUL', date: 'Oct 24,', time: '14:32' },
-  { id: 2, invoice: 'LF-INV-89240', user: 'Ananya Verma', source: 'Video Call (15m)', amount: '₹1,200', commission: '₹360', tax: '₹216', status: 'PENDING', date: 'Oct 24,', time: '14:15' },
-  { id: 3, invoice: 'LF-INV-89239', user: 'Vikram Singh', source: 'Subscription (Pro)', amount: '₹2,499', commission: '₹250', tax: '₹450', status: 'FAILED', date: 'Oct 24,', time: '13:58' },
-  { id: 4, invoice: 'LF-INV-89238', user: 'Priya Das', source: 'Voice Call (30m)', amount: '₹600', commission: '₹180', tax: '₹108', status: 'REFUNDED', date: 'Oct 24,', time: '13:45' },
-];
 
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
 
 export default function RevenueReports() {
+  const [payments, setPayments] = useState([]);
+  const [stats, setStats] = useState({});
+
+  useEffect(() => {
+    Promise.all([getAllPages("payments", "payments"), getPaymentDashboard()])
+      .then(([list, dashboard]) => { setPayments(list); setStats(dashboard.stats); })
+      .catch((e) => toast.error(e.response?.data?.message || e.message));
+  }, []);
+
+  const rupees = (v) => `₹${Number(v || 0).toLocaleString("en-IN")}`;
+  const paid = payments.filter((p) => p.status === "success");
+  const sum = (list, key = "totalAmount") => list.reduce((t, p) => t + Number(p[key] || 0), 0);
+  const label = (v) => (v || "other").replace(/_/g, " ");
+  const thisYear = paid.filter((p) => new Date(p.initiatedAt).getFullYear() === new Date().getFullYear());
+
+  const finRows = [
+    { label: "NET REVENUE (BEFORE GST)", value: rupees(sum(paid, "baseAmount")) },
+    { label: "TAXES (GST)", value: rupees(sum(paid, "gstAmount")), tone: "red" },
+    { label: "YEAR TO DATE", value: rupees(sum(thisYear)) },
+  ];
+  // last 6 months: bar = successful revenue as % of the best month
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const date = new Date(new Date().getFullYear(), new Date().getMonth() - (5 - i), 1);
+    const own = paid.filter((p) => new Date(p.initiatedAt).toISOString().slice(0, 7) === new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 7));
+    return { month: date.toLocaleString("en-IN", { month: "short" }).toUpperCase(), total: sum(own), net: sum(own, "baseAmount") };
+  });
+  const best = Math.max(1, ...months.map((m) => m.total));
+  const trendMonths = months.map((m) => ({ month: m.month, back: (m.total / best) * 100, front: (m.net / best) * 100 }));
+  const colors = ["#4F46E5", "#8B5CF6", "#F59E0B", "#10B981", "#94A3B8"];
+  const distribution = [...new Set(paid.map((p) => p.type))].map((type, i) => ({
+    label: label(type), color: colors[i % colors.length], sub: "",
+    percent: Math.round((sum(paid.filter((p) => p.type === type)) / (sum(paid) || 1)) * 100),
+  }));
+  const ledgerRows = payments.slice(0, 10).map((p) => ({
+    id: p.id, invoice: p.displayCode, user: p.user?.fullName || "-", source: label(p.type),
+    amount: rupees(p.totalAmount), commission: "—", tax: rupees(p.gstAmount), status: p.status.toUpperCase(),
+    date: new Date(p.initiatedAt).toLocaleDateString("en-IN"), time: new Date(p.initiatedAt).toLocaleTimeString("en-IN"),
+  }));
+
   const [page, setPage] = useState(1);
 
   return (
@@ -259,36 +271,36 @@ export default function RevenueReports() {
       <div className="mb-4 grid grid-cols-4 gap-4">
         <StatCard
           icon={<Wallet className="h-4 w-4" />} iconTone="indigo"
-          delta="+22.4%" deltaLabel="VS LAST MONTH"
-          label="Total Gross Revenue" value="₹4,82,45,000"
+          deltaLabel="VS LAST MONTH"
+          label="Total Gross Revenue" value={rupees(stats.totalRevenue)}
           sparkColor="#6366F1" sparkPoints={[55, 30, 70, 45, 60, 20, 35]}
         />
         <StatCard
           icon={<Coins className="h-4 w-4" />} iconTone="amber"
-          delta="+18.4%" deltaLabel="GROWTH"
-          label="Coin Purchases" value="₹1,82,50,000"
+          deltaLabel="GROWTH"
+          label="Coin Purchases" value={"—"}
           sparkColor="#C2751C" sparkPoints={[20, 30, 55, 70, 60, 55, 65]}
         />
         <StatCard
           icon={<Phone className="h-4 w-4" />} iconTone="violet"
-          delta="+12.8%" deltaLabel="GROWTH"
-          label="Voice Calls" value="₹96,40,000"
+          deltaLabel="GROWTH"
+          label="Voice Calls" value={"—"}
           sparkColor="#8B5CF6" sparkPoints={[30, 35, 45, 55, 65, 70, 68]}
         />
         <StatCard
           icon={<Video className="h-4 w-4" />} iconTone="indigo"
-          delta="+24.1%" deltaLabel="PEAK"
-          label="Video Calls" value="₹1,24,80,000"
+          deltaLabel="PEAK"
+          label="Video Calls" value={"—"}
           sparkColor="#6366F1" sparkPoints={[40, 60, 35, 55, 30, 65, 45]}
         />
       </div>
 
       {/* Stat cards row 2 */}
       <div className="mb-4 grid grid-cols-4 gap-4">
-        <StatCard icon={<Tag className="h-4 w-4" />} iconTone="indigo" delta="+15.8%" label="Subscriptions" value="₹58,75,000" />
-        <StatCard icon={<Calendar className="h-4 w-4" />} iconTone="blue" delta="-2.4%" deltaTone="negative" label="Today's Revenue" value="₹12,45,200" />
-        <StatCard icon={<CalendarRange className="h-4 w-4" />} iconTone="blue" delta="+42%" label="Year-to-Date" value="₹42,88,50,000" />
-        <StatCard icon={<TrendingUp className="h-4 w-4" />} iconTone="indigo" delta="High" label="Avg. Profit Margin" value="32.4%" />
+        <StatCard icon={<Tag className="h-4 w-4" />} iconTone="indigo" label="Subscriptions" value={"—"} />
+        <StatCard icon={<Calendar className="h-4 w-4" />} iconTone="blue" deltaTone="negative" label="Today's Revenue" value={rupees(stats.todayRevenue)} />
+        <StatCard icon={<CalendarRange className="h-4 w-4" />} iconTone="blue" label="Year-to-Date" value={rupees(sum(thisYear))} />
+        <StatCard icon={<TrendingUp className="h-4 w-4" />} iconTone="indigo" label="Avg. Profit Margin" value="32.4%" />
       </div>
 
       {/* Financial breakdown strip */}

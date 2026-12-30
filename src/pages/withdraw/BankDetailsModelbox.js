@@ -214,8 +214,8 @@ const BankDetailsModelbox = ({
             </h3>
 
             <p className="mt-1 text-[10px] font-medium text-slate-500">
-              Joined: {account.joined || "Jan 12, 2024"} • Rating:{" "}
-              {account.rating || "4.8"}★
+              Joined: {account.joined || "—"} • Rating:{" "}
+              {account.rating || "—"}★
             </p>
 
             <div className="mt-3 flex items-center gap-2">

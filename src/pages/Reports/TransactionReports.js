@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { getAllPages } from "../../api/ReportApi";
 import {
   Calendar,
   SlidersHorizontal,
@@ -216,90 +218,9 @@ function StatusPill({ status }) {
    CHART DATA
 ========================================================= */
 
-const trendData = [
-  { day: "1", value: 40 },
-  { day: "2", value: 55 },
-  { day: "3", value: 42 },
-  { day: "4", value: 48 },
-  { day: "5", value: 72 },
-  { day: "6", value: 58 },
-  { day: "7", value: 65 },
-  { day: "8", value: 38 },
-  { day: "9", value: 60 },
-  { day: "10", value: 45 },
-  { day: "11", value: 78 },
-  { day: "12", value: 62 },
-  { day: "13", value: 52 },
-  { day: "14", value: 70 },
-  { day: "15", value: 95 },
-];
 
-const gateways = [
-  {
-    label: "Razorpay",
-    percent: 45.2,
-    color: "#4F46E5",
-  },
 
-  {
-    label: "PhonePe",
-    percent: 30.8,
-    color: "#6B7280",
-  },
 
-  {
-    label: "Cashfree",
-    percent: 15,
-    color: "#B45309",
-  },
-];
-
-const sources = [
-  {
-    rank: 1,
-    name: "Coin Purchases",
-    value: "₹18.2 Cr",
-    percent: 100,
-    barColor: "#4F46E5",
-  },
-
-  {
-    rank: 2,
-    name: "Voice Calls",
-    value: "₹12.4 Cr",
-    percent: 68,
-    barColor: "#374151",
-  },
-];
-
-const finRows = [
-  {
-    label: "NET REVENUE",
-    value: "₹38.2 Cr",
-    tone: "indigo",
-  },
-
-  {
-    label: "RJ PAYOUTS",
-    value: "₹12.4 Cr",
-  },
-
-  {
-    label: "GST COLLECTED",
-    value: "₹8.6 Cr",
-  },
-
-  {
-    label: "COMMISSION",
-    value: "₹5.8 Cr",
-    tone: "amber",
-  },
-
-  {
-    label: "AVG TRANS VALUE",
-    value: "₹165.2",
-  },
-];
 
 /* =========================================================
    TRANSACTION DATA
@@ -307,160 +228,6 @@ const finRows = [
    Modal-specific details are added inside each row.
 ========================================================= */
 
-const txnRows = [
-  {
-    id: 1,
-
-    transId: "TXN-88241",
-
-    user: "Rahul Sharma",
-
-    rj: "Priyanka V.",
-
-    type: "COIN PURCHASE",
-
-    gateway: "Razorpay",
-
-    method: "UPI (rzp.pay@icici)",
-
-    amount: "₹1,500.00",
-
-    fee: "₹25.00",
-
-    gst: "₹270.00",
-
-    net: "₹1,205.00",
-
-    status: "Successful",
-
-    date: "24 May 2024,",
-
-    time: "14:22",
-
-    paymentId:
-      "pay_0KnS7L2j9zXp",
-
-    orderId:
-      "order_92384723",
-
-    email:
-      "rahul.s@gmail.com",
-
-    settlement:
-      "Initiated",
-
-    baseAmount:
-      "₹1,500.00",
-
-    convenienceFee:
-      "₹25.00",
-
-    totalNet:
-      "₹1,205.00",
-  },
-
-  {
-    id: 2,
-
-    transId: "TXN-88240",
-
-    user: "Ananya Roy",
-
-    rj: "Akash K.",
-
-    type: "VOICE CALL",
-
-    gateway: "PhonePe",
-
-    method: "Wallet",
-
-    amount: "₹450.00",
-
-    fee: "₹8.00",
-
-    gst: "₹81.00",
-
-    net: "₹361.00",
-
-    status: "Pending",
-
-    date: "24 May 2024,",
-
-    time: "14:15",
-
-    paymentId:
-      "pp_83KhP29382",
-
-    orderId:
-      "order_92384722",
-
-    email:
-      "ananya.roy@gmail.com",
-
-    settlement:
-      "Pending",
-
-    baseAmount:
-      "₹450.00",
-
-    convenienceFee:
-      "₹8.00",
-
-    totalNet:
-      "₹361.00",
-  },
-
-  {
-    id: 3,
-
-    transId: "TXN-88239",
-
-    user: "Vikram S.",
-
-    rj: "None",
-
-    type: "WALLET TOPUP",
-
-    gateway: "Razorpay",
-
-    method: "CC (**4242)",
-
-    amount: "₹2,000.00",
-
-    fee: "₹40.00",
-
-    gst: "₹360.00",
-
-    net: "₹1,600.00",
-
-    status: "Failed",
-
-    date: "24 May 2024,",
-
-    time: "13:58",
-
-    paymentId:
-      "pay_1Vs72Lp822",
-
-    orderId:
-      "order_92384721",
-
-    email:
-      "vikram.s@gmail.com",
-
-    settlement:
-      "Failed",
-
-    baseAmount:
-      "₹2,000.00",
-
-    convenienceFee:
-      "₹40.00",
-
-    totalNet:
-      "₹1,600.00",
-  },
-];
 
 /* =========================================================
    TABLE COLUMNS
@@ -627,6 +394,38 @@ const txnColumns = [
 ========================================================= */
 
 const TransactionReports = () => {
+  const [ledger, setLedger] = useState([]);
+
+  useEffect(() => {
+    getAllPages("wallet/transactions", "transactions")
+      .then(setLedger)
+      .catch((e) => toast.error(e.response?.data?.message || e.message));
+  }, []);
+
+  const colors = ["#4F46E5", "#8B5CF6", "#F59E0B", "#10B981", "#94A3B8"];
+  const rupees = (v) => `₹${Number(v || 0).toLocaleString("en-IN")}`;
+  const label = (v) => String(v || "-").replace(/_/g, " ");
+  const done = ledger.filter((t) => t.status === "success");
+  const total = (list) => list.reduce((sum, t) => sum + Math.abs(Number(t.amount || 0)), 0);
+  const split = (key) => [...new Set(done.map((t) => t[key]).filter(Boolean))]
+    .map((name) => ({ name, amount: total(done.filter((t) => t[key] === name)) }))
+    .sort((a, b) => b.amount - a.amount)
+    .map((x, i) => ({ ...x, percent: Math.round((x.amount / (total(done.filter((t) => t[key])) || 1)) * 100), color: colors[i % colors.length] }));
+  const gateways = split("paymentMethod").map((x) => ({ label: label(x.name), percent: x.percent, color: x.color }));
+  const sources = split("type").slice(0, 5).map((x, i) => ({ rank: i + 1, name: label(x.name), value: rupees(x.amount), percent: x.percent, barColor: x.color }));
+  const finRows = [...new Set(done.map((t) => t.type))].map((type) => ({ label: label(type).toUpperCase(), value: rupees(total(done.filter((t) => t.type === type))), tone: "indigo" }));
+  const trendData = Array.from({ length: 30 }, (_, i) => {
+    const date = new Date(Date.now() - (29 - i) * 86400000);
+    return { day: String(date.getDate()), value: ledger.filter((t) => new Date(t.createdAt).toDateString() === date.toDateString()).length };
+  });
+  const txnRows = ledger.map((t) => ({
+    id: t.id, transId: t.publicId, user: t.user?.fullName || "-", rj: "—", type: label(t.type).toUpperCase(),
+    gateway: "—", method: label(t.paymentMethod), amount: rupees(t.amount), fee: "—", gst: "—", net: rupees(t.amount),
+    status: String(t.status).toUpperCase(), date: new Date(t.createdAt).toLocaleDateString("en-IN"),
+    time: new Date(t.createdAt).toLocaleTimeString("en-IN"), coins: t.coins, referenceId: t.referenceId || "-",
+    description: t.description || "-",
+  }));
+
   const [
     trendTab,
     setTrendTab,
@@ -647,60 +446,16 @@ const TransactionReports = () => {
      MODAL ACTIONS
   ======================================================= */
 
-  const handleDownloadInvoice = (
-    transaction
-  ) => {
-    console.log(
-      "Download invoice:",
-      transaction
-    );
-
-    /*
-      Later API example:
-
-      const response =
-        await axios.get(
-          `/api/transactions/${transaction.id}/invoice`,
-          {
-            responseType: "blob",
-          }
-        );
-    */
+  // the receipt is the ledger record itself; refunds and re-checks live on the Payments pages
+  const handleDownloadInvoice = (transaction) => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(transaction, null, 2)], { type: "application/json" }));
+    link.download = `${transaction.transId}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
   };
-
-  const handleRefund = (
-    transaction
-  ) => {
-    console.log(
-      "Process refund:",
-      transaction
-    );
-
-    /*
-      Later API example:
-
-      await axios.post(
-        `/api/transactions/${transaction.id}/refund`
-      );
-    */
-  };
-
-  const handleReVerify = (
-    transaction
-  ) => {
-    console.log(
-      "Re-verify gateway:",
-      transaction
-    );
-
-    /*
-      Later API example:
-
-      await axios.post(
-        `/api/transactions/${transaction.id}/verify`
-      );
-    */
-  };
+  const handleRefund = () => toast("Refunds are not handled from this report");
+  const handleReVerify = () => toast("Re-verification is not available");
 
   return (
     <>
@@ -771,7 +526,7 @@ const TransactionReports = () => {
               />
 
               <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-500">
-                +12%
+                —
               </span>
             </div>
 
@@ -780,7 +535,7 @@ const TransactionReports = () => {
             </p>
 
             <p className="text-lg font-semibold text-gray-900">
-              3.4M
+              —
             </p>
 
             <p className="mt-1 text-xs font-medium text-emerald-600">
@@ -798,7 +553,7 @@ const TransactionReports = () => {
               />
 
               <span className="text-xs font-semibold text-emerald-600">
-                +5.2%
+                —
               </span>
             </div>
 
@@ -807,7 +562,7 @@ const TransactionReports = () => {
             </p>
 
             <p className="text-lg font-semibold text-gray-900">
-              3.3M
+              —
             </p>
 
             <div className="mt-2 h-1 w-2/3 rounded-full bg-emerald-500" />
@@ -826,7 +581,7 @@ const TransactionReports = () => {
             </p>
 
             <p className="text-lg font-semibold">
-              ₹56.4 Cr
+              —
             </p>
 
             <p className="mt-1 text-xs text-indigo-200">
@@ -844,7 +599,7 @@ const TransactionReports = () => {
               />
 
               <span className="rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-500">
-                -2.1%
+                —
               </span>
             </div>
 
@@ -853,7 +608,7 @@ const TransactionReports = () => {
             </p>
 
             <p className="text-lg font-semibold text-gray-900">
-              12.4K
+              —
             </p>
 
             <p className="mt-1 text-xs font-medium">
@@ -1037,7 +792,7 @@ const TransactionReports = () => {
                         gateway.color,
                     })
                   )}
-                  centerLabel="45%"
+                  centerLabel="—"
                 />
               </div>
 

@@ -10,8 +10,6 @@ import {
   Phone,
   DollarSign,
   TrendingUp,
-  Wallet,
-  Coins,
 } from "lucide-react";
 
 import {
@@ -27,214 +25,17 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import NeedsAttention from "./NeedsAttention";
+import useDashboardData, { count, money } from "./useDashboardData";
 
 /* ------------------------------------------------------------------ */
 /* Dashboard Static Data                                              */
 /* Later you can replace this data with Dashboard API                 */
 /* ------------------------------------------------------------------ */
 
-const statCards = [
-  {
-    label: "Total Users",
-    value: "1.2M",
-    delta: "+8%",
-    icon: Users,
-    tint: "bg-indigo-50 text-indigo-600",
-    color: "#4f46e5",
-    spark: [4, 6, 5, 8, 7, 10, 9],
-  },
-  {
-    label: "Active Users",
-    value: "45.2k",
-    delta: "+5%",
-    icon: Users,
-    tint: "bg-violet-50 text-violet-600",
-    color: "#7c3aed",
-    spark: [5, 5, 7, 6, 8, 9, 11],
-  },
-  {
-    label: "Online RJ",
-    value: "842",
-    delta: "+3%",
-    icon: Radio,
-    tint: "bg-amber-50 text-amber-600",
-    color: "#d97706",
-    spark: [6, 7, 6, 8, 8, 7, 9],
-  },
-  {
-    label: "Live Calls",
-    value: "3.2k",
-    delta: "+12%",
-    icon: Phone,
-    tint: "bg-rose-50 text-rose-600",
-    color: "#e11d48",
-    spark: [3, 5, 4, 7, 6, 9, 10],
-  },
-  {
-    label: "Today's Rev",
-    value: "$4.8k",
-    delta: "+22%",
-    icon: DollarSign,
-    tint: "bg-blue-50 text-blue-600",
-    color: "#2563eb",
-    spark: [4, 4, 6, 5, 8, 9, 12],
-  },
-  {
-    label: "Total Revenue",
-    value: "$128.4k",
-    delta: "+9%",
-    icon: TrendingUp,
-    tint: "bg-emerald-50 text-emerald-600",
-    color: "#059669",
-    spark: [6, 7, 7, 9, 8, 10, 11],
-  },
-  {
-    label: "Wallet Bal",
-    value: "$24k",
-    delta: "Stable",
-    icon: Wallet,
-    tint: "bg-orange-50 text-orange-600",
-    color: "#ea580c",
-    spark: [7, 7, 8, 7, 8, 8, 7],
-  },
-  {
-    label: "Coin Purchase",
-    value: "12.5M",
-    delta: "+15%",
-    icon: Coins,
-    tint: "bg-purple-50 text-purple-600",
-    color: "#9333ea",
-    spark: [4, 6, 5, 8, 7, 11, 12],
-  },
-];
 
 /* ------------------------------------------------------------------ */
 /* Revenue Analytics                                                  */
-/* ------------------------------------------------------------------ */
-
-const revenueByRange = {
-  Week: [
-    "Mon",
-    "Tue",
-    "Wed",
-    "Thu",
-    "Fri",
-    "Sat",
-    "Sun",
-  ].map((label, index) => ({
-    label,
-    value: [35, 20, 45, 40, 68, 58, 88][index],
-  })),
-
-  Month: Array.from(
-    {
-      length: 12,
-    },
-    (_, index) => ({
-      label: `W${index + 1}`,
-      value: [
-        30,
-        42,
-        25,
-        55,
-        48,
-        60,
-        50,
-        70,
-        62,
-        75,
-        68,
-        90,
-      ][index],
-    })
-  ),
-};
-
-/* ------------------------------------------------------------------ */
-/* Revenue Category                                                   */
-/* ------------------------------------------------------------------ */
-
-const revenueByCategory = [
-  {
-    name: "Voice Calls",
-    value: 72,
-    color: "#4f46e5",
-  },
-  {
-    name: "Subscriptions",
-    value: 18,
-    color: "#a78bfa",
-  },
-  {
-    name: "Gifts",
-    value: 10,
-    color: "#d97706",
-  },
-];
-
-/* ------------------------------------------------------------------ */
-/* User Growth                                                        */
-/* ------------------------------------------------------------------ */
-
-const userGrowth = [
-  8,
-  10,
-  9,
-  13,
-  12,
-  16,
-  15,
-  19,
-  18,
-  22,
-].map((value, index) => ({
-  index,
-  value,
-}));
-
-/* ------------------------------------------------------------------ */
-/* Call Analytics                                                     */
-/* ------------------------------------------------------------------ */
-
-const callAnalytics = [
-  {
-    label: "Successful",
-    value: "2.4k",
-    percent: 92,
-    color: "bg-emerald-500",
-  },
-  {
-    label: "Missed",
-    value: "120",
-    percent: 18,
-    color: "bg-rose-500",
-  },
-  {
-    label: "Declined",
-    value: "45",
-    percent: 9,
-    color: "bg-amber-400",
-  },
-];
-
-/* ------------------------------------------------------------------ */
-/* DAU Heatmap                                                        */
-/* ------------------------------------------------------------------ */
-
-const dauHeatmap = [
-  [1, 2, 3, 4, 3, 2, 1],
-  [2, 3, 4, 4, 3, 2, 1],
-  [1, 2, 3, 3, 2, 1, 0],
-  [0, 1, 2, 2, 1, 1, 0],
-];
-
-const heatmapShades = [
-  "bg-indigo-50",
-  "bg-indigo-100",
-  "bg-indigo-200",
-  "bg-indigo-400",
-  "bg-indigo-600",
-];
 
 /* ------------------------------------------------------------------ */
 /* Common Card                                                        */
@@ -379,6 +180,26 @@ const Overview = () => {
   const [range, setRange] =
     useState("Week");
 
+  const { overview, growth: userGrowth, sources: revenueByCategory, revenueByRange: ranges, topRJs } = useDashboardData();
+  const { users, rjs, calls, revenue } = overview;
+  const revenueByRange = { Week: ranges.Daily, Month: ranges.Weekly, Quarter: ranges.Monthly };
+  const card = ([label, value, icon, tint, color]) => ({ label, value, icon, tint, color, delta: "", spark: [] });
+  const statCards = [
+    ["Total Users", count(users?.total), Users, "bg-indigo-50 text-indigo-600", "#4f46e5"],
+    ["Active Users", count(users?.active), Users, "bg-violet-50 text-violet-600", "#7c3aed"],
+    ["Online RJs", count(rjs?.online), Radio, "bg-amber-50 text-amber-600", "#d97706"],
+    ["Live Calls", count(calls?.live?.total), Phone, "bg-rose-50 text-rose-600", "#e11d48"],
+    ["Today's Revenue", money(revenue?.today?.amount), DollarSign, "bg-blue-50 text-blue-600", "#2563eb"],
+    ["Monthly Revenue", money(revenue?.thisMonth?.amount), TrendingUp, "bg-emerald-50 text-emerald-600", "#059669"],
+    ["Calls Today", count(calls?.today?.total), Phone, "bg-orange-50 text-orange-600", "#ea580c"],
+    ["New Users Today", count(users?.newToday), Users, "bg-purple-50 text-purple-600", "#9333ea"],
+  ].map(card);
+  const done = calls?.today?.total ? Math.round((calls.today.completed / calls.today.total) * 100) : 0;
+  const callAnalytics = [
+    { label: "Completed today", percent: done, color: "bg-indigo-600" },
+    { label: "Not completed today", percent: calls?.today?.total ? 100 - done : 0, color: "bg-amber-400" },
+  ];
+
   /*
     Logged-in admin comes from:
 
@@ -471,6 +292,8 @@ const Overview = () => {
 
       {/* ============================================================ */}
       {/* Statistics                                                   */}
+      <NeedsAttention />
+
       {/* ============================================================ */}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
@@ -605,14 +428,13 @@ const Overview = () => {
 
               <p className="text-lg font-bold text-gray-800">
                 {
-                  revenueByCategory[0]
-                    .value
+                  revenueByCategory[0]?.value
                 }
                 %
               </p>
 
               <p className="text-[11px] uppercase tracking-wide text-gray-400">
-                Calls
+                Revenue
               </p>
 
             </div>
@@ -667,7 +489,7 @@ const Overview = () => {
           </h3>
 
           <p className="mb-3 text-xs font-medium text-emerald-600">
-            +1,200 new users today
+            +{count(users?.newToday)} new users today
           </p>
 
           <div className="h-28">
@@ -676,7 +498,7 @@ const Overview = () => {
               height="100%"
             >
               <BarChart
-                data={userGrowth}
+                data={userGrowth.map((d) => ({ value: d.v }))}
               >
                 <Bar
                   dataKey="value"
@@ -746,69 +568,16 @@ const Overview = () => {
 
         </Card>
 
-        {/* DAU Heatmap */}
+        {/* Top RJs */}
         <Card>
-
-          <h3 className="mb-4 font-semibold text-gray-800">
-            DAU Heatmap
-          </h3>
-
-          <div className="space-y-1.5">
-
-            {dauHeatmap.map(
-              (row, rowIndex) => (
-
-                <div
-                  key={rowIndex}
-                  className="flex gap-1.5"
-                >
-
-                  {row.map(
-                    (
-                      level,
-                      columnIndex
-                    ) => (
-
-                      <div
-                        key={
-                          columnIndex
-                        }
-                        className={`
-                          h-5
-                          flex-1
-                          rounded-md
-                          ${
-                            heatmapShades[
-                              level
-                            ]
-                          }
-                        `}
-                      />
-
-                    )
-                  )}
-
-                </div>
-
-              )
-            )}
-
-          </div>
-
-          <div className="mt-3 flex items-center gap-2 text-[11px] text-gray-400">
-
-            <span>
-              Low
-            </span>
-
-            <div className="h-1.5 flex-1 rounded-full bg-gradient-to-r from-indigo-50 to-indigo-600" />
-
-            <span>
-              High
-            </span>
-
-          </div>
-
+          <h3 className="mb-3 font-semibold text-gray-800">Top RJs (30 days)</h3>
+          {topRJs.length === 0 && <p className="text-sm text-gray-400">No completed calls yet</p>}
+          {topRJs.slice(0, 6).map((rj) => (
+            <div key={rj.rjId} className="flex justify-between border-b border-gray-50 py-2 text-sm">
+              <span className="text-gray-700">{rj.name || rj.displayCode || "RJ"}</span>
+              <span className="text-gray-400">{count(rj.completedCalls)} calls</span>
+            </div>
+          ))}
         </Card>
 
       </div>

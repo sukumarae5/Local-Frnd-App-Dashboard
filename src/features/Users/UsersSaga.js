@@ -12,7 +12,7 @@ import {
   DELETEUSERS,
   EDITUSERS,
   STATUSUSERS,
-} from "../../Api/UsersApi";
+} from "../../api/UsersApi";
 
 import {
   USERS_FETCH_REQUEST,
@@ -52,9 +52,7 @@ import {
 /* ========================================================= */
 
 const fetchUsersApi = () =>
-  axios.get(
-    USERS
-  );
+  axios.get(USERS, { params: { limit: 100 } });
 
 /* ========================================================= */
 /* ADD USER                                                  */
@@ -65,7 +63,10 @@ const addUserApi = (
 ) =>
   axios.post(
     ADDUSERS,
-    payload
+    // the backend rejects empty strings, so leave blank fields out
+    Object.fromEntries(
+      Object.entries(payload).filter(([, value]) => value !== "")
+    )
   );
 
 /* ========================================================= */

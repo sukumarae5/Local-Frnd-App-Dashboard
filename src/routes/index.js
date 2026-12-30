@@ -1,4 +1,13 @@
+import RJWallet from "pages/wallet/RJWallet";
+import LiveCalls from "pages/Calls/LiveCalls";
+import CallHistory from "pages/Calls/CallHistory";
+import MissedCalls from "pages/Calls/MissedCalls";
+import RejectedCalls from "pages/Calls/RejectedCalls";
+import CallAnalytics from "pages/Calls/CallAnalytics";
 import React from "react";
+import UserSocial from "pages/users/UserSocial";
+import Avatars from "pages/categories/Avatars";
+import AdminRoles from "pages/settings/AdminRoles";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import AuthLayout from "layouts/AuthLayout";
@@ -19,7 +28,7 @@ import UserVerifiication from "pages/users/UserVerification";
 import UserActivity from "pages/users/UserActivity";
 import UserFeedback from "pages/users/UserFeedback";
 import BlockedUsers from "pages/users/BlockedUsers";
-import UserWallet from "pages/users/UserWallet";
+import UserWallet from "pages/wallet/UserWallet";
 import AllRj from "pages/rj/AllRj";
 import PendingApproval from "pages/rj/PendingApproval";
 import OnlineRJ from "pages/rj/OnlineRJ";
@@ -28,7 +37,6 @@ import VerifiedRJ from "pages/rj/VerifiedRJ";
 import RJEarnings from "pages/rj/RJEarnings";
 import RJRatings from "pages/rj/RJRatings";
 import RJPerformance from "pages/rj/RJPerformance";
-import RjCategories from "pages/rj/RjCategories";
 import CoinPackages from "pages/Coins/CoinPackages";
 import CoinPurchaseHistory from "pages/Coins/CoinPurchaseHistory";
 import CoinTransactions from "pages/Coins/CoinTransactions";
@@ -69,6 +77,7 @@ import RjReports from "pages/Reports/RjReports";
 import CallReports from "pages/Reports/CallReports";
 import TransactionReports from "pages/Reports/TransactionReports";
 import UserReports from "pages/Reports/UserReports";
+import SubscriptionList from "pages/subscription/SubscriptionList";
 import VideoCallCategories from "pages/categories/VideoCallCategories";
 import MyProfile from "pages/profile/MyProfile";
 import LifestyleCategories from "pages/categories/LifestyleCategories";
@@ -116,11 +125,18 @@ const router = createBrowserRouter([
 
 
           { path: routePaths.ALL_USERS, element: <AllUsers /> },
+          { path: routePaths.USER_SOCIAL, element: <UserSocial /> },
+          { path: routePaths.AVATARS, element: <Avatars /> },
+          { path: routePaths.ADMIN_ROLES, element: <AdminRoles /> },
           {path:routePaths.USER_VERIFICATION,element:<UserVerifiication/>},
           {path:routePaths.USER_ACTIVITY,element:<UserActivity/>},
            {path:routePaths.USER_FEEDBACK,element:<UserFeedback/>},
            {path:routePaths.BLOCKED_USERS,element:<BlockedUsers/>},
-           {path:routePaths.USER_WALLET,element:<UserWallet/>},
+           {path:routePaths.WALLET_TRANSACTIONS,element:<CoinTransactions/>},
+           {path:routePaths.WALLET_RJ,element:<RJWallet/>},
+           {path:routePaths.WALLET_USER,element:<UserWallet/>},
+           // old address goes to the same page
+           {path:routePaths.USER_WALLET,element:<Navigate to={routePaths.WALLET_USER} replace />},
 
 
            {path:routePaths.ALL_RJ,element:<AllRj/>},
@@ -131,12 +147,11 @@ const router = createBrowserRouter([
              {path:routePaths.RJ_EARNINGS,element:<RJEarnings/>},
              {path:routePaths.RJ_RATINGS,element:<RJRatings/>},
              {path:routePaths.RJ_PERFORMANCE,element:<RJPerformance/>},
-             {path:routePaths.RJ_CATEGORIES,element:<RjCategories/>},
 
 
             {path:routePaths.COIN_PACKAGES,element:<CoinPackages/>},
             {path:routePaths.COIN_PURCHASE_HISTORY,element:<CoinPurchaseHistory/>},
-            {path:routePaths.COIN_TRANSACTIONS,element:<CoinTransactions/>},
+            {path:routePaths.COIN_TRANSACTIONS,element:<Navigate to={routePaths.WALLET_TRANSACTIONS} replace />},
 
 
             {path:routePaths.PLANS,element:<Plans/>},
@@ -170,6 +185,11 @@ const router = createBrowserRouter([
             // liveMonitoring
 
             {path:routePaths.ACTIVE_USERS_LIVE,element:<ActiveUsers/>},
+           {path:routePaths.LIVE_CALLS,element:<LiveCalls/>},
+           {path:routePaths.CALL_HISTORY,element:<CallHistory/>},
+           {path:routePaths.MISSED_CALLS,element:<MissedCalls/>},
+           {path:routePaths.REJECTED_CALLS,element:<RejectedCalls/>},
+           {path:routePaths.CALL_ANALYTICS,element:<CallAnalytics/>},
             {path:routePaths.ACTIVE_CALLS_LIVE ,element:<ActiveCalls/>},
             {path:routePaths.SERVER_STATUS ,element:<ServerStatus/>},
             {path:routePaths.ONLINE_RJ ,element:<OnlineRJ/>},
@@ -195,6 +215,8 @@ const router = createBrowserRouter([
               {path:routePaths.CALL_REPORTS ,element:<CallReports/>},
               {path:routePaths.TRANSACTION_REPORTS ,element:<TransactionReports/>},
               {path:routePaths.USER_REPORTS ,element:<UserReports/>},
+              {path:routePaths.ACTIVE_PLANS ,element:<SubscriptionList key="active" title="Active Plans" subtitle="Each user's current plan" filters={{ isCurrent: true }}/>},
+              {path:routePaths.PREMIUM_USERS ,element:<SubscriptionList key="premium" title="Premium Users" subtitle="Users currently on a premium plan" filters={{ isCurrent: true, planType: "premium" }}/>},
 
 
           ...flattenedNavRoutes.map((item) => ({

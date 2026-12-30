@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import useAllRows from "./useAllRows";
 import {
   Filter, Upload, RotateCw, Plus, ChevronRight, Search, ChevronDown,
   Share2, CheckCircle2, Users, Sparkles, Heart, TreePine, Ban, Star,
@@ -13,34 +14,29 @@ import DataTable from "../../components/table/DataTable";
 // Bar shape below is hand-matched to the reference image (flat then a
 // jump to a dark highlighted final bar) — swap for the real
 // time-series once categories.service.js returns one.
-const newThisMonthTrend = [1, 1, 1, 1, 2, 3].map((v, i) => ({ i, v }));
+const newThisMonthTrend = [];
 
 const summaryCards = [
-  { label: "Total Categories", value: "35", icon: Share2, iconBg: "bg-indigo-50", iconColor: "text-indigo-600",
+  { label: "Total Categories", value: "—", icon: Share2, iconBg: "bg-indigo-50", iconColor: "text-indigo-600",
     type: "line" },
-  { label: "Active", value: "32", icon: CheckCircle2, iconBg: "bg-emerald-50", iconColor: "text-emerald-600",
-    type: "note", note: "↗ 91.4% Rate", noteTone: "text-emerald-600" },
-  { label: "RJs Assigned", value: "1,284", icon: Users, iconBg: "bg-violet-50", iconColor: "text-violet-600",
-    type: "note", note: "+12.5% this month", noteTone: "text-violet-600" },
-  { label: "New This Month", value: "2", icon: Sparkles, iconBg: "bg-amber-50", iconColor: "text-amber-600",
+  { label: "Active", value: "—", icon: CheckCircle2, iconBg: "bg-emerald-50", iconColor: "text-emerald-600",
+    type: "note", note: "", noteTone: "text-emerald-600" },
+  { label: "RJs Assigned", value: "—", icon: Users, iconBg: "bg-violet-50", iconColor: "text-violet-600",
+    type: "note", note: "", noteTone: "text-violet-600" },
+  { label: "New This Month", value: "—", icon: Sparkles, iconBg: "bg-amber-50", iconColor: "text-amber-600",
     type: "bar" },
 ];
 
 const highlightCards = [
-  { label: "Most Popular", value: "Friendship", icon: Users, iconColor: "text-blue-500" },
-  { label: "Highest Revenue", value: "Relationship Advice", icon: Heart, iconColor: "text-violet-500" },
-  { label: "Highest Rated", value: "Mental Wellness", icon: TreePine, iconColor: "text-amber-500" },
-  { label: "Inactive Categories", value: "3 Categories", icon: Ban, iconColor: "text-rose-500" },
+  { label: "Most Popular", value: "—", icon: Users, iconColor: "text-blue-500" },
+  { label: "Highest Revenue", value: "—", icon: Heart, iconColor: "text-violet-500" },
+  { label: "Highest Rated", value: "—", icon: TreePine, iconColor: "text-amber-500" },
+  { label: "Inactive Categories", value: "—", icon: Ban, iconColor: "text-rose-500" },
 ];
 
 // In a real page this comes from categories.service.js, already
 // paginated server-side. Flat array here is a stand-in.
-const allCategories = [
-  {
-    id: "CAT-FR-001", name: "Friendship", assignedRjs: 450, activeUsersOn: true,
-    rating: 4.7, status: "Active",
-  },
-];
+
 
 /* ------------------------------------------------------------------ */
 /*  Building blocks                                                   */
@@ -176,6 +172,13 @@ const categoryColumns = [
 /* ------------------------------------------------------------------ */
 
 const RjCategories = () => {
+  const reload = 0;
+  const { rows } = useAllRows("admin/interest-categories", "items", reload);
+  const allCategories = useMemo(() => rows.map((r) => ({
+    id: r.displayCode || r.id, name: r.name, status: r.status, rating: r.rating ?? "—",
+    assignedRjs: r.rjCount ?? r.assignedRjs ?? "—", activeUsersOn: r.activeUsers ?? "—",
+  })), [rows]);
+
   const [search, setSearch] = useState("");
   const [selectedRows, setSelectedRows] = useState([]);
 
@@ -185,7 +188,7 @@ const RjCategories = () => {
     return allCategories.filter((row) =>
       [row.name, row.id].some((field) => field.toLowerCase().includes(q))
     );
-  }, [search]);
+  }, [search, allCategories]);
 
   return (
     <div className="min-h-screen space-y-6 bg-[#f6f5fb] p-6">
@@ -222,12 +225,12 @@ const RjCategories = () => {
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {summaryCards.map((c) => <SummaryCard key={c.label} {...c} />)}
+        {summaryCards.map((c) => <SummaryCard key={c.label} {...c} value={{ "Total Categories": rows.length, Active: rows.filter((r) => r.status === "active").length }[c.label] ?? "—"} />)}
       </div>
 
       {/* Highlight cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {highlightCards.map((c) => <HighlightCard key={c.label} {...c} />)}
+        {highlightCards.map((c) => <HighlightCard key={c.label} {...c} value={c.label === "Inactive Categories" ? rows.filter((r) => r.status === "inactive").length : "—"} />)}
       </div>
 
       {/* Filter bar */}

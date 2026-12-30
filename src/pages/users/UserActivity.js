@@ -1,4 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { Activity } from "lucide-react";
+import UserDetailsModal from "./UserDetailsModal";
+import { getStats, getFeed, getLogs, getAnalytics, getTelemetry, endSession } from "../../api/ActivityApi";
 import {
   SlidersHorizontal, Download, RefreshCw, ChevronRight,
   Smartphone, AlertTriangle, ShieldAlert,
@@ -15,99 +20,11 @@ import UserTelemetryModal from "./UserTelemetryModal";
 /*  Mock data — swap for real calls to activity.service.js            */
 /* ------------------------------------------------------------------ */
 
-const statCards = [
-  { label: "Active Users", value: "12.4k", delta: "-4%", up: false },
-  { label: "Online Now", value: "1,208", delta: "live", up: true, dot: true },
-  { label: "DAU", value: "8.2k", delta: "+6%", up: true },
-  { label: "MAU", value: "45.9k", delta: "+3%", up: true },
-  { label: "Logins", value: "18.1k", delta: "+9%", up: true },
-  { label: "Voice Calls", value: "3.4k", delta: "+2%", up: true },
-  { label: "Coin Trans.", value: "942", delta: "+15%", up: true },
-  { label: "Avg Session", value: "14m", delta: "+1m", up: true },
-];
-
-// The extra fields (userId, ip, osBrowser, battery, connection, timeline,
-// loginHistory) back the UserTelemetryModal detail view — once
-// activity.service.js returns these for real, nothing on the modal side
-// needs to change, just the source of this array.
-const liveFeed = [
-  {
-    name: "Liam Chen", avatar: "LC", action: "Initiated a voice call", meta: "iPhone 15 · Mobile App", time: "Just now",
-    userId: "#LF-9821105", ip: "192.168.12.44", osBrowser: "iOS 17.4 · Safari", battery: "84%", connection: "WiFi (5G)",
-    timeline: [
-      { label: "Initiated Voice Call", meta: "Connected to User #8821 · 14:45" },
-      { label: "App Foregrounded", meta: "14:42" },
-      { label: "Authenticated (FaceID)", meta: "14:41" },
-    ],
-    loginHistory: [
-      { location: "Lagos, Nigeria", meta: "Today, 09:12 AM", result: "SUCCESS" },
-      { location: "Lagos, Nigeria", meta: "Yesterday, 11:45 PM", result: "SUCCESS" },
-    ],
-  },
-  {
-    name: "Sophia Miller", avatar: "SM", action: "Purchased 500 coins", meta: "Chrome · Windows 11", time: "2m ago",
-    userId: "#LF-7734210", ip: "86.24.118.3", osBrowser: "Windows 11 · Chrome", battery: "—", connection: "WiFi",
-    timeline: [
-      { label: "Purchased 500 Coins", meta: "Order #CN-5521 · 13:03" },
-      { label: "Opened Wallet", meta: "13:02" },
-    ],
-    loginHistory: [
-      { location: "Manchester, UK", meta: "Today, 12:40 PM", result: "SUCCESS" },
-    ],
-  },
-  {
-    name: "Noah Rodriguez", avatar: "NR", action: "New device login", meta: "Safari · macOS Sonoma", time: "5m ago",
-    userId: "#LF-3390871", ip: "204.11.9.20", osBrowser: "macOS Sonoma · Safari", battery: "—", connection: "Ethernet",
-    timeline: [
-      { label: "New Device Login", meta: "Unrecognized device · 12:58" },
-      { label: "Authenticated (Password)", meta: "12:57" },
-    ],
-    loginHistory: [
-      { location: "Austin, US", meta: "Today, 07:58 AM", result: "SUCCESS" },
-    ],
-  },
-];
-
-// In a real page this comes from activity.service.js, already paginated
-// server-side (page/pageSize as query params, totalItems + search term
-// sent along in the request). Flat array + client slice here is a
-// stand-in for that — same wiring pattern as the other list pages.
-const allActivity = [
-  { id: "ACT-1", user: "Emma Watson", type: "Profile Update", device: "Android", ip: "192.168.1.1", location: "London, UK", time: "14:22:10", risk: "Low" },
-  { id: "ACT-2", user: "James Cooper", type: "Failed Login", device: "iOS", ip: "192.21.41.9", location: "New York, US", time: "14:55:33", risk: "Medium" },
-  { id: "ACT-3", user: "Elena Stark", type: "Large Transaction", device: "Desktop", ip: "45.122.302", location: "Berlin, DE", time: "13:58:12", risk: "High" },
-  { id: "ACT-4", user: "Ravi Kapoor", type: "Password Change", device: "Android", ip: "10.0.44.2", location: "Mumbai, IN", time: "12:04:51", risk: "Low" },
-  { id: "ACT-5", user: "Mia Torres", type: "Failed Login", device: "iOS", ip: "172.16.9.3", location: "Madrid, ES", time: "11:47:02", risk: "Medium" },
-];
-
-// Real totalItems (250) doesn't match the mock array length on purpose —
-// it stands in for "the full server-side count" while allActivity is
-// just today's sample page of data to demo against.
-const TOTAL_RECORDS = 250;
-
 const riskTone = {
   Low: "bg-emerald-50 text-emerald-600",
   Medium: "bg-amber-50 text-amber-600",
   High: "bg-rose-50 text-rose-600",
 };
-
-const dailyActiveTrend = [10, 14, 12, 18, 16, 22, 26, 24, 30].map((v, i) => ({ i, v }));
-const sessionDurationTrend = [8, 12, 9, 15, 11, 17, 13, 19, 16].map((v, i) => ({ i, v }));
-
-const platformUsage = [
-  { name: "Mobile App", value: 75, color: "#4f46e5" },
-  { name: "Desktop Web", value: 18, color: "#a78bfa" },
-  { name: "Mobile Web", value: 7, color: "#fbbf24" },
-];
-
-const criticalAlerts = [
-  { title: "Login from New Device", detail: "User ID #601-4 · Lagos", action: "Investigate Session" },
-  { title: "Failed Login Attempts", detail: "5 attempts · IP 88.24.10.6", action: "Investigate Session" },
-];
-
-/* ------------------------------------------------------------------ */
-/*  Building blocks                                                   */
-/* ------------------------------------------------------------------ */
 
 function Card({ className = "", children }) {
   return (
@@ -165,30 +82,119 @@ const activityColumns = [
 /*  Main component                                                    */
 /* ------------------------------------------------------------------ */
 
+const STATS = [
+  ["activeUsers", "Active Users"], ["onlineNow", "Online Now"], ["dau", "DAU"], ["mau", "MAU"],
+  ["logins", "Logins"], ["voiceCalls", "Voice Calls"], ["coinTransactions", "Coin Transactions"],
+  ["avgSessionMinutes", "Avg Session (min)"],
+];
+const COLORS = ["#4f46e5", "#a78bfa", "#fbbf24", "#94a3b8"];
+const errorText = (e) => e.response?.data?.message || e.message;
+const when = (v) => (v ? new Date(v).toLocaleString("en-IN") : "—");
+const initials = (name) => name?.slice(0, 2).toUpperCase() || "U";
+
+const toRow = (l) => ({
+  id: l.id, userId: l.userId, user: l.user.fullName, name: l.user.fullName, avatar: initials(l.user.fullName),
+  type: l.activityType, action: l.activityType, device: l.deviceInfo || "—", ip: l.ipAddress || "—",
+  location: l.location || "—", time: when(l.createdAt), meta: when(l.createdAt),
+  risk: l.riskLevel[0].toUpperCase() + l.riskLevel.slice(1),
+});
+
 const UserActivity = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [activeEntry, setActiveEntry] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [stats, setStats] = useState({});
+  const [feed, setFeed] = useState([]);
+  const [analytics, setAnalytics] = useState({ dailyActive: [], platforms: [], alerts: [] });
+  const [logs, setLogs] = useState({ rows: [], total: 0 });
+  const [reload, setReload] = useState(0);
+  const closeProfile = useCallback(() => setProfile(null), []);
 
-  // Client-side filter + slice over the mock array. Once
-  // activity.service.js is live, `search` gets sent as a query param
-  // instead, and the server returns an already-filtered, already-paged
-  // response — this block goes away entirely.
-  const filteredActivity = useMemo(() => {
-    if (!search.trim()) return allActivity;
-    const q = search.toLowerCase();
-    return allActivity.filter((row) =>
-      [row.user, row.type, row.location, row.device].some((field) =>
-        field.toLowerCase().includes(q)
-      )
-    );
-  }, [search]);
+  useEffect(() => {
+    const fail = (e) => toast.error(errorText(e), { id: "activity" });
+    getStats().then(setStats).catch(fail);
+    getFeed().then((list) => setFeed(list.map(toRow))).catch(fail);
+    getAnalytics().then(setAnalytics).catch(fail);
+  }, [reload]);
 
-  const paginatedActivity = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredActivity.slice(start, start + pageSize);
-  }, [filteredActivity, page, pageSize]);
+  useEffect(() => {
+    let ignore = false;
+    const timer = setTimeout(() => {
+      getLogs({ page, limit: pageSize, ...(search.trim() && { search: search.trim() }) })
+        .then((d) => !ignore && setLogs({ rows: d.logs.map(toRow), total: d.pagination.total }))
+        .catch((e) => !ignore && toast.error(errorText(e), { id: "activity" }));
+    }, 300);
+    return () => { ignore = true; clearTimeout(timer); };
+  }, [search, page, pageSize, reload]);
+
+  const totalSessions = analytics.platforms.reduce((sum, p) => sum + p.count, 0);
+  const platformUsage = analytics.platforms.map((p, i) => ({
+    name: p.name, value: Math.round((p.count / totalSessions) * 100), color: COLORS[i % COLORS.length],
+  }));
+
+  const openTelemetry = async (row) => {
+    try {
+      const { timeline, sessions } = await getTelemetry(row.userId);
+      const current = sessions.find((s) => s.isActive);
+      setActiveEntry({
+        ...row,
+        sessionId: current?.id,
+        session: current ? "Active Session" : "No Active Session",
+        ip: current?.ipAddress || row.ip,
+        osBrowser: [current?.os, current?.deviceInfo].filter(Boolean).join(" · ") || row.device,
+        timeline: timeline.map((t) => ({ label: t.activityType, meta: when(t.createdAt), icon: Activity })),
+        loginHistory: sessions.map((s) => ({ location: s.location || s.ipAddress || "Unknown", meta: when(s.startedAt), result: "SUCCESS" })),
+      });
+    } catch (e) {
+      toast.error(errorText(e));
+    }
+  };
+
+  const terminate = async () => {
+    if (!window.confirm(`Terminate this session of ${activeEntry.name}?`)) return;
+    try {
+      await endSession(activeEntry.sessionId);
+      toast.success("Session ended");
+      setActiveEntry(null);
+      setReload((n) => n + 1);
+    } catch (e) {
+      toast.error(errorText(e));
+    }
+  };
+
+  const openProfile = async () => {
+    try {
+      const u = (await axios.get(`${process.env.REACT_APP_API}/api/users/${activeEntry.userId}`)).data.data;
+      setActiveEntry(null);
+      setProfile({
+        ...u, name: u.fullName, avatar: initials(u.fullName), phone: `${u.mobileCountryCode} ${u.mobileNumber}`,
+        location: [u.city, u.state].filter(Boolean).join(", "), language: u.languages?.join(", "),
+        wallet: u.wallet?.balance, coins: u.wallet?.coins, calls: u.totalCalls, subscription: u.subscription,
+        activity: activeEntry.timeline,
+      });
+    } catch (e) {
+      toast.error(errorText(e));
+    }
+  };
+
+  // CSV of the current search (first 100 records)
+  const exportCsv = async () => {
+    try {
+      const d = await getLogs({ limit: 100, ...(search.trim() && { search: search.trim() }) });
+      const keys = ["user", "type", "device", "ip", "location", "time", "risk"];
+      const cell = (v) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+      const csv = [keys, ...d.logs.map(toRow).map((r) => keys.map((k) => r[k]))].map((r) => r.map(cell).join(",")).join("\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      link.download = "user-activity.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch (e) {
+      toast.error(errorText(e));
+    }
+  };
 
   return (
     <div className="min-h-screen space-y-6 bg-[#f6f5fb] p-6">
@@ -205,7 +211,7 @@ const UserActivity = () => {
           <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <SlidersHorizontal className="h-4 w-4" /> Advanced Filter
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button onClick={exportCsv} className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <Download className="h-4 w-4" /> Export
           </button>
           <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
@@ -216,7 +222,7 @@ const UserActivity = () => {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-        {statCards.map((s) => <StatCard key={s.label} {...s} />)}
+        {STATS.map(([key, label]) => <StatCard key={key} label={label} value={stats[key] ?? "—"} />)}
       </div>
 
       {/* Main two-column layout */}
@@ -235,11 +241,11 @@ const UserActivity = () => {
               <button className="text-xs font-medium text-indigo-600">View All</button>
             </div>
             <div className="space-y-3">
-              {liveFeed.map((f) => (
+              {feed.map((f) => (
                 <button
-                  key={f.name}
+                  key={f.id}
                   type="button"
-                  onClick={() => setActiveEntry(f)}
+                  onClick={() => openTelemetry(f)}
                   className="flex w-full items-center justify-between rounded-xl text-left transition-colors hover:bg-gray-50"
                 >
                   <div className="flex items-center gap-3">
@@ -276,7 +282,7 @@ const UserActivity = () => {
 
             <DataTable
               columns={activityColumns}
-              data={paginatedActivity}
+              data={logs.rows}
               rowKey="id"
               emptyMessage="No matching activity found"
               stickyHeader={false}
@@ -286,7 +292,7 @@ const UserActivity = () => {
             <TablePagination
               page={page}
               pageSize={pageSize}
-              totalItems={search.trim() ? filteredActivity.length : TOTAL_RECORDS}
+              totalItems={logs.total}
               onPageChange={setPage}
               onPageSizeChange={(size) => {
                 setPageSize(size);
@@ -310,7 +316,7 @@ const UserActivity = () => {
               </div>
               <div className="h-16">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={dailyActiveTrend}>
+                  <LineChart data={analytics.dailyActive}>
                     <Line type="monotone" dataKey="v" stroke="#4f46e5" strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
@@ -324,7 +330,7 @@ const UserActivity = () => {
               </div>
               <div className="h-16">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={sessionDurationTrend}>
+                  <LineChart data={[]}>
                     <Line type="monotone" dataKey="v" stroke="#a855f7" strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
@@ -342,7 +348,7 @@ const UserActivity = () => {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <p className="text-base font-bold text-gray-800">{platformUsage[0].value}%</p>
+                  <p className="text-base font-bold text-gray-800">{platformUsage[0]?.value ?? 0}%</p>
                 </div>
               </div>
               <div className="mt-2 space-y-1">
@@ -363,13 +369,13 @@ const UserActivity = () => {
               <AlertTriangle className="h-3.5 w-3.5" /> Critical Alerts
             </h3>
             <div className="space-y-3">
-              {criticalAlerts.map((a) => (
-                <div key={a.title} className="rounded-xl border border-rose-100 bg-white p-3">
+              {analytics.alerts.map(toRow).map((a) => (
+                <div key={a.id} className="rounded-xl border border-rose-100 bg-white p-3">
                   <p className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
-                    <ShieldAlert className="h-3.5 w-3.5 text-rose-500" /> {a.title}
+                    <ShieldAlert className="h-3.5 w-3.5 text-rose-500" /> {a.type}
                   </p>
-                  <p className="mt-1 text-xs text-gray-400">{a.detail}</p>
-                  <button className="mt-2 text-xs font-medium text-indigo-600">{a.action}</button>
+                  <p className="mt-1 text-xs text-gray-400">{a.name} · {a.time}</p>
+                  <button onClick={() => openTelemetry(a)} className="mt-2 text-xs font-medium text-indigo-600">View</button>
                 </div>
               ))}
             </div>
@@ -378,7 +384,8 @@ const UserActivity = () => {
       </div>
 
       {/* Telemetry modal — opens when a Live Activity Feed row is clicked */}
-      <UserTelemetryModal entry={activeEntry} onClose={() => setActiveEntry(null)} />
+      <UserTelemetryModal entry={activeEntry} onClose={() => setActiveEntry(null)} onEndSession={terminate} onProfile={openProfile} />
+      <UserDetailsModal user={profile} onClose={closeProfile} />
     </div>
   );
 };

@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import useRjList from "./useRjList";
 import {
   SlidersHorizontal, Upload, FileText, ChevronRight, ChevronDown, Search,
-  Clock, Briefcase, ShieldCheck, Ban, Eye, Users, Timer, Calendar,
+  Clock, Briefcase, ShieldCheck, Ban, Eye, Users, Calendar,
 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer } from "recharts";
 import DataTable from "../../components/table/DataTable";
@@ -16,63 +17,43 @@ import TablePagination from "../../components/table/TablePagination";
 // real time-series once rjApproval.service.js returns one.
 const trendCards = [
   {
-    label: "Total Applications", value: "3,245", delta: "+12%", deltaTone: "text-emerald-600",
+    key: "total", label: "Total RJs", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: FileText, iconBg: "bg-indigo-50", iconColor: "text-indigo-600",
     stroke: "#4f46e5", fill: "#4f46e5",
-    trend: [10, 7, 5, 6, 9, 8, 7, 9, 11, 14].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "Pending Review", value: "1,102", delta: "1,102 Left", deltaTone: "text-gray-400",
+    key: "pending", label: "Pending Review", value: "—", delta: "", deltaTone: "text-gray-400",
     icon: Clock, iconBg: "bg-amber-100", iconColor: "text-amber-700",
     stroke: "#b45309", fill: "#b45309",
-    trend: [5, 7, 9, 10, 8, 4, 6, 10, 8, 9].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "Approved Today", value: "42", delta: "+5%", deltaTone: "text-emerald-600",
+    key: "verified", label: "Verified", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: ShieldCheck, iconBg: "bg-emerald-50", iconColor: "text-emerald-600",
     stroke: "#16a34a", fill: "#16a34a",
-    trend: [4, 5, 5, 7, 6, 8, 8, 10, 9, 11].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "Rejected Today", value: "12", delta: "-2%", deltaTone: "text-rose-600",
+    key: "unverified", label: "Unverified", value: "—", delta: "", deltaTone: "text-rose-600",
     icon: Ban, iconBg: "bg-rose-50", iconColor: "text-rose-500",
     stroke: "#e11d48", fill: "#e11d48",
-    trend: [7, 10, 6, 8, 5, 9, 6, 7, 5, 6].map((v, i) => ({ i, v })),
+    trend: [],
   },
 ];
 
 const progressCards = [
-  { label: "Under Review", value: "256", icon: Eye, iconBg: "bg-violet-50", iconColor: "text-violet-600",
+  { label: "Under Review", value: "—", icon: Eye, iconBg: "bg-violet-50", iconColor: "text-violet-600",
     barColor: "bg-violet-600", percent: 62 },
-  { label: "KYC Pending", value: "184", icon: Briefcase, iconBg: "bg-amber-50", iconColor: "text-amber-600",
+  { label: "KYC Pending", value: "—", icon: Briefcase, iconBg: "bg-amber-50", iconColor: "text-amber-600",
     barColor: "bg-amber-500", percent: 42 },
-  { label: "Interview Pending", value: "98", icon: Users, iconBg: "bg-blue-50", iconColor: "text-blue-600",
+  { label: "Interview Pending", value: "—", icon: Users, iconBg: "bg-blue-50", iconColor: "text-blue-600",
     barColor: "bg-blue-500", percent: 28 },
 ];
 
 // In a real page this comes from rjApproval.service.js, already paginated
 // server-side (page/pageSize as query params, totalItems from the
 // response). Flat array here is a stand-in.
-const allApplications = [
-  {
-    name: "Priya Sharma", avatar: "PS", appId: "#APP-4471", category: "Friendship",
-    kycStatus: "KYC Pending", status: "Under Review", statusTone: "bg-amber-100 text-amber-700",
-    priority: "High",
-  },
-  {
-    name: "Rahul Verma", avatar: "RV", appId: "#APP-4472", category: "Gaming",
-    kycStatus: "KYC Verified", status: "Interview Pending", statusTone: "bg-blue-100 text-blue-700",
-    priority: "Medium",
-  },
-  {
-    name: "Sneha Iyer", avatar: "SI", appId: "#APP-4473", category: "Music",
-    kycStatus: "KYC Verified", status: "Approved", statusTone: "bg-emerald-100 text-emerald-700",
-    priority: "Low",
-  },
-];
-
-const TOTAL_RECORDS = 3245;
-
 const kycTone = {
   "KYC Pending": "bg-amber-100 text-amber-700",
   "KYC Verified": "bg-emerald-100 text-emerald-700",
@@ -141,22 +122,6 @@ function ProgressCard({ label, value, icon: Icon, iconBg, iconColor, barColor, p
   );
 }
 
-function AvgApprovalCard() {
-  return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-400">Avg Approval Time</p>
-          <p className="text-xl font-bold text-gray-800">2.4h</p>
-        </div>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50">
-          <Timer className="h-4.5 w-4.5 text-violet-600" />
-        </div>
-      </div>
-      <p className="mt-3 text-xs text-gray-400">Improved by 12m from yesterday</p>
-    </div>
-  );
-}
 
 function FilterSelect({ label }) {
   return (
@@ -221,19 +186,33 @@ const PendingApproval = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const { rjs, total, counts, busy, setVerification } = useRjList({ verificationStatus: "pending", search, page, pageSize });
 
-  const filteredApplications = useMemo(() => {
-    if (!search.trim()) return allApplications;
-    const q = search.toLowerCase();
-    return allApplications.filter((row) =>
-      [row.name, row.appId, row.category].some((field) => field.toLowerCase().includes(q))
-    );
-  }, [search]);
+  const rows = rjs.map((r) => ({
+    id: r.id,
+    appId: r.displayCode,
+    name: r.fullName,
+    email: r.email || "—",
+    avatar: r.fullName?.slice(0, 2).toUpperCase(),
+    category: r.categories?.join(", ") || "—",
+    kycStatus: "—",
+    status: "Pending",
+    priority: "—",
+  }));
 
-  const paginatedApplications = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredApplications.slice(start, start + pageSize);
-  }, [filteredApplications, page, pageSize]);
+  const columns = [
+    ...applicationColumns.filter((c) => !["kycStatus", "priority"].includes(c.key)),
+    {
+      key: "actions",
+      label: "Actions",
+      render: (row) => (
+        <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); setVerification(row, "verified", `Approve ${row.name}?`); }}
+          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
+          Approve
+        </button>
+      ),
+    },
+  ];
 
   return (
     <div className="min-h-screen space-y-6 bg-[#f6f5fb] p-6">
@@ -261,13 +240,12 @@ const PendingApproval = () => {
 
       {/* Trend stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {trendCards.map((c) => <TrendCard key={c.label} {...c} />)}
+        {trendCards.map(({ key, ...c }) => <TrendCard key={key} {...c} value={counts[key] ?? "—"} />)}
       </div>
 
       {/* Progress stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {progressCards.map((c) => <ProgressCard key={c.label} {...c} />)}
-        <AvgApprovalCard />
+        {progressCards.map((c) => <ProgressCard key={c.label} {...c} value="—" percent={0} />)}
       </div>
 
       {/* Filter panel */}
@@ -286,7 +264,6 @@ const PendingApproval = () => {
             />
           </div>
           <FilterSelect label="Application Status" />
-          <FilterSelect label="KYC Status" />
           <FilterSelect label="Experience" />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -301,8 +278,8 @@ const PendingApproval = () => {
 
       {/* Table */}
       <DataTable
-        columns={applicationColumns}
-        data={paginatedApplications}
+        columns={columns}
+        data={rows}
         rowKey="appId"
         selectable
         selectedRows={selectedRows}
@@ -313,7 +290,7 @@ const PendingApproval = () => {
       <TablePagination
         page={page}
         pageSize={pageSize}
-        totalItems={search.trim() ? filteredApplications.length : TOTAL_RECORDS}
+        totalItems={total}
         onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size);

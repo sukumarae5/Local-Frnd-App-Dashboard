@@ -30,6 +30,7 @@ const initialState = {
   // =========================
 
   offers: [],
+  pagination: null,
   loading: false,
   error: null,
 
@@ -98,7 +99,8 @@ const OffersReducer = (
         ...state,
 
         loading: false,
-        offers: action.payload,
+        offers: action.payload.offers,
+        pagination: action.payload.pagination,
         error: null,
       };
 

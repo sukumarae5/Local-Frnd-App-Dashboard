@@ -11,138 +11,39 @@ import {
   Mail,
   CircleDot,
 } from "lucide-react";
+import usePayments, { money, count, title, day, time } from './usePayments';
 
 // ---------------------------------------------------------------------------
 // Mock data — swap this out for real API data later
 // ---------------------------------------------------------------------------
 
-const STATS_PRIMARY = [
-  { label: "Total Failed", value: "12,350", delta: "+12% from last month", deltaTone: "up" },
-  { label: "Failed Amount", value: "₹12.5L", delta: "-5% vs Yesterday", deltaTone: "down", highlighted: true },
-  { label: "Today's Failures", value: "80", delta: "-5% vs Yesterday", deltaTone: "down" },
+const STATS_PRIMARY = (s) => [
+  { label: "Total Failed", value: count(s.failedCount) },
+  { label: "Failed Amount", value: "—", highlighted: true },
+  { label: "Today's Failures", value: "—" },
 ];
 
-const STATS_SECONDARY = [
-  { label: "Gateway Errors", value: "3,201", icon: Ban },
-  { label: "User Cancelled", value: "5,410", icon: UserX },
-  { label: "Bank Declined", value: "3,739", icon: Landmark },
+const STATS_SECONDARY = (s) => [
+  { label: "Gateway Errors", value: "—", icon: Ban },
+  { label: "User Cancelled", value: "—", icon: UserX },
+  { label: "Bank Declined", value: "—", icon: Landmark },
 ];
 
-const FAILED_PAYMENTS = [
-  {
-    id: "PAY-200101",
-    user: { name: "Rahul Sharma", email: "rahul.s@example.com", tag: "PRO USER" },
-    product: "500 Coins",
-    amount: "₹499",
-    gateway: "Razorpay",
-    paymentMode: "Credit Card (Visa)",
-    errorCode: "ERR_BANK_901",
-    errorMessage:
-      "The issuing bank has declined the transaction due to insufficient funds or security flags on the user's card.",
-    gatewayResponse: {
-      pg: "razorpay",
-      status: "failed",
-      error: {
-        code: "BAD_REQUEST_ERROR",
-        description: "Payment declined by bank",
-        source: "bank",
-        step: "payment_authorization",
-      },
-    },
-    timeline: [
-      { label: "Initiated", time: "12:04 PM", state: "done" },
-      { label: "Auth Started", time: "12:04 PM", state: "done" },
-      { label: "Gateway Response", time: "12:05 PM", state: "done" },
-      { label: "Failed", time: "12:05 PM", state: "failed" },
-      { label: "User Notified", time: "12:05 PM", state: "done" },
-      { label: "Support Ticket Created", time: "Pending", state: "pending" },
-    ],
-  },
-  {
-    id: "PAY-200102",
-    user: { name: "Ananya Verma", email: "ananya.v@example.com", tag: "PRO USER" },
-    product: "VIP Pass",
-    amount: "₹1,299",
-    gateway: "PhonePe",
-    paymentMode: "UPI",
-    errorCode: "ERR_UPI_204",
-    errorMessage: "The user cancelled the UPI collect request before it was approved.",
-    gatewayResponse: {
-      pg: "phonepe",
-      status: "failed",
-      error: {
-        code: "PAYMENT_DECLINED",
-        description: "Transaction cancelled by user",
-        source: "customer",
-        step: "payment_authorization",
-      },
-    },
-    timeline: [
-      { label: "Initiated", time: "11:41 AM", state: "done" },
-      { label: "Auth Started", time: "11:41 AM", state: "done" },
-      { label: "Gateway Response", time: "11:43 AM", state: "done" },
-      { label: "Failed", time: "11:43 AM", state: "failed" },
-      { label: "User Notified", time: "11:43 AM", state: "done" },
-      { label: "Support Ticket Created", time: "Pending", state: "pending" },
-    ],
-  },
-  {
-    id: "PAY-200103",
-    user: { name: "Vikram Singh", email: "vikram.s@example.com", tag: "NEW USER" },
-    product: "100 Coins",
-    amount: "₹99",
-    gateway: "Razorpay",
-    paymentMode: "Debit Card (RuPay)",
-    errorCode: "ERR_BANK_552",
-    errorMessage: "The issuing bank flagged the card for suspected fraud and blocked the transaction.",
-    gatewayResponse: {
-      pg: "razorpay",
-      status: "failed",
-      error: {
-        code: "GATEWAY_ERROR",
-        description: "Card blocked by issuing bank",
-        source: "bank",
-        step: "payment_authorization",
-      },
-    },
-    timeline: [
-      { label: "Initiated", time: "10:58 AM", state: "done" },
-      { label: "Auth Started", time: "10:58 AM", state: "done" },
-      { label: "Gateway Response", time: "10:59 AM", state: "done" },
-      { label: "Failed", time: "10:59 AM", state: "failed" },
-      { label: "User Notified", time: "10:59 AM", state: "done" },
-      { label: "Support Ticket Created", time: "Pending", state: "pending" },
-    ],
-  },
-  {
-    id: "PAY-200104",
-    user: { name: "Sneha Kapoor", email: "sneha.k@example.com", tag: "PRO USER" },
-    product: "Super Pack",
-    amount: "₹249",
-    gateway: "Cashfree",
-    paymentMode: "Net Banking",
-    errorCode: "ERR_TIMEOUT_009",
-    errorMessage: "The bank's net banking page timed out before the user completed authentication.",
-    gatewayResponse: {
-      pg: "cashfree",
-      status: "failed",
-      error: {
-        code: "TIMEOUT_ERROR",
-        description: "Session expired at bank page",
-        source: "bank",
-        step: "payment_authorization",
-      },
-    },
-    timeline: [
-      { label: "Initiated", time: "09:22 AM", state: "done" },
-      { label: "Auth Started", time: "09:22 AM", state: "done" },
-      { label: "Gateway Response", time: "09:26 AM", state: "done" },
-      { label: "Failed", time: "09:26 AM", state: "failed" },
-      { label: "User Notified", time: "09:26 AM", state: "done" },
-      { label: "Support Ticket Created", time: "Pending", state: "pending" },
-    ],
-  },
-];
+const toRow = (p) => ({
+  id: p.displayCode || p.id,
+  user: { name: p.user?.fullName || "Unknown user", email: p.user?.mobile || "", tag: "" },
+  product: title(p.type),
+  amount: money(p.totalAmount),
+  gateway: title(p.gateway),
+  paymentMode: title(p.paymentMethod),
+  errorCode: p.failureCode || "—",
+  errorMessage: p.failureReason || "No reason recorded",
+  gatewayResponse: { orderId: p.orderId, paymentId: p.paymentId, failureCode: p.failureCode, failureReason: p.failureReason },
+  timeline: [
+    { label: "Initiated", time: `${day(p.initiatedAt)} ${time(p.initiatedAt)}`, state: "done" },
+    { label: "Failed", time: `${day(p.completedAt || p.updatedAt)} ${time(p.completedAt || p.updatedAt)}`, state: "failed" },
+  ],
+});
 
 function initials(name) {
   return name
@@ -345,14 +246,13 @@ function IconStatCard({ label, value, icon: Icon }) {
 export default function Failed() {
   const [selectedId, setSelectedId] = useState(null);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const { payments, total, stats } = usePayments({ status: "failed", page, search });
+  const FAILED_PAYMENTS = payments.map(toRow);
 
   const selectedPayment = FAILED_PAYMENTS.find((p) => p.id === selectedId) || null;
 
-  const rows = FAILED_PAYMENTS.filter((p) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return p.id.toLowerCase().includes(q) || p.user.name.toLowerCase().includes(q);
-  });
+  const rows = FAILED_PAYMENTS;
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans">
@@ -375,14 +275,14 @@ export default function Failed() {
 
         {/* primary stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
-          {STATS_PRIMARY.map((s) => (
+          {STATS_PRIMARY(stats).map((s) => (
             <StatCard key={s.label} {...s} />
           ))}
         </div>
 
         {/* secondary stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-          {STATS_SECONDARY.map((s) => (
+          {STATS_SECONDARY(stats).map((s) => (
             <IconStatCard key={s.label} {...s} />
           ))}
         </div>
@@ -443,7 +343,7 @@ export default function Failed() {
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-300" />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Search users or IDs..."
                 className="text-sm border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 w-56 text-slate-600 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300"
               />
@@ -486,13 +386,11 @@ export default function Failed() {
 
           <div className="flex items-center justify-between px-4 py-3.5 border-t border-slate-100">
             <p className="text-xs text-slate-400">Showing 1 to 4 of 12,350 failures</p>
-            <div className="flex items-center gap-1.5 text-xs">
-              <button className="px-2 py-1 rounded text-slate-400 hover:bg-slate-50">Prev</button>
-              <button className="h-6 w-6 rounded bg-indigo-600 text-white font-medium">1</button>
-              <button className="h-6 w-6 rounded text-slate-500 hover:bg-slate-50">2</button>
-              <button className="h-6 w-6 rounded text-slate-500 hover:bg-slate-50">3</button>
-              <button className="px-2 py-1 rounded text-slate-500 hover:bg-slate-50">Next</button>
-            </div>
+            <div className="flex items-center justify-end gap-3 py-3 text-xs text-slate-500">
+          <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="disabled:opacity-40">Prev</button>
+          <span>Page {page} of {Math.max(1, Math.ceil(total / 10))} · {count(total)} payments</span>
+          <button disabled={page * 10 >= total} onClick={() => setPage(page + 1)} className="disabled:opacity-40">Next</button>
+        </div>
           </div>
         </div>
       </div>

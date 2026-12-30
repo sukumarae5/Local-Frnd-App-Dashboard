@@ -1,11 +1,18 @@
 import React from "react";
 import navigation from "config/navigation";
 import useSidebar from "hooks/useSidebar";
+import { getRoleCode } from "api/adminPanelApi";
 import SidebarItem from "./SidebarItem";
 import SidebarGroup from "./SidebarGroup";
 
 const Sidebar = () => {
   const { isCollapsed, isMobileOpen, closeMobile } = useSidebar();
+
+  const role = getRoleCode();
+  const allowed = (item) => !item.roles || item.roles.includes(role);
+  const items = navigation.map((item) =>
+    item.children ? { ...item, children: item.children.filter(allowed) } : item
+  ).filter((item) => !item.children || item.children.length > 0);
 
   return (
     <>
@@ -56,7 +63,7 @@ const Sidebar = () => {
             "[&::-webkit-scrollbar]:hidden",
           ].join(" ")}
         >
-          {navigation.map((item) =>
+          {items.map((item) =>
             item.children ? (
               <SidebarGroup
                 key={item.label}

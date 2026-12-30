@@ -2,88 +2,20 @@ import React, { useState } from 'react';
 import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import {
   Download, PlusCircle, SlidersHorizontal, ChevronDown, ChevronUp, X,
-  FileText, RefreshCw, MoreVertical, TrendingUp, Zap, Landmark, CreditCard, Wallet,
+  FileText, RefreshCw, MoreVertical, Landmark, 
 } from 'lucide-react';
 
 import DataTable from '../../components/table/DataTable';
+import axios from 'axios';
+import useApi from './useApi';
 
 // ---------- mock data ----------
 
-const statsRow1 = [
-  { label: 'Total Requests', value: '2,482', bars: [30, 45, 35, 55, 48, 65, 60] },
-  { label: 'Pending Refunds', value: '142' },
-  { label: 'Approved Refunds', value: '891', valueTone: 'text-indigo-600', accent: 'border-l-4 border-indigo-400' },
-  { label: 'Completed Refunds', value: '1,244', valueTone: 'text-purple-600', accent: 'border-l-4 border-purple-400' },
-  { label: 'Rejected Refunds', value: '205', valueTone: 'text-red-500', accent: 'border-l-4 border-red-400' },
-];
 
-const statsRow2 = [
-  { label: 'Total Refund Amount', value: '$48,290.00', note: '+12% from last month', noteIcon: TrendingUp, noteTone: 'text-indigo-500' },
-  { label: "Today's Refunds", value: '$1,240.50', note: '24 transactions processed', noteTone: 'text-slate-400 italic' },
-  { label: 'Avg Refund Time', value: '2.4 Days', note: '15% faster avg', noteIcon: Zap, noteTone: 'text-indigo-500' },
-  { label: 'Success Rate', value: '98.2%', note: null },
-  { label: 'Open Cases', value: '56', note: null },
-];
 
-const refundRequests = [
-  {
-    id: 'REF-100001',
-    name: 'Jane Doe',
-    userId: 'ID: 4421-231',
-    initials: 'JD',
-    avatarBg: 'bg-indigo-100 text-indigo-600',
-    amount: '$124.00',
-    gateway: 'Stripe',
-    gatewayIcon: Landmark,
-  },
-  {
-    id: 'REF-100003',
-    name: 'Arjun Patel',
-    userId: 'ID: 8821-441',
-    initials: 'AP',
-    avatarBg: 'bg-indigo-100 text-indigo-600',
-    amount: '$59.50',
-    gateway: 'Razorpay',
-    gatewayIcon: CreditCard,
-    email: 'arjun.p@example.com',
-    platinum: true,
-    originalAmount: '$120.00',
-    refundAmount: '$59.50',
-    reason: 'Duplicate payment due to system lag during checkout.',
-    timeline: [
-      { label: 'Refund Requested', detail: 'June 24, 2024 · 10:24 AM', tone: 'bg-emerald-500', done: true },
-      { label: 'Request Reviewed', detail: 'In progress by Admin Sarah', tone: 'bg-indigo-600', done: true },
-      { label: 'Processing', detail: 'Pending approval', tone: 'bg-slate-300', done: false },
-    ],
-  },
-  {
-    id: 'REF-100005',
-    name: 'Maria Khan',
-    userId: 'ID: 1012-990',
-    initials: 'MK',
-    avatarBg: 'bg-red-100 text-red-500',
-    amount: '$240.00',
-    gateway: 'PayPal',
-    gatewayIcon: Wallet,
-  },
-];
 
-const trendData = [
-  { d: 1, v: 30 }, { d: 2, v: 45 }, { d: 3, v: 38 }, { d: 4, v: 55 },
-  { d: 5, v: 62 }, { d: 6, v: 58 }, { d: 7, v: 90 },
-];
 
-const methodDistribution = [
-  { name: 'Original Card', value: 64, color: '#6366F1', showInLegend: true },
-  { name: 'User Wallet', value: 28, color: '#A78BFA', showInLegend: true },
-  { name: 'Other', value: 8, color: '#E0E7FF', showInLegend: false },
-];
 
-const gatewayPerformance = [
-  { name: 'Stripe Global', icon: Landmark, req: '1,204', success: '99.1%', iconBg: 'bg-indigo-100', iconColor: 'text-indigo-600' },
-  { name: 'Razorpay India', icon: CreditCard, req: '842', success: '97.8%', iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
-  { name: 'PayPal Standard', icon: Wallet, req: '436', success: '94.2%', iconBg: 'bg-red-100', iconColor: 'text-red-500' },
-];
 
 // ---------- small components ----------
 
@@ -163,7 +95,77 @@ const columns = [
 
 export default function Refunds() {
   const [filtersOpen, setFiltersOpen] = useState(true);
-  const [selectedRefund, setSelectedRefund] = useState(refundRequests[1]);
+  const [selectedRefund, setSelectedRefund] = useState(null);
+  const [list, reload] = useApi('refunds', { limit: 100 });
+  const [dash, reloadStats] = useApi('refunds/dashboard');
+  const stats = dash?.stats || {};
+  const n = (v) => (v === undefined ? '—' : v.toLocaleString('en-IN'));
+  const statsRow1 = [
+    { label: 'Total Requests', value: n(stats.total) },
+    { label: 'Pending Refunds', value: n(stats.pending) },
+    { label: 'Approved Refunds', value: n(stats.approved), valueTone: 'text-indigo-600', accent: 'border-l-4 border-indigo-400' },
+    { label: 'Completed Refunds', value: n(stats.completed), valueTone: 'text-purple-600', accent: 'border-l-4 border-purple-400' },
+    { label: 'Rejected Refunds', value: n(stats.rejected), valueTone: 'text-red-500', accent: 'border-l-4 border-red-400' },
+  ];
+  const statsRow2 = [
+    { label: 'Total Refund Amount', value: `₹${n(stats.totalRefundAmount)}` },
+    { label: 'Avg Refund Time', value: '—' },
+    { label: 'Success Rate', value: stats.successRate === undefined ? '—' : `${stats.successRate}%` },
+  ];
+  const refundRequests = (list?.refunds || []).map((r) => {
+    const name = r.payment?.user?.fullName || 'Unknown user';
+    return {
+      raw: r,
+      id: r.displayCode || r.id,
+      name,
+      userId: r.payment?.user?.mobile || '',
+      email: r.payment?.user?.mobile || '',
+      initials: name.split(' ').map((w) => w[0]).join('').slice(0, 2),
+      avatarBg: 'bg-indigo-100 text-indigo-600',
+      amount: `₹${r.requestedAmount}`,
+      originalAmount: `₹${r.payment?.totalAmount ?? '—'}`,
+      refundAmount: `₹${r.approvedAmount ?? r.requestedAmount}`,
+      gateway: r.payment?.gateway || '—',
+      gatewayIcon: Landmark,
+      platinum: false,
+      reason: r.reason,
+      timeline: [
+        { label: 'Requested', time: new Date(r.requestedAt).toLocaleString('en-IN'), done: true },
+        { label: r.status, time: r.resolvedAt ? new Date(r.resolvedAt).toLocaleString('en-IN') : 'Waiting', done: Boolean(r.resolvedAt) },
+      ],
+    };
+  });
+  const trendData = [];
+  const methodDistribution = [];
+  const gatewayPerformance = [];
+  const resolve = async (action) => {
+    const r = selectedRefund.raw;
+    if (r.status !== 'pending') return alert(`This refund is already ${r.status}`);
+    let extra = {};
+    if (action === 'approve') {
+      const amount = window.prompt('Refund amount in ₹. Coins bought with this payment will be taken back.', r.requestedAmount);
+      if (amount === null) return;
+      if (!(Number(amount) > 0)) return alert('Enter a valid amount');
+      const how = window.prompt(
+        'How is the money returned?\nType RAZORPAY to send it back now.\nType MANUAL if you will return it yourself.'
+      );
+      if (how === null) return;
+      const moneyBack = how.trim().toLowerCase();
+      if (!['razorpay', 'manual'].includes(moneyBack)) return alert('Nothing was done. Type RAZORPAY or MANUAL.');
+      extra = { approvedAmount: Number(amount), moneyBack };
+    }
+    const note = window.prompt(action === 'approve' ? 'Add a note' : `Reject refund of ₹${r.requestedAmount}? Add a note`);
+    if (note === null) return;
+    try {
+      const body = { resolutionNote: note, ...extra };
+      await axios.patch(`${process.env.REACT_APP_API}/api/refunds/${r.id}/${action}`, body);
+      setSelectedRefund(null);
+      reload();
+      reloadStats();
+    } catch (err) {
+      alert(err.response?.data?.message || err.message);
+    }
+  };
   const [trendMode, setTrendMode] = useState('AMOUNT');
 
   return (
@@ -307,7 +309,7 @@ export default function Refunds() {
                 </button>
               </div>
             </div>
-            <p className="text-xl font-bold text-indigo-600">$4,821.50</p>
+            <p className="text-xl font-bold text-indigo-600">—</p>
             <p className="text-xs text-slate-400 mb-2">Daily Peak (June 24)</p>
             <div className="h-28">
               <ResponsiveContainer width="100%" height="100%">
@@ -410,10 +412,10 @@ export default function Refunds() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <button className="w-full rounded-full bg-indigo-600 text-white text-sm font-semibold py-2.5 hover:bg-indigo-700">
+                  <button onClick={() => resolve('approve')} className="w-full rounded-full bg-indigo-600 text-white text-sm font-semibold py-2.5 hover:bg-indigo-700">
                     Approve &amp; Process
                   </button>
-                  <button className="w-full rounded-full border border-red-200 text-red-500 text-sm font-medium py-2.5 hover:bg-red-50">
+                  <button onClick={() => resolve('reject')} className="w-full rounded-full border border-red-200 text-red-500 text-sm font-medium py-2.5 hover:bg-red-50">
                     Reject Refund
                   </button>
                 </div>
@@ -442,7 +444,7 @@ export default function Refunds() {
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <p className="text-lg font-bold text-slate-800">64%</p>
+                <p className="text-lg font-bold text-slate-800">—</p>
                 <p className="text-[9px] text-slate-400 font-semibold uppercase text-center leading-tight">Original<br />Source</p>
               </div>
             </div>
@@ -465,17 +467,17 @@ export default function Refunds() {
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="bg-indigo-50 rounded-lg p-3">
                 <p className="text-[10px] text-indigo-500 font-semibold uppercase">Settled</p>
-                <p className="text-lg font-bold text-slate-800">$32.4K</p>
+                <p className="text-lg font-bold text-slate-800">—</p>
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-semibold uppercase">Pending</p>
-                <p className="text-lg font-bold text-slate-800">$12.1K</p>
+                <p className="text-lg font-bold text-slate-800">—</p>
               </div>
             </div>
             <div className="bg-slate-900 rounded-lg p-3 flex items-center justify-between">
               <div>
                 <p className="text-[10px] text-slate-300">Adjustment Req.</p>
-                <p className="text-sm font-bold text-white">$2,410.00</p>
+                <p className="text-sm font-bold text-white">—</p>
               </div>
               <button className="bg-white text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full">
                 Review

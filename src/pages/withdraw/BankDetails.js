@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import toast from "react-hot-toast";
 import {
   AlertTriangle,
   Ban,
@@ -29,8 +31,8 @@ import BankDetailsModelbox from "./BankDetailsModelbox";
 const primaryStats = [
   {
     label: "Total Bank Accounts",
-    value: "12,482",
-    note: "+12.5%",
+    value: "—",
+    note: "",
     noteClass: "text-emerald-500",
     icon: Landmark,
     iconClass: "bg-indigo-100 text-indigo-600",
@@ -38,8 +40,8 @@ const primaryStats = [
   },
   {
     label: "Verified",
-    value: "11,240",
-    note: "84%",
+    value: "—",
+    note: "",
     noteClass: "text-emerald-500",
     icon: ShieldCheck,
     iconClass: "bg-emerald-100 text-emerald-600",
@@ -47,8 +49,8 @@ const primaryStats = [
   },
   {
     label: "Pending",
-    value: "842",
-    note: "New (42)",
+    value: "—",
+    note: "",
     noteClass: "rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-600",
     icon: Clock3,
     iconClass: "bg-amber-100 text-amber-600",
@@ -56,8 +58,8 @@ const primaryStats = [
   },
   {
     label: "Rejected",
-    value: "400",
-    note: "-3%",
+    value: "—",
+    note: "",
     noteClass: "text-red-500",
     icon: Ban,
     iconClass: "bg-red-100 text-red-500",
@@ -65,8 +67,8 @@ const primaryStats = [
   },
   {
     label: "UPI Accounts",
-    value: "4,743",
-    note: "38% Mix",
+    value: "—",
+    note: "",
     noteClass: "text-purple-500",
     icon: CreditCard,
     iconClass: "bg-purple-100 text-purple-600",
@@ -77,153 +79,40 @@ const primaryStats = [
 const secondaryStats = [
   {
     label: "Bank Transfers",
-    value: "7,739",
-    note: "↗ 62% of total",
+    value: "—",
+    note: "",
     noteClass: "text-emerald-500",
   },
   {
     label: "Updated Today",
-    value: "156",
+    value: "—",
     underline: true,
   },
   {
     label: "Duplicates Detected",
-    value: "23",
-    note: "Action Required",
+    value: "—",
+    note: "",
     noteClass: "text-red-500",
     cardClass: "border-l-4 border-l-red-400",
   },
   {
     label: "Verification Success",
-    value: "98.2%",
-    note: "Penny drop active",
+    value: "—",
+    note: "",
     noteClass: "text-emerald-500",
   },
   {
     label: "Active Payouts",
-    value: "8,920",
-    note: "Ready for WD cycles",
+    value: "—",
+    note: "",
     noteClass: "text-slate-400",
   },
 ];
 
-const accountsData = [
-  {
-    id: "RJ-99201",
-    verificationId: "WD-100491",
-    name: "Priya Sharma",
-    joined: "Jan 04, 2024",
-    rating: "4.7",
-    bank: "HDFC Bank",
-    bankType: "Savings",
-    masked: "**** 4291",
-    upi: "priya@okaxis",
-    ifsc: "HDFC0001842",
-    phone: "+919900112233",
-    email: "priya.sharma@example.com",
-    status: "Verified",
-    tag: null,
-    avatar: "",
-    checklist: [
-      { label: "Aadhaar Verified", meta: "DIGILOCKER", state: "success" },
-      { label: "PAN Card Match", meta: "100% SCORE", state: "success" },
-      { label: "Penny Drop Test", meta: "PASSED", state: "success" },
-    ],
-  },
-  {
-    id: "WD-100502",
-    verificationId: "WD-100502",
-    name: "Rahul Verma",
-    joined: "Jan 12, 2024",
-    rating: "4.8",
-    bank: "ICICI Bank",
-    bankType: "Savings",
-    masked: "**** 8820",
-    upi: "rahul.v@icici",
-    ifsc: "ICIC0001290",
-    phone: "+919811223344",
-    email: "rahul.verma@example.com",
-    status: "Under Review",
-    tag: null,
-    avatar: "",
-    checklist: [
-      { label: "Aadhaar Verified", meta: "DIGILOCKER", state: "success" },
-      { label: "PAN Card Match", meta: "98% SCORE", state: "success" },
-      { label: "Penny Drop Test", meta: "RETRY", state: "warning" },
-    ],
-  },
-  {
-    id: "RJ-88210",
-    verificationId: "WD-100468",
-    name: "Anjali Reddy",
-    joined: "Dec 28, 2023",
-    rating: "4.6",
-    bank: "SBI",
-    bankType: "Current",
-    masked: "**** 1120",
-    upi: "anjali@upi",
-    ifsc: "SBIN0007412",
-    phone: "+919700445566",
-    email: "anjali.reddy@example.com",
-    status: "Verified",
-    tag: "Primary",
-    avatar: "",
-    checklist: [
-      { label: "Aadhaar Verified", meta: "DIGILOCKER", state: "success" },
-      { label: "PAN Card Match", meta: "100% SCORE", state: "success" },
-      { label: "Penny Drop Test", meta: "PASSED", state: "success" },
-    ],
-  },
-  {
-    id: "RJ-77312",
-    verificationId: "WD-100421",
-    name: "Karan Patel",
-    joined: "Dec 20, 2023",
-    rating: "4.5",
-    bank: "Axis Bank",
-    bankType: "Savings",
-    masked: "**** 9003",
-    upi: "karan@axis",
-    ifsc: "UTIB0003254",
-    phone: "+919655778899",
-    email: "karan.patel@example.com",
-    status: "Under Review",
-    tag: null,
-    avatar: "",
-    checklist: [
-      { label: "Aadhaar Verified", meta: "DIGILOCKER", state: "success" },
-      { label: "PAN Card Match", meta: "92% SCORE", state: "warning" },
-      { label: "Penny Drop Test", meta: "RETRY", state: "warning" },
-    ],
-  },
-];
 
-const verificationActivity = [
-  { day: "MON", value: 45 },
-  { day: "TUE", value: 65 },
-  { day: "WED", value: 40 },
-  { day: "THU", value: 68 },
-  { day: "FRI", value: 90 },
-  { day: "SAT", value: 60 },
-  { day: "SUN", value: 55 },
-];
+const verificationActivity = [];
 
-const verificationLog = [
-  {
-    icon: CheckCircle2,
-    iconClass: "text-emerald-500",
-    title: "Account Approved: Priya Sharma",
-    detail: "Penny drop test successful. Manual verification waived.",
-    time: "12 mins ago",
-  },
-  {
-    icon: Clock3,
-    iconClass: "text-amber-500",
-    title: "Under Review: Karan Patel",
-    detail: "Name mismatch on PAN vs Bank. Verification agent assigned.",
-    time: "2 hours ago",
-  },
-];
+const verificationLog = [];
 
 const statusClasses = {
   Verified: "bg-emerald-50 text-emerald-600",
@@ -280,8 +169,54 @@ const SecondaryStatCard = ({
   </div>
 );
 
+const API = `${process.env.REACT_APP_API}/api/rj/bank-accounts`;
+const errorText = (e) => e.response?.data?.message || e.message;
+const title = (v) => (v ? v.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "—");
+
+const toAccount = (a) => ({
+  id: a.id,
+  name: a.rj.fullName,
+  verificationId: a.rj.displayCode,
+  avatar: a.rj.avatarUrl || "",
+  bank: a.bankName || "UPI",
+  bankType: title(a.accountType),
+  masked: a.maskedAccountNumber || "—",
+  upi: a.upiId || "—",
+  ifsc: "—",
+  status: title(a.status),
+  tag: a.isDuplicateFlagged ? "Duplicate" : null,
+});
+
 const BankDetails = () => {
-  const [accounts, setAccounts] = useState(accountsData);
+  const [accounts, setAccounts] = useState([]);
+  const [stats, setStats] = useState({});
+  const [reload, setReload] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const load = async () => {
+      const list = [];
+      for (let next = 1; ; next += 1) {
+        const { data } = await axios.get(API, { params: { page: next, limit: 100 } });
+        list.push(...data.data.bankAccounts);
+        setStats(data.data.stats || {});
+        if (next >= data.data.pagination.totalPages) break;
+      }
+      setAccounts(list.map(toAccount));
+    };
+    load().catch((e) => toast.error(errorText(e)));
+  }, [reload]);
+
+  const statValues = {
+    "Total Bank Accounts": stats.totalBankAccounts,
+    Verified: stats.verifiedCount,
+    Pending: stats.pendingCount,
+    "Bank Transfers": stats.bankTransfersCount,
+    "Updated Today": stats.updatedTodayCount,
+    "Duplicates Detected": stats.duplicatesDetectedCount,
+    "Verification Success": stats.verifiedPct === undefined ? undefined : `${stats.verifiedPct}%`,
+  };
+  const withValue = (stat) => ({ ...stat, value: statValues[stat.label] ?? "—" });
   const [selectedAccount, setSelectedAccount] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
 
@@ -325,21 +260,48 @@ const BankDetails = () => {
     });
   }, [accounts, nameSearch, accountSearch, bankFilter, statusFilter]);
 
-  const openDetails = (account) => {
-    setSelectedAccount(account);
-    setSelectedRows([account.id]);
+  const openDetails = async (account) => {
+    try {
+      const d = (await axios.get(`${API}/${account.id}`)).data.data;
+      const check = (label, ok, meta) => ({ label, meta, state: ok ? "success" : "warning" });
+      setSelectedAccount({
+        ...account,
+        ifsc: d.submittedDetails.ifscCode || "—",
+        joined: "—", rating: "—", phone: "", email: "—",
+        checklist: [
+          check("Aadhaar Verified", d.verificationChecklist.aadhaarVerified, d.verificationChecklist.aadhaarVerified ? "YES" : "NO"),
+          check("PAN Card Match", d.verificationChecklist.panMatchScore >= 80, `${d.verificationChecklist.panMatchScore ?? "—"}`),
+          check("Penny Drop Test", d.verificationChecklist.pennyDropStatus === "passed", title(d.verificationChecklist.pennyDropStatus)),
+        ],
+      });
+      setSelectedRows([account.id]);
+    } catch (e) {
+      toast.error(errorText(e));
+    }
   };
 
-  const updateStatus = (status) => {
-    if (!selectedAccount) return;
-
-    setAccounts((current) =>
-      current.map((account) =>
-        account.id === selectedAccount.id ? { ...account, status } : account
-      )
-    );
-
-    setSelectedAccount(null);
+  const updateStatus = async (status) => {
+    if (!selectedAccount || busy) return;
+    const approve = status === "Verified";
+    let body = {};
+    if (approve) {
+      if (!window.confirm(`Approve the bank account of ${selectedAccount.name}?`)) return;
+    } else {
+      const reason = window.prompt(`Reason to reject ${selectedAccount.name}'s bank account:`)?.trim();
+      if (!reason) return;
+      body = { reason };
+    }
+    setBusy(true);
+    try {
+      await axios.patch(`${API}/${selectedAccount.id}/${approve ? "approve" : "reject"}`, body);
+      toast.success(approve ? "Bank account approved" : "Bank account rejected");
+      setSelectedAccount(null);
+      setReload((n) => n + 1);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const resetFilters = () => {
@@ -524,13 +486,13 @@ const BankDetails = () => {
         </div>
 
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {primaryStats.map((stat) => (
+          {primaryStats.map(withValue).map((stat) => (
             <PrimaryStatCard key={stat.label} {...stat} />
           ))}
         </div>
 
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {secondaryStats.map((stat) => (
+          {secondaryStats.map(withValue).map((stat) => (
             <SecondaryStatCard key={stat.label} {...stat} />
           ))}
         </div>
@@ -690,33 +652,9 @@ const BankDetails = () => {
               Duplicate Risk Radar
             </p>
 
-            <div className="mb-3 rounded-lg bg-red-50 p-3">
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-red-600">
-                  HIGH RISK (Account Matches)
-                </span>
-                <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-600">
-                  3 Hits
-                </span>
-              </div>
-              <p className="text-[11px] text-red-500">
-                Account 501002319202 is associated with RJ-88210 and RJ-99201.
-              </p>
-            </div>
-
-            <div className="mb-4 rounded-lg bg-amber-50 p-3">
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-amber-600">
-                  MEDIUM RISK (IP/Device Match)
-                </span>
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-600">
-                  12 Hits
-                </span>
-              </div>
-              <p className="text-[11px] text-amber-600">
-                Multiple UPI logins from the same device ID observed in the last
-                24h.
-              </p>
+            <div className="mb-4 rounded-lg bg-red-50 p-3">
+              <p className="text-xs font-semibold text-red-600">Flagged duplicate accounts</p>
+              <p className="text-[11px] text-red-500">{stats.duplicatesDetectedCount ?? "—"}</p>
             </div>
 
             <button

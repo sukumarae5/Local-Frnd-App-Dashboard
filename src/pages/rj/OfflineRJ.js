@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import useRjPresence from "./useRjPresence";
 import {
   RefreshCw, Download, Send, UserX, CalendarClock, Coffee, LogOut,
   AlertTriangle, Search, ChevronDown, SlidersHorizontal, Star,
@@ -16,50 +17,41 @@ import TablePagination from "../../components/table/TablePagination";
 // the real time-series once rj.service.js returns one.
 const trendCards = [
   {
-    label: "Total Offline RJs", value: "8,420", badge: "+2.4%", badgeTone: "bg-rose-50 text-rose-500",
+    label: "Total Offline RJs", value: "—", badge: "", badgeTone: "bg-rose-50 text-rose-500",
     icon: UserX, stroke: "#fb7185",
-    trend: [2, 3, 3, 4, 12, 4, 3, 3, 2, 2].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "Offline Today", value: "1,240", badge: "+12%", badgeTone: "bg-rose-50 text-rose-500",
+    label: "Offline Today", value: "—", badge: "", badgeTone: "bg-rose-50 text-rose-500",
     icon: CalendarClock, stroke: "#fb7185",
-    trend: [2, 6, 3, 7, 3, 8, 3, 6, 2, 5].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "On Scheduled Break", value: "450", badge: "-4.5%", badgeTone: "bg-indigo-50 text-indigo-500",
+    label: "On Scheduled Break", value: "—", badge: "", badgeTone: "bg-indigo-50 text-indigo-500",
     icon: Coffee, stroke: "#a5b4fc",
-    trend: [4, 5, 4, 6, 5, 7, 5, 6, 4, 5].map((v, i) => ({ i, v })),
+    trend: [],
   },
   {
-    label: "Logged Out Normally", value: "6,200", badge: "Stable", badgeTone: "bg-gray-100 text-gray-400",
+    label: "Logged Out Normally", value: "—", badge: "", badgeTone: "bg-gray-100 text-gray-400",
     icon: LogOut, stroke: "#e5e7eb",
-    trend: [4, 4, 5, 4, 4, 5, 4, 4, 5, 4].map((v, i) => ({ i, v })),
+    trend: [],
   },
 ];
 
 const summaryCards = [
-  { label: "Unexpected Offline", value: "530", valueTone: "text-rose-600",
-    note: "Critical monitoring needed", noteTone: "text-rose-500", noteIcon: AlertTriangle },
-  { label: "Avg Offline Duration", value: "4.2h", valueTone: "text-gray-800",
-    note: "Normal threshold: 6h", noteTone: "text-gray-400" },
-  { label: "Last 24h Active", value: "11,800", valueTone: "text-gray-800",
-    note: "Peak: 14,200 at 8 PM", noteTone: "text-blue-500" },
-  { label: "Avg Monthly Earnings", value: "₹32,500", valueTone: "text-gray-800",
-    note: "+₹2,100 from last month", noteTone: "text-indigo-500" },
+  { label: "Unexpected Offline", value: "—", valueTone: "text-rose-600",
+    note: "", noteTone: "text-rose-500", noteIcon: AlertTriangle },
+  { label: "Avg Offline Duration", value: "—", valueTone: "text-gray-800",
+    note: "", noteTone: "text-gray-400" },
+  { label: "Last 24h Active", value: "—", valueTone: "text-gray-800",
+    note: "", noteTone: "text-blue-500" },
+  { label: "Avg Monthly Earnings", value: "—", valueTone: "text-gray-800",
+    note: "", noteTone: "text-indigo-500" },
 ];
 
 // In a real page this comes from rj.service.js, already paginated
 // server-side (page/pageSize as query params, totalItems from the
 // response). Flat array here is a stand-in.
-const allOfflineRjs = [
-  {
-    name: "Arjun Mehta", avatar: "AM", language: "Hindi, English", rjId: "#RJ-9012",
-    category: "Talk Show", rating: 2, offlineSince: "2h 10m", reason: "Scheduled Break",
-    monthlyEarnings: "₹28,400",
-  },
-];
-
-const TOTAL_RECORDS = 8420;
 
 /* ------------------------------------------------------------------ */
 /*  Building blocks                                                   */
@@ -176,22 +168,29 @@ const offlineColumns = [
 
 const OfflineRJ = () => {
   const [search, setSearch] = useState("");
-  const [selectedRows, setSelectedRows] = useState(["#RJ-9012"]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const { rjs, total, counts } = useRjPresence({ online: false, search, page, pageSize });
 
-  const filteredRjs = useMemo(() => {
-    if (!search.trim()) return allOfflineRjs;
-    const q = search.toLowerCase();
-    return allOfflineRjs.filter((row) =>
-      [row.name, row.rjId].some((field) => field.toLowerCase().includes(q))
-    );
-  }, [search]);
+  const paginatedRjs = rjs.map((r) => ({
+    id: r.id,
+    rjId: r.displayCode,
+    name: r.fullName,
+    avatar: r.fullName?.slice(0, 2).toUpperCase(),
+    language: r.languages?.join(", ") || "—",
+    category: r.categories?.join(", ") || "—",
+    rating: Math.round(r.avgRating || 0),
+    status: "ONLINE",
+    currentUser: "—",
+    duration: "—",
+    offlineSince: r.lastActiveAt ? new Date(r.lastActiveAt).toLocaleString("en-IN") : "—",
+    reason: "—",
+    monthlyEarnings: "—",
+  }));
 
-  const paginatedRjs = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredRjs.slice(start, start + pageSize);
-  }, [filteredRjs, page, pageSize]);
+  // the first card shows the real offline count
+  const liveTrendCards = trendCards.map((c, i) => (i === 0 ? { ...c, value: counts.offline ?? "—" } : c));
 
   return (
     <div className="min-h-screen space-y-6 bg-[#f6f5fb] p-6">
@@ -218,7 +217,7 @@ const OfflineRJ = () => {
 
       {/* Trend stat cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {trendCards.map((c) => <TrendCard key={c.label} {...c} />)}
+        {liveTrendCards.map((c) => <TrendCard key={c.label} {...c} />)}
       </div>
 
       {/* Summary cards */}
@@ -270,7 +269,7 @@ const OfflineRJ = () => {
       <TablePagination
         page={page}
         pageSize={pageSize}
-        totalItems={search.trim() ? filteredRjs.length : TOTAL_RECORDS}
+        totalItems={total}
         onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size);

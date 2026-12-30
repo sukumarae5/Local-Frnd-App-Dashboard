@@ -24,6 +24,7 @@ import {
 } from "recharts";
 
 import DataTable from "../../components/table/DataTable";
+import useRjList from "./useRjList";
 import RJVerifiedModal from "../../pages/rj/RJVerifiedModal";
 
 /* ------------------------------------------------------------------ */
@@ -32,8 +33,8 @@ import RJVerifiedModal from "../../pages/rj/RJVerifiedModal";
 
 const statCards = [
   {
-    label: "Total RJs",
-    value: "1,284",
+    key: "verified", label: "Total RJs",
+    value: "—",
     badge: "+12%",
     badgeTone: "text-emerald-600",
     icon: Users,
@@ -47,7 +48,7 @@ const statCards = [
   },
   {
     label: "Active",
-    value: "1,130",
+    value: "—",
     badge: "88%",
     badgeTone: "text-emerald-600",
     icon: CheckCircle2,
@@ -56,7 +57,7 @@ const statCards = [
   },
   {
     label: "Online",
-    value: "452",
+    value: "—",
     badge: "Now",
     badgeTone: "text-violet-500",
     icon: Wifi,
@@ -65,7 +66,7 @@ const statCards = [
   },
   {
     label: "Busy",
-    value: "312",
+    value: "—",
     badge: "High",
     badgeTone: "text-rose-500",
     icon: Headset,
@@ -74,7 +75,7 @@ const statCards = [
   },
   {
     label: "Top Rated",
-    value: "186",
+    value: "—",
     badge: "Top",
     badgeTone: "text-amber-500",
     icon: Star,
@@ -83,7 +84,7 @@ const statCards = [
   },
   {
     label: "Avg Rating",
-    value: "4.72",
+    value: "—",
     badge: "4.8",
     badgeTone: "text-blue-500",
     icon: Star,
@@ -92,7 +93,7 @@ const statCards = [
   },
   {
     label: "Monthly Earn",
-    value: "₹24.8L",
+    value: "—",
     badge: "+8%",
     badgeTone: "text-emerald-600",
     icon: TrendingUp,
@@ -101,7 +102,7 @@ const statCards = [
   },
   {
     label: "KYC Compliance",
-    value: "100%",
+    value: "—",
     badge: "99.2%",
     badgeTone: "text-teal-500",
     icon: ShieldCheck,
@@ -113,102 +114,6 @@ const statCards = [
 /* ------------------------------------------------------------------ */
 /* RJ table data                                                      */
 /* ------------------------------------------------------------------ */
-
-const allVerifiedRjs = [
-  {
-    name: "Priya Sharma",
-    avatar: "PS",
-    online: true,
-    location: "Mumbai, MH",
-    verified: true,
-    rjId: "RJ-88021",
-    category: "Wellness",
-    languages: "Hindi, English, Marathi",
-    rating: 4.9,
-    exp: "4y",
-    availability: "Online",
-    availabilityTone: "text-emerald-600",
-    todaysEarn: "₹3,420",
-    weekEarnings: "₹22,150",
-    wallet: "₹12,450",
-    status: "KYC APPROVED",
-    totalCalls: "12,482",
-    acceptanceRate: "96.4%",
-    responseTime: "12s",
-
-    kyc: {
-      aadhaar: true,
-      pan: true,
-      biometric: true,
-      bank: true,
-      email: true,
-      mobile: true,
-    },
-
-    earningTrend: [
-      { value: 5 },
-      { value: 6 },
-      { value: 4 },
-      { value: 3 },
-      { value: 7 },
-      { value: 15 },
-      { value: 10 },
-      { value: 3 },
-      { value: 4 },
-      { value: 14 },
-      { value: 25 },
-      { value: 23 },
-      { value: 11 },
-    ],
-  },
-  {
-    name: "Arjun Verma",
-    avatar: "AV",
-    online: true,
-    location: "Delhi, NCR",
-    verified: false,
-    rjId: "RJ-91043",
-    category: "Comedy",
-    languages: "Hindi, Punjabi",
-    rating: 4.7,
-    exp: "2y",
-    availability: "On Call",
-    availabilityTone: "text-violet-600",
-    todaysEarn: "₹2,100",
-    weekEarnings: "₹17,840",
-    wallet: "₹8,920",
-    status: "KYC APPROVED",
-    totalCalls: "8,926",
-    acceptanceRate: "92.8%",
-    responseTime: "18s",
-
-    kyc: {
-      aadhaar: true,
-      pan: true,
-      biometric: true,
-      bank: true,
-      email: true,
-      mobile: true,
-    },
-
-    earningTrend: [
-      { value: 4 },
-      { value: 6 },
-      { value: 5 },
-      { value: 8 },
-      { value: 7 },
-      { value: 12 },
-      { value: 10 },
-      { value: 15 },
-      { value: 13 },
-      { value: 18 },
-      { value: 16 },
-    ],
-  },
-];
-
-const TOTAL_RECORDS = 1284;
-const PAGE_SIZE = 25;
 
 const categoryTone = "bg-indigo-50 text-indigo-600";
 
@@ -418,35 +323,56 @@ const createVerifiedColumns = (onOpenProfile) => [
 /* Main component                                                     */
 /* ------------------------------------------------------------------ */
 
+const PAGE_SIZE = 25;
+
 const VerifiedRJ = () => {
   const [search, setSearch] = useState("");
-  const [selectedRows, setSelectedRows] = useState(["RJ-88021"]);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [selectedRJ, setSelectedRJ] = useState(null);
   const [page, setPage] = useState(1);
+  const { rjs, total, counts, busy, setVerification } = useRjList({ verificationStatus: "verified", search, page, pageSize: PAGE_SIZE });
 
   const verifiedColumns = useMemo(
     () => createVerifiedColumns((row) => setSelectedRJ(row)),
     []
   );
 
-  const filteredRjs = useMemo(() => {
-    const searchValue = search.trim().toLowerCase();
-
-    if (!searchValue) {
-      return allVerifiedRjs;
-    }
-
-    return allVerifiedRjs.filter((row) => {
-      return [row.name, row.rjId].some((field) =>
-        field.toLowerCase().includes(searchValue)
-      );
-    });
-  }, [search]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(TOTAL_RECORDS / PAGE_SIZE)
-  );
+  const filteredRjs = rjs.map((r) => ({
+    id: r.id,
+    rjId: r.displayCode,
+    name: r.fullName,
+    avatar: r.fullName?.slice(0, 2).toUpperCase(),
+    avatarUrl: r.avatarUrl,
+    online: r.isOnline,
+    verified: true,
+    location: "—",
+    category: r.categories?.join(", ") || "—",
+    languages: r.languages?.join(", ") || "—",
+    rating: r.avgRating ?? "—",
+    totalCalls: r.totalCallsCount ?? 0,
+    exp: "—",
+    availability: r.isOnline ? "Online" : "Offline",
+    availabilityTone: r.isOnline ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-500",
+    todaysEarn: "—",
+    weekEarnings: "—",
+    wallet: "—",
+    status: r.status,
+    earningTrend: [],
+  }));
+  const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
+  const columns = [
+    ...verifiedColumns,
+    {
+      key: "actions",
+      label: "Actions",
+      render: (row) => (
+        <button type="button" disabled={busy} onClick={(e) => { e.stopPropagation(); setVerification(row, "unverified", `Revoke verification of ${row.name}?`); }}
+          className="whitespace-nowrap rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
+          Revoke
+        </button>
+      ),
+    },
+  ];
 
   const handleSendMessage = (rj) => {
     console.log("Send message to:", rj);
@@ -517,11 +443,20 @@ const VerifiedRJ = () => {
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
-        {statCards.map((stat) => (
-          <StatCard key={stat.label} {...stat} />
-        ))}
-      </div>
+    {/* Statistics */}
+<div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
+  {statCards.map((card) => {
+    const { key, ...statProps } = card;
+
+    return (
+      <StatCard
+        key={key || card.label}
+        {...statProps}
+        value={counts[key] ?? card.value}
+      />
+    );
+  })}
+</div>
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
@@ -557,7 +492,7 @@ const VerifiedRJ = () => {
 
       {/* RJ table */}
       <DataTable
-        columns={verifiedColumns}
+        columns={columns}
         data={filteredRjs}
         rowKey="rjId"
         selectable
@@ -569,8 +504,8 @@ const VerifiedRJ = () => {
       {/* Pagination */}
       <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-sm sm:flex-row">
         <p className="text-xs text-gray-400">
-          Showing 1-{PAGE_SIZE} of{" "}
-          {TOTAL_RECORDS.toLocaleString()} Verified RJs
+          Showing {filteredRjs.length} of{" "}
+          {total.toLocaleString()} Verified RJs
         </p>
 
         <div className="flex items-center gap-1.5">
@@ -588,7 +523,7 @@ const VerifiedRJ = () => {
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
 
-          {[1, 2, 3].map((pageNumber) => (
+          {[page - 1, page, page + 1].filter((n) => n >= 1 && n <= totalPages).map((pageNumber) => (
             <button
               type="button"
               key={pageNumber}

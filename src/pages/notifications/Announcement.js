@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import {
-  AlertTriangle,
+
   Bell,
   CalendarDays,
   CheckCircle2,
@@ -21,154 +22,7 @@ import {
 import DataTable from "../../components/table/DataTable";
 import TablePagination from "../../components/table/TablePagination";
 
-const summaryCards = [
-  { label: "TOTAL", value: "482" },
-  { label: "ACTIVE", value: "28", accent: "border-l-emerald-400" },
-  { label: "SCHEDULED", value: "14", accent: "border-l-indigo-500" },
-  { label: "DRAFTS", value: "9", accent: "border-l-amber-400" },
-  { label: "VIEWS TODAY", value: "84.6k" },
-  { label: "READ RATE", value: "78.4%", valueClass: "text-indigo-600" },
-  { label: "ACKNOWLEDGED", value: "61.8%" },
-  { label: "CTA CLICKS", value: "24.3%", valueClass: "text-amber-600" },
-];
-
-const initialAnnouncements = [
-  {
-    id: "#ANN-882",
-    title: "🎁 Raksha Bandhan Bonus Coins",
-    sub: "Banner, Popup",
-    category: "Promotion",
-    priority: "High",
-    views: "142,390",
-    status: "Published",
-  },
-  {
-    id: "#ANN-881",
-    title: "Server Maintenance Downtime",
-    sub: "Push Only",
-    category: "System",
-    priority: "Normal",
-    views: "92,102",
-    status: "Scheduled",
-  },
-  {
-    id: "#ANN-880",
-    title: 'New Filter: "Interests Match"',
-    sub: "App Update Modal",
-    category: "Feature",
-    priority: "Medium",
-    views: "—",
-    status: "Draft",
-  },
-  {
-    id: "#ANN-879",
-    title: "Referral Bonus Extended",
-    sub: "Banner",
-    category: "Promotion",
-    priority: "High",
-    views: "78,450",
-    status: "Published",
-  },
-  {
-    id: "#ANN-878",
-    title: "Profile Verification Reminder",
-    sub: "Push Only",
-    category: "General",
-    priority: "Normal",
-    views: "61,102",
-    status: "Published",
-  },
-  {
-    id: "#ANN-877",
-    title: "Wallet Maintenance Notice",
-    sub: "Banner, Push",
-    category: "System",
-    priority: "High",
-    views: "54,922",
-    status: "Scheduled",
-  },
-  {
-    id: "#ANN-876",
-    title: "Weekend Coin Booster",
-    sub: "Banner",
-    category: "Promotion",
-    priority: "Medium",
-    views: "81,001",
-    status: "Published",
-  },
-  {
-    id: "#ANN-875",
-    title: "New Safety Controls",
-    sub: "App Modal",
-    category: "Feature",
-    priority: "Normal",
-    views: "46,388",
-    status: "Published",
-  },
-  {
-    id: "#ANN-874",
-    title: "Community Guidelines Update",
-    sub: "Push Only",
-    category: "General",
-    priority: "Normal",
-    views: "40,992",
-    status: "Published",
-  },
-  {
-    id: "#ANN-873",
-    title: "Payment Gateway Notice",
-    sub: "Banner",
-    category: "System",
-    priority: "High",
-    views: "69,103",
-    status: "Published",
-  },
-  {
-    id: "#ANN-872",
-    title: "Friend Invite Campaign",
-    sub: "Banner, Popup",
-    category: "Promotion",
-    priority: "Medium",
-    views: "73,540",
-    status: "Draft",
-  },
-  {
-    id: "#ANN-871",
-    title: "App Version 3.2 Release",
-    sub: "App Modal",
-    category: "Feature",
-    priority: "High",
-    views: "101,443",
-    status: "Published",
-  },
-];
-
-const recentActivity = [
-  {
-    title: "Admin_Sarah published",
-    detail: '"System Maintenance"',
-    time: "Today, 12:24 AM",
-    icon: Send,
-    tone: "text-indigo-600",
-    bg: "bg-indigo-50",
-  },
-  {
-    title: "Dev_Mark updated",
-    detail: "Raksha Bandhan draft",
-    time: "Today, 09:07 AM",
-    icon: FileText,
-    tone: "text-blue-600",
-    bg: "bg-blue-50",
-  },
-  {
-    title: "Policy violation detected",
-    detail: 'in "User Promo" draft',
-    time: "Yesterday, 08:36 PM",
-    icon: AlertTriangle,
-    tone: "text-red-500",
-    bg: "bg-red-50",
-  },
-];
+const API = `${process.env.REACT_APP_API}/api/admin/announcements`;
 
 const categoryStyle = {
   Promotion: "bg-orange-50 text-orange-600",
@@ -224,18 +78,21 @@ const SummaryCard = ({ label, value, accent = "", valueClass = "" }) => (
 );
 
 const Announcement = () => {
-  const [announcements, setAnnouncements] = useState(initialAnnouncements);
+  const [data, setData] = useState({ announcements: [], pagination: { total: 0 }, stats: {} });
+  const [version, setVersion] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [audience, setAudience] = useState("users");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
   const [form, setForm] = useState({
-    title: "Raksha Bandhan Bonus Coins Camp",
-    category: "Promotion",
-    priority: "High",
+    title: "",
+    category: "General",
+    priority: "Normal",
     content:
-      "Celebrate the bond of love this Raksha Bandhan! We're giving away 500 bonus coins to all our loyal friends. Use the coins to gift virtual flowers, unlock premium profiles, or boost your visibility. Click below to claim your coins now!",
-    ctaText: "Claim Bonus Coins",
-    deepLink: "lokalfrnd://wallet/bonus/raksha24",
+      "",
+    ctaText: "",
+    deepLink: "",
   });
 
   const [locations, setLocations] = useState({
@@ -244,10 +101,41 @@ const Announcement = () => {
     push: false,
   });
 
-  const paginatedAnnouncements = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return announcements.slice(start, start + pageSize);
-  }, [announcements, page, pageSize]);
+  useEffect(() => {
+    let live = true;
+    axios
+      .get(API, { params: { page, limit: pageSize } })
+      .then((res) => live && setData(res.data.data))
+      .catch((err) => live && alert(err.response?.data?.message || err.message));
+    return () => {
+      live = false;
+    };
+  }, [page, pageSize, version]);
+
+  const audienceLabel = { users: "Users", rjs: "RJs", all: "Users and RJs" };
+  const rows = data.announcements.map((a) => ({
+    id: `#ANN-${a.id}`,
+    title: a.title,
+    sub: audienceLabel[a.audience],
+    category: a.category,
+    priority: a.priority,
+    views: a.recipients.toLocaleString("en-IN"),
+    status: "Published",
+  }));
+  const show = (v) => (v === undefined ? "—" : v.toLocaleString("en-IN"));
+  const summaryCards = [
+    { label: "TOTAL ANNOUNCEMENTS", value: show(data.stats.total) },
+    { label: "SENT IN LAST 30 DAYS", value: show(data.stats.last30Days) },
+    { label: "NOTIFICATIONS DELIVERED", value: show(data.stats.delivered) },
+  ];
+  const recentActivity = data.announcements.slice(0, 4).map((a) => ({
+    title: `Sent to ${audienceLabel[a.audience]}`,
+    detail: a.title,
+    time: new Date(a.createdAt).toLocaleString("en-IN"),
+    icon: Send,
+    tone: "text-indigo-600",
+    bg: "bg-indigo-50",
+  }));
 
   const columns = useMemo(
     () => [
@@ -303,7 +191,7 @@ const Announcement = () => {
       },
       {
         key: "views",
-        label: "VIEWS",
+        label: "SENT TO",
         width: "86px",
         render: (row) => (
           <span className="text-[9px] font-medium text-slate-700">
@@ -337,26 +225,27 @@ const Announcement = () => {
     setLocations((current) => ({ ...current, [key]: !current[key] }));
   };
 
-  const handlePublish = () => {
-    setAnnouncements((current) => [
-      {
-        id: `#ANN-${883 + current.length}`,
-        title: form.title,
-        sub: [
-          locations.banner && "Banner",
-          locations.modal && "Popup",
-          locations.push && "Push",
-        ]
-          .filter(Boolean)
-          .join(", "),
-        category: form.category,
-        priority: form.priority,
-        views: "0",
-        status: "Published",
-      },
-      ...current,
-    ]);
-    setPage(1);
+  const handlePublish = async () => {
+    const title = form.title.trim();
+    const body = form.content.trim();
+    if (title.length < 2 || body.length < 2) return alert("Enter a title and a message");
+    if (!window.confirm(`Send "${title}" to ${audienceLabel[audience]}? This cannot be undone.`)) return;
+    setSending(true);
+    try {
+      const res = await axios.post(API, { title, body, audience, category: form.category, priority: form.priority, push: locations.push });
+      const { recipients, pushStatus } = res.data.data;
+      alert(
+        `Sent to ${recipients} people` +
+          (pushStatus === "not_configured" ? ". Phone push is NOT set up, so it is in-app only." : "")
+      );
+      setForm((current) => ({ ...current, title: "", content: "" }));
+      setPage(1);
+      setVersion((v) => v + 1);
+    } catch (err) {
+      const details = err.response?.data?.details;
+      alert((Array.isArray(details) && details.join(", ")) || err.response?.data?.message || err.message);
+    }
+    setSending(false);
   };
 
   return (
@@ -447,6 +336,7 @@ const Announcement = () => {
                     </label>
                     <input
                       value={form.title}
+                      maxLength={60}
                       onChange={(event) =>
                         updateForm("title", event.target.value)
                       }
@@ -496,27 +386,17 @@ const Announcement = () => {
 
                     <div className="min-h-9 rounded-lg border border-slate-200 bg-[#F7F9FD] px-2 py-1.5">
                       <div className="flex flex-wrap gap-1">
-                        <span className="flex items-center gap-1 rounded bg-indigo-50 px-2 py-1 text-[7px] font-medium text-indigo-600">
-                          Premium Users
-                          <X size={8} />
-                        </span>
 
-                        <span className="flex items-center gap-1 rounded bg-indigo-50 px-2 py-1 text-[7px] font-medium text-indigo-600">
-                          Active &gt; 30 Days
-                          <X size={8} />
-                        </span>
+                        <select value={audience} onChange={(event) => setAudience(event.target.value)} className={inputClass}>
+                          <option value="users">Male (users)</option>
+                          <option value="rjs">Female (RJs)</option>
+                          <option value="all">Users and RJs</option>
+                        </select>
                       </div>
-
-                      <button
-                        type="button"
-                        className="mt-1 text-[7px] font-medium text-indigo-600"
-                      >
-                        + Add Filter
-                      </button>
                     </div>
 
                     <p className="mt-1 text-[7px] text-slate-400">
-                      Est. Audience: 42,230 users
+                      Delivered to the in-app notification list
                     </p>
 
                     <div className="mt-2">
@@ -538,6 +418,7 @@ const Announcement = () => {
                               type="checkbox"
                               checked={locations[key]}
                               onChange={() => toggleLocation(key)}
+                              disabled={key !== "push"}
                               className="h-3 w-3 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                             />
                             {label}
@@ -564,6 +445,7 @@ const Announcement = () => {
 
                     <textarea
                       value={form.content}
+                      maxLength={190}
                       onChange={(event) =>
                         updateForm("content", event.target.value)
                       }
@@ -580,6 +462,8 @@ const Announcement = () => {
                     </label>
                     <input
                       value={form.ctaText}
+                      disabled
+                      placeholder="Not delivered yet"
                       onChange={(event) =>
                         updateForm("ctaText", event.target.value)
                       }
@@ -593,6 +477,8 @@ const Announcement = () => {
                     </label>
                     <input
                       value={form.deepLink}
+                      disabled
+                      placeholder="Not delivered yet"
                       onChange={(event) =>
                         updateForm("deepLink", event.target.value)
                       }
@@ -620,6 +506,7 @@ const Announcement = () => {
                   <button
                     type="button"
                     onClick={handlePublish}
+                    disabled={sending}
                     className="flex h-8 items-center gap-1 rounded-lg bg-indigo-600 px-4 text-[8px] font-semibold text-white shadow-sm"
                   >
                     <Send size={10} />
@@ -639,7 +526,7 @@ const Announcement = () => {
 
               <DataTable
                 columns={columns}
-                data={paginatedAnnouncements}
+                data={rows}
                 rowKey="id"
                 emptyMessage="No announcements found"
               />
@@ -647,7 +534,7 @@ const Announcement = () => {
               <TablePagination
                 page={page}
                 pageSize={pageSize}
-                totalItems={announcements.length}
+                totalItems={data.pagination.total}
                 onPageChange={setPage}
                 onPageSizeChange={(size) => {
                   setPageSize(size);

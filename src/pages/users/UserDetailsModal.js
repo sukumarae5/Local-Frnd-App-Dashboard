@@ -273,6 +273,23 @@ const UserDetailsModal = ({
     user?._id;
 
   /* ====================================================== */
+  /* CURRENT STATUS                                         */
+  /* ====================================================== */
+
+  const currentStatus = String(user?.status || "").toLowerCase();
+  const isBlocked = currentStatus === "blocked";
+  const isSuspended = currentStatus === "suspended";
+
+  // Unblock and Unsuspend both set the user back to active
+  const handleReactivate = (action) => {
+    if (!userId) return;
+    if (!window.confirm(`${action} ${user?.name || "this user"}?`)) return;
+
+    dispatch(usersStatusReset());
+    dispatch(usersStatusRequest({ userId, status: "active" }));
+  };
+
+  /* ====================================================== */
   /* OPEN SUSPEND MODAL                                     */
   /* ====================================================== */
 
@@ -1327,12 +1344,15 @@ const UserDetailsModal = ({
             px-5
           "
         >
-          {/* SUSPEND */}
+          {/* SUSPEND / UNSUSPEND (hidden while blocked) */}
 
+          {!isBlocked && (
           <button
             type="button"
             onClick={
-              handleSuspend
+              isSuspended
+                ? () => handleReactivate("Unsuspend")
+                : handleSuspend
             }
             disabled={
               statusLoading
@@ -1356,15 +1376,18 @@ const UserDetailsModal = ({
               disabled:opacity-60
             "
           >
-            Suspend
+            {isSuspended ? "Unsuspend" : "Suspend"}
           </button>
+          )}
 
-          {/* BLOCK */}
+          {/* BLOCK / UNBLOCK */}
 
           <button
             type="button"
             onClick={
-              handleOpenBlockModal
+              isBlocked
+                ? () => handleReactivate("Unblock")
+                : handleOpenBlockModal
             }
             disabled={
               statusLoading
@@ -1386,7 +1409,7 @@ const UserDetailsModal = ({
               disabled:opacity-60
             "
           >
-            Block Account
+            {isBlocked ? "Unblock Account" : "Block Account"}
           </button>
         </div>
       </aside>

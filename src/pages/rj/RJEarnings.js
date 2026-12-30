@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { getEarnings, getEarningDetail, getStatement, payout, addBonus, setCommission } from "../../api/RjEarningsApi";
 import {
   RefreshCw,
   Download,
@@ -27,45 +29,40 @@ import EarningDetails from "./EarningDetails";
 /*                                  Mock data                                  */
 /* -------------------------------------------------------------------------- */
 
-const totalEarningsTrend = [3, 4, 3, 5, 4, 6, 9].map(
-  (value, index) => ({
-    index,
-    value,
-  })
-);
+const totalEarningsTrend = [];
 
 const trendCards = [
   {
-    label: "Total RJ Earnings",
-    value: "₹85,40,000",
-    badge: "+12%",
+    statKey: "totalRJEarnings", label: "Total RJ Earnings",
+    value: "",
+    badge: "",
     icon: Coins,
     iconBg: "bg-indigo-50",
     iconColor: "text-indigo-600",
     chart: true,
   },
   {
-    label: "Today's Earnings",
-    value: "₹1,42,500",
-    badge: "+8%",
+    statKey: "todaysEarnings", label: "Today's Earnings",
+    value: "",
+    badge: "",
     icon: CalendarDays,
     iconBg: "bg-violet-50",
     iconColor: "text-violet-500",
     chart: false,
   },
   {
-    label: "Weekly Earnings",
-    value: "₹9,85,000",
-    badge: "+5%",
+    statKey: "weeklyEarnings", label: "Weekly Earnings",
+    value: "",
+    badge: "",
     icon: Landmark,
     iconBg: "bg-amber-50",
     iconColor: "text-amber-600",
     chart: false,
   },
   {
-    label: "Monthly Earnings",
-    value: "₹42,50,000",
-    badge: "+10%",
+    statKey: "monthlyEarnings", label: "Monthly Earnings",
+    value: "",
+    badge: "",
     icon: CalendarRange,
     iconBg: "bg-blue-50",
     iconColor: "text-blue-500",
@@ -75,225 +72,18 @@ const trendCards = [
 
 const progressCards = [
   {
-    label: "Pending Payouts",
-    value: "₹12,45,000",
+    statKey: "pendingPayouts", label: "Pending Payouts",
+    value: "",
     valueTone: "text-amber-600",
     barColor: "bg-amber-500",
     percent: 15,
   },
   {
-    label: "Completed Payouts",
-    value: "₹72,95,000",
+    statKey: "completedPayouts", label: "Completed Payouts",
+    value: "",
     valueTone: "text-emerald-600",
     barColor: "bg-emerald-500",
     percent: 88,
-  },
-];
-
-const allEarnings = [
-  {
-    name: "Ananya Singh",
-    avatar: "AS",
-    avatarUrl: "",
-    category: "Platinum",
-    rjCode: "LF-RJ-2024-001",
-
-    todays: "₹10,275",
-    weekly: "₹68,450",
-    monthly: "₹2,84,000",
-    lifetime: "₹15,40,250",
-    wallet: "₹12,450",
-
-    commission: "15%",
-    commissionAmount: "₹1,275",
-    voiceCalls: "₹8,500",
-    referralBonus: "₹500",
-
-    status: "Pending",
-    statusTone: "text-amber-600",
-    statusDot: "bg-amber-500",
-
-    dynamicMultiplier: true,
-
-    dailyTrend: [
-      { day: "Mon", value: 35 },
-      { day: "Tue", value: 58 },
-      { day: "Wed", value: 32 },
-      { day: "Thu", value: 78 },
-      { day: "Fri", value: 52 },
-      { day: "Sat", value: 68 },
-      { day: "Sun", value: 88 },
-    ],
-
-    sourceMix: [
-      {
-        name: "Voice",
-        shortName: "Voice",
-        value: 62,
-        color: "#4F46E5",
-      },
-      {
-        name: "Bonus",
-        shortName: "Bonus",
-        value: 22,
-        color: "#F59E0B",
-      },
-      {
-        name: "Referral",
-        shortName: "Ref",
-        value: 16,
-        color: "#7C3AED",
-      },
-    ],
-
-    payoutHistory: [
-      {
-        date: "Mar 15, 2024",
-        amount: "₹1,20,000",
-        status: "Success",
-      },
-      {
-        date: "Feb 15, 2024",
-        amount: "₹98,500",
-        status: "Success",
-      },
-    ],
-  },
-  {
-    name: "Rahul Sharma",
-    avatar: "RS",
-    avatarUrl: "",
-    category: "Gold",
-    rjCode: "LF-RJ-2024-042",
-
-    todays: "₹4,250",
-    weekly: "₹32,800",
-    monthly: "₹1,45,500",
-    lifetime: "₹8,90,400",
-    wallet: "₹8,200",
-
-    commission: "12%",
-    commissionAmount: "₹455",
-    voiceCalls: "₹3,295",
-    referralBonus: "₹500",
-
-    status: "Paid",
-    statusTone: "text-emerald-600",
-    statusDot: "bg-emerald-500",
-
-    dynamicMultiplier: false,
-
-    dailyTrend: [
-      { day: "Mon", value: 28 },
-      { day: "Tue", value: 44 },
-      { day: "Wed", value: 38 },
-      { day: "Thu", value: 57 },
-      { day: "Fri", value: 50 },
-      { day: "Sat", value: 64 },
-      { day: "Sun", value: 72 },
-    ],
-
-    sourceMix: [
-      {
-        name: "Voice",
-        shortName: "Voice",
-        value: 70,
-        color: "#4F46E5",
-      },
-      {
-        name: "Bonus",
-        shortName: "Bonus",
-        value: 18,
-        color: "#F59E0B",
-      },
-      {
-        name: "Referral",
-        shortName: "Ref",
-        value: 12,
-        color: "#7C3AED",
-      },
-    ],
-
-    payoutHistory: [
-      {
-        date: "Mar 15, 2024",
-        amount: "₹82,000",
-        status: "Success",
-      },
-      {
-        date: "Feb 15, 2024",
-        amount: "₹76,500",
-        status: "Success",
-      },
-    ],
-  },
-  {
-    name: "Kavya Sethi",
-    avatar: "KS",
-    avatarUrl: "",
-    category: "Platinum",
-    rjCode: "LF-RJ-2024-098",
-
-    todays: "₹7,800",
-    weekly: "₹45,250",
-    monthly: "₹2,02,000",
-    lifetime: "₹11,65,800",
-    wallet: "₹10,800",
-
-    commission: "15%",
-    commissionAmount: "₹975",
-    voiceCalls: "₹6,325",
-    referralBonus: "₹500",
-
-    status: "Pending",
-    statusTone: "text-amber-600",
-    statusDot: "bg-amber-500",
-
-    dynamicMultiplier: true,
-
-    dailyTrend: [
-      { day: "Mon", value: 32 },
-      { day: "Tue", value: 48 },
-      { day: "Wed", value: 42 },
-      { day: "Thu", value: 70 },
-      { day: "Fri", value: 62 },
-      { day: "Sat", value: 76 },
-      { day: "Sun", value: 84 },
-    ],
-
-    sourceMix: [
-      {
-        name: "Voice",
-        shortName: "Voice",
-        value: 66,
-        color: "#4F46E5",
-      },
-      {
-        name: "Bonus",
-        shortName: "Bonus",
-        value: 20,
-        color: "#F59E0B",
-      },
-      {
-        name: "Referral",
-        shortName: "Ref",
-        value: 14,
-        color: "#7C3AED",
-      },
-    ],
-
-    payoutHistory: [
-      {
-        date: "Mar 15, 2024",
-        amount: "₹1,05,000",
-        status: "Success",
-      },
-      {
-        date: "Feb 15, 2024",
-        amount: "₹92,000",
-        status: "Success",
-      },
-    ],
   },
 ];
 
@@ -405,16 +195,14 @@ function ProgressCard({
   );
 }
 
-function BonusPaidCard() {
+function BonusPaidCard({ value }) {
   return (
     <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
       <p className="truncate text-sm text-gray-400">
         Bonus Paid
       </p>
 
-      <p className="truncate text-lg font-bold text-violet-600">
-        ₹4,20,000
-      </p>
+      <p className="truncate text-lg font-bold text-violet-600">{value}</p>
 
       <div className="mt-3 flex items-center gap-1 text-gray-300">
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-100 text-[10px] text-gray-400">
@@ -427,16 +215,14 @@ function BonusPaidCard() {
   );
 }
 
-function AvgEarningsCard() {
+function AvgEarningsCard({ value }) {
   return (
     <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
       <p className="truncate text-sm text-gray-400">
         Avg Earnings/RJ
       </p>
 
-      <p className="truncate text-lg font-bold text-gray-800">
-        ₹32,500
-      </p>
+      <p className="truncate text-lg font-bold text-gray-800">{value}</p>
 
       <p className="mt-3 truncate text-xs italic text-gray-400">
         Based on active RJ pool
@@ -596,70 +382,117 @@ const createEarningsColumns = (onRJClick) => [
 /*                            Main page component                             */
 /* -------------------------------------------------------------------------- */
 
+const money = (v) => (v === undefined ? "—" : `₹${Number(v).toLocaleString("en-IN")}`);
+const errorText = (e) => e.response?.data?.message || e.message;
+
 const RJEarnings = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedRJ, setSelectedRJ] = useState(null);
+  const [list, setList] = useState({ earnings: [], stats: {}, pagination: { total: 0 } });
+  const [reload, setReload] = useState(0);
+  const [busy, setBusy] = useState(false);
 
-  const earningsColumns = useMemo(
-    () => createEarningsColumns(setSelectedRJ),
-    []
-  );
+  useEffect(() => {
+    let ignore = false;
+    const timer = setTimeout(() => {
+      getEarnings({ page, limit: pageSize, ...(search.trim() && { search: search.trim() }) })
+        .then((d) => !ignore && setList(d))
+        .catch((e) => toast.error(errorText(e)));
+    }, 300);
+    return () => { ignore = true; clearTimeout(timer); };
+  }, [search, page, pageSize, reload]);
 
-  const filteredEarnings = useMemo(() => {
-    const searchValue = search.trim().toLowerCase();
+  const { stats } = list;
+  const paginatedEarnings = list.earnings.map((r) => ({
+    id: r.id,
+    name: r.fullName,
+    rjCode: r.displayCode,
+    avatar: r.fullName?.slice(0, 2).toUpperCase(),
+    avatarUrl: r.avatarUrl || "",
+    category: r.categories?.join(", ") || r.tier || "—",
+    todays: money(r.today),
+    weekly: money(r.weekly),
+    monthly: money(r.monthly),
+    lifetime: money(r.lifetime),
+    wallet: money(r.walletBalance),
+    commission: `${Number(r.commissionRate || 0)}%`,
+    status: "—",
+    statusTone: "text-gray-400",
+    statusDot: "bg-gray-300",
+  }));
 
-    if (!searchValue) {
-      return allEarnings;
+  const openDetails = async (row) => {
+    try {
+      const d = await getEarningDetail(row.id);
+      const today = d.earningsBreakdownToday;
+      const sum = (word) => money(Object.entries(today).filter(([k]) => k.toLowerCase().includes(word)).reduce((t, [, v]) => t + Number(v), 0));
+      const mixTotal = d.sourceMix.reduce((t, x) => t + Number(x.amount), 0);
+      const colors = ["#4F46E5", "#F59E0B", "#7C3AED", "#10B981"];
+      setSelectedRJ({
+        ...row,
+        todays: money(today.netEarnings),
+        voiceCalls: sum("voice"),
+        commissionAmount: sum("commission"),
+        referralBonus: sum("referral"),
+        dynamicMultiplier: false,
+        dailyTrend: d.dailyTrend.map((x) => ({ day: new Date(x.date).toLocaleDateString("en-IN", { weekday: "short" }), value: Number(x.amount) })),
+        sourceMix: d.sourceMix.map((x, i) => ({
+          name: x.type, shortName: x.type.slice(0, 5), color: colors[i % colors.length],
+          value: mixTotal ? Math.round((Number(x.amount) / mixTotal) * 100) : 0,
+        })),
+        payoutHistory: d.payoutHistory.map((p) => ({ date: new Date(p.createdAt).toLocaleDateString("en-IN"), amount: money(p.amount), status: p.status })),
+      });
+    } catch (e) {
+      toast.error(errorText(e));
     }
-
-    return allEarnings.filter((row) =>
-      [row.name, row.rjCode, row.category].some(
-        (field) =>
-          field.toLowerCase().includes(searchValue)
-      )
-    );
-  }, [search]);
-
-  const paginatedEarnings = useMemo(() => {
-    const startIndex = (page - 1) * pageSize;
-
-    return filteredEarnings.slice(
-      startIndex,
-      startIndex + pageSize
-    );
-  }, [filteredEarnings, page, pageSize]);
-
-  const handleSearchChange = (event) => {
-    setSearch(event.target.value);
-    setPage(1);
   };
 
-  const handlePageSizeChange = (size) => {
-    setPageSize(size);
-    setPage(1);
+  const closeEarningDetails = () => setSelectedRJ(null);
+
+  // asks for a number, confirms, then calls the backend once
+  const change = async (rj, label, request) => {
+    if (busy) return;
+    const input = window.prompt(`${label} for ${rj.name}:`);
+    if (input === null) return;
+    const value = Number(input);
+    if (!input.trim() || !(value >= 0)) return toast.error("Enter a valid number");
+    if (!window.confirm(`${label}: ${value} for ${rj.name}?`)) return;
+    setBusy(true);
+    try {
+      await request(rj.id, value);
+      toast.success("Done");
+      closeEarningDetails();
+      setReload((n) => n + 1);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const closeEarningDetails = () => {
-    setSelectedRJ(null);
+  const handleProcessPayout = (rj) => change(rj, "Payout amount (₹)", payout);
+  const handleAddBonus = (rj) => change(rj, "Bonus amount (₹)", addBonus);
+  const handleEditCommission = (rj) => change(rj, "Commission rate (%)", setCommission);
+
+  const handleDownloadStatement = async (rj) => {
+    try {
+      const statement = await getStatement(rj.id);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(statement, null, 2)], { type: "application/json" }));
+      link.download = `statement-${rj.rjCode}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch (e) {
+      toast.error(errorText(e));
+    }
   };
 
-  const handleProcessPayout = (rj) => {
-    console.log("Process payout:", rj);
-  };
+  const columns = createEarningsColumns(openDetails);
 
-  const handleAddBonus = (rj) => {
-    console.log("Add bonus:", rj);
-  };
-
-  const handleEditCommission = (rj) => {
-    console.log("Edit commission:", rj);
-  };
-
-  const handleDownloadStatement = (rj) => {
-    console.log("Download statement:", rj);
-  };
+  const handleSearchChange = (e) => { setSearch(e.target.value); setPage(1); };
+  const handlePageSizeChange = (size) => { setPageSize(size); setPage(1); };
 
   return (
     <div className="min-h-screen space-y-6 bg-[#f6f5fb] p-4 sm:p-6">
@@ -705,7 +538,7 @@ const RJEarnings = () => {
 
       {/* Top earnings cards: 4 cards in one row on laptop */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {trendCards.map((card) => (
+        {trendCards.map((c) => ({ ...c, value: money(stats[c.statKey]) })).map((card) => (
           <TrendCard
             key={card.label}
             {...card}
@@ -715,15 +548,15 @@ const RJEarnings = () => {
 
       {/* Summary cards: 4 cards in one row on laptop */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {progressCards.map((card) => (
+        {progressCards.map((c) => ({ ...c, value: money(stats[c.statKey]) })).map((card) => (
           <ProgressCard
             key={card.label}
             {...card}
           />
         ))}
 
-        <BonusPaidCard />
-        <AvgEarningsCard />
+        <BonusPaidCard value={money(stats.bonusPaid)} />
+        <AvgEarningsCard value={money(stats.avgEarningsPerRJ)} />
       </div>
 
       {/* Filters */}
@@ -771,7 +604,7 @@ const RJEarnings = () => {
 
       {/* Earnings table */}
       <DataTable
-        columns={earningsColumns}
+        columns={columns}
         data={paginatedEarnings}
         rowKey="rjCode"
         emptyMessage="No earnings records found"
@@ -780,7 +613,7 @@ const RJEarnings = () => {
       <TablePagination
         page={page}
         pageSize={pageSize}
-        totalItems={filteredEarnings.length}
+        totalItems={list.pagination.total}
         onPageChange={setPage}
         onPageSizeChange={handlePageSizeChange}
       />

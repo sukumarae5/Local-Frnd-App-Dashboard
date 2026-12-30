@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import useApiHealth from "./useApiHealth";
+
 import {
   Boxes,
   CheckCircle2,
@@ -24,8 +26,7 @@ const topStats = [
     label: "Total APIs",
     value: "148",
     icon: Boxes,
-    iconBg: "bg-indigo-100 text-indigo-500",
-    footer: "+ 4 added this month",
+    iconBg: "bg-indigo-100 text-indigo-500", footer: "",
     footerTone: "text-gray-400",
   },
   {
@@ -40,119 +41,35 @@ const topStats = [
     label: "Alerts",
     value: "3",
     icon: TriangleAlert,
-    iconBg: "bg-amber-100 text-amber-500",
-    footer: "Latency above 500ms",
+    iconBg: "bg-amber-100 text-amber-500", footer: "",
     footerTone: "text-amber-500",
   },
   {
     label: "Avg Response",
     value: "162ms",
     icon: Gauge,
-    iconBg: "bg-sky-100 text-sky-500",
-    footer: "12% faster",
+    iconBg: "bg-sky-100 text-sky-500", footer: "",
     footerTone: "text-emerald-500",
   },
   {
     label: "Req/Sec",
     value: "8.4k",
     icon: Zap,
-    iconBg: "bg-violet-100 text-violet-500",
-    footer: "Peak: 12.3k",
+    iconBg: "bg-violet-100 text-violet-500", footer: "",
     footerTone: "text-gray-400",
   },
   {
     label: "Error Rate",
     value: "0.18%",
     icon: HeartPulse,
-    iconBg: "bg-pink-100 text-pink-500",
-    footer: "Below threshold (0.5%)",
+    iconBg: "bg-pink-100 text-pink-500", footer: "",
     footerTone: "text-emerald-500",
   },
 ];
 
-const perfData = [
-  { v: 45 }, { v: 60 }, { v: 40 }, { v: 65 }, { v: 50 },
-  { v: 70 }, { v: 90 }, { v: 55 }, { v: 40 }, { v: 60 },
-  { v: 75 }, { v: 50 }, { v: 65 }, { v: 45 },
-];
 
-const microservices = [
-  { name: "Auth", latency: "135ms", status: "ok" },
-  { name: "User", latency: "45ms", status: "ok" },
-  { name: "RJ Engine", latency: "411ms", status: "warning" },
-  { name: "Wallet", latency: "159ms", status: "ok" },
-];
 
-const activity = [
-  {
-    type: "DEPLOYMENT",
-    tone: "border-emerald-500 text-emerald-600",
-    title: "Payment API Deployed",
-    detail: "v2.4.1 successful on cluster 4A",
-    time: "2m ago",
-  },
-  {
-    type: "INCIDENT",
-    tone: "border-amber-500 text-amber-600",
-    title: "Wallet API Latency",
-    detail: "Increased by 45% in us-east-1",
-    time: "15m ago",
-  },
-  {
-    type: "SYSTEM",
-    tone: "border-indigo-500 text-indigo-600",
-    title: "Auto-Scaling Triggered",
-    detail: "Adding 3 nodes to Auth cluster",
-    time: "42m ago",
-  },
-  {
-    type: "MAINTENANCE",
-    tone: "border-gray-200 text-gray-400",
-    title: "DB Vacuum Completed",
-    detail: "Production RDS maintenance",
-    time: "1h ago",
-    muted: true,
-  },
-];
 
-const endpoints = [
-  {
-    id: "e1",
-    status: "Healthy",
-    name: "User Profile Fetch",
-    endpoint: "/v1/users/profile",
-    service: "User Service",
-    method: "GET",
-    response: "112ms",
-    responseTone: "text-gray-800",
-    success: "99.98%",
-    successTone: "text-emerald-600",
-  },
-  {
-    id: "e2",
-    status: "Slow",
-    name: "Recommendation Engine",
-    endpoint: "/v2/feeds/personalize",
-    service: "RJ Service",
-    method: "POST",
-    response: "842ms",
-    responseTone: "text-amber-500",
-    success: "98.40%",
-    successTone: "text-emerald-600",
-  },
-  {
-    id: "e3",
-    status: "Failed",
-    name: "Payment Process",
-    endpoint: "/v1/payments/execute",
-    service: "Payment Service",
-    method: "POST",
-    response: "timeout",
-    responseTone: "text-red-500 font-medium",
-    success: "62.10%",
-    successTone: "text-red-500",
-  },
-];
 
 const statusDot = {
   Healthy: "bg-emerald-500",
@@ -235,6 +152,23 @@ function ActivityItem({ item }) {
 // ---- main component ------------------------------------------------------
 
 export default function APIStatus() {
+  const { results, history, failed, latency } = useApiHealth();
+  const perfData = history;
+  const microservices = results.map((r) => ({ name: r.service, latency: `${r.ms}ms`, status: r.ok ? "ok" : "warning" }));
+  const activity = failed.map((r) => ({
+    type: "INCIDENT", tone: "border-amber-500 text-amber-600", title: `${r.name} failed`,
+    detail: `${r.path} returned ${r.code}`, time: "Just now",
+  }));
+  const endpoints = results.map((r) => ({
+    id: r.id, status: r.ok ? "Healthy" : "Down", name: r.name, endpoint: r.path, service: r.service, method: "GET",
+    response: `${r.ms}ms`, responseTone: r.ms > 1000 ? "text-amber-600" : "text-gray-800",
+    success: r.ok ? "100%" : "0%", successTone: r.ok ? "text-emerald-600" : "text-rose-600",
+  }));
+  const liveValues = {
+    "Total APIs": results.length, "Healthy APIs": results.length - failed.length,
+    "Failed APIs": failed.length, "Avg Response Time": latency == null ? "—" : `${latency}ms`,
+  };
+
   // ---- endpoint table state: search / sort / paginate -------------------
   // DataTable/TablePagination/TableSearch only render — this component
   // owns the state and derives what gets passed down, same pattern as
@@ -265,7 +199,7 @@ export default function APIStatus() {
       });
     }
     return rows;
-  }, [search, sortBy, sortDirection]);
+  }, [search, sortBy, sortDirection, endpoints]);
 
   const totalItems = filteredEndpoints.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
@@ -343,7 +277,7 @@ export default function APIStatus() {
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            {topStats.map((c) => (
+            {topStats.map((c) => ({ ...c, value: liveValues[c.label] ?? "—" })).map((c) => (
               <StatCard key={c.label} card={c} />
             ))}
           </div>

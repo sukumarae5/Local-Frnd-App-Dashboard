@@ -33,6 +33,7 @@ import {
   feedbackClearError,
   feedbackClearSuccess,
 } from "../../features/Feedback/FeedbackAction";
+import FeedbackThread from "./FeedbackThread";
 
 import FeedbackAddfrom from "./FeedbackAddfrom";
 import FeedbackEditfrom from "./FeedbackEditfrom";
@@ -186,6 +187,7 @@ const UserFeedback = () => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [activeFeedbackId, setActiveFeedbackId] = useState(null);
+  const [threadId, setThreadId] = useState(null);
   const [editingFeedback, setEditingFeedback] = useState(null);
 
   const feedback = useMemo(() => {
@@ -631,6 +633,19 @@ const UserFeedback = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            title="Reply"
+            aria-label={`Reply to feedback ${idOf(row)}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              setThreadId(idOf(row));
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition hover:bg-emerald-100"
+          >
+            <MessageSquare className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
             title="Edit Feedback"
             aria-label={`Edit feedback ${idOf(row)}`}
             onClick={(event) => {
@@ -950,6 +965,14 @@ const UserFeedback = () => {
       {showAddForm && (
         <FeedbackAddfrom
           onClose={() => setShowAddForm(false)}
+        />
+      )}
+
+      {threadId && (
+        <FeedbackThread
+          id={threadId}
+          onClose={() => setThreadId(null)}
+          onReplied={() => {}}
         />
       )}
 

@@ -22,17 +22,18 @@ import {
   Heart,
   SlidersHorizontal,
   Landmark,
-  Smartphone,
-  IndianRupee,
-  FlaskConical,
+
+
+
   Circle,
   Download,
   RefreshCw,
-  Wallet,
+
 } from "lucide-react";
 
 import DataTable from "../../components/table/DataTable";
 import GatewayDetailsModal from "./GatewayDetailsModal";
+import useApi from './useApi';
 
 // ======================================================
 // Dashboard summary data
@@ -41,8 +42,8 @@ import GatewayDetailsModal from "./GatewayDetailsModal";
 const statsRow1 = [
   {
     label: "Active Gateways",
-    value: "08",
-    note: "Live across 4 regions",
+    value: "—",
+    note: "",
     noteTone: "text-slate-400",
     icon: Link2,
     iconBg: "bg-slate-100",
@@ -50,8 +51,8 @@ const statsRow1 = [
   },
   {
     label: "Total Transactions",
-    value: "12.4k",
-    note: "↗ +12%",
+    value: "—",
+    note: "",
     noteTone: "text-emerald-500",
     icon: ArrowLeftRight,
     iconBg: "bg-slate-100",
@@ -59,8 +60,8 @@ const statsRow1 = [
   },
   {
     label: "Revenue Today",
-    value: "$42.8k",
-    note: "Peak: 11:00 AM",
+    value: "—",
+    note: "",
     noteTone: "text-slate-400",
     icon: CreditCard,
     iconBg: "bg-blue-50",
@@ -68,7 +69,7 @@ const statsRow1 = [
   },
   {
     label: "Success Rate",
-    value: "98.9%",
+    value: "—",
     note: null,
     valueTone: "text-emerald-500",
     icon: CheckCircle2,
@@ -78,8 +79,8 @@ const statsRow1 = [
   },
   {
     label: "Failed",
-    value: "1.1%",
-    note: "Requires Attention",
+    value: "—",
+    note: "",
     noteTone: "text-red-500",
     icon: AlertCircle,
     iconBg: "bg-red-50",
@@ -90,8 +91,8 @@ const statsRow1 = [
 const statsRow2 = [
   {
     label: "Pending",
-    value: "43",
-    note: "Avg: 2.5 mins",
+    value: "—",
+    note: "",
     noteTone: "text-slate-400",
     icon: Hourglass,
     iconBg: "bg-amber-50",
@@ -99,8 +100,8 @@ const statsRow2 = [
   },
   {
     label: "Refund Requests",
-    value: "12",
-    note: "4 pending approval",
+    value: "—",
+    note: "",
     noteTone: "text-slate-400",
     icon: Undo2,
     iconBg: "bg-indigo-50",
@@ -108,8 +109,8 @@ const statsRow2 = [
   },
   {
     label: "Gateway Uptime",
-    value: "99.9%",
-    note: "Last 30 days",
+    value: "—",
+    note: "",
     noteTone: "text-slate-400",
     icon: Zap,
     iconBg: "bg-blue-50",
@@ -117,8 +118,8 @@ const statsRow2 = [
   },
   {
     label: "Avg Response",
-    value: "240ms",
-    note: "Standard Latency",
+    value: "—",
+    note: "",
     noteTone: "text-slate-400",
     icon: Clock,
     iconBg: "bg-blue-50",
@@ -126,8 +127,8 @@ const statsRow2 = [
   },
   {
     label: "API Health Score",
-    value: "94/100",
-    note: "Optimal Performance",
+    value: "—",
+    note: "",
     noteTone: "text-slate-400",
     icon: Heart,
     iconBg: "bg-purple-50",
@@ -139,175 +140,17 @@ const statsRow2 = [
 // Gateway profile cards
 // ======================================================
 
-const gatewayProfiles = [
-  {
-    name: "Razorpay",
-    subtitle: "Primary Collector",
-    icon: Landmark,
-    iconBg: "bg-indigo-100",
-    iconColor: "text-indigo-600",
-    badge: "LIVE",
-    badgeTone: "bg-emerald-100 text-emerald-600",
-    success: "99.2%",
-    status: "Healthy",
-    statusTone: "text-emerald-500",
-    primary: true,
-  },
-  {
-    name: "PhonePe",
-    subtitle: "UPI Focused",
-    icon: Smartphone,
-    iconBg: "bg-purple-100",
-    iconColor: "text-purple-600",
-    badge: "LIVE",
-    badgeTone: "bg-emerald-100 text-emerald-600",
-    success: "98.5%",
-    status: "Healthy",
-    statusTone: "text-emerald-500",
-  },
-  {
-    name: "Cashfree",
-    subtitle: "B2B Payouts",
-    icon: IndianRupee,
-    iconBg: "bg-indigo-100",
-    iconColor: "text-indigo-600",
-    badge: "LIVE",
-    badgeTone: "bg-emerald-100 text-emerald-600",
-    success: "97.8%",
-    status: "Healthy",
-    statusTone: "text-emerald-500",
-  },
-  {
-    name: "PayU",
-    subtitle: "Testing Protocol",
-    icon: FlaskConical,
-    iconBg: "bg-orange-100",
-    iconColor: "text-orange-500",
-    badge: "SANDBOX",
-    badgeTone: "bg-blue-100 text-blue-600",
-    success: "--",
-    status: "Idle",
-    statusTone: "text-slate-400",
-    sandbox: true,
-  },
-  {
-    name: "Stripe",
-    subtitle: "International Cards",
-    icon: Wallet,
-    iconBg: "bg-blue-100",
-    iconColor: "text-blue-600",
-    badge: "LIVE",
-    badgeTone: "bg-emerald-100 text-emerald-600",
-    success: "99.8%",
-    status: "Healthy",
-    statusTone: "text-emerald-500",
-  },
-];
 
 // ======================================================
 // Chart data
 // ======================================================
 
-const transactionPerformance = [
-  { day: "Mon", revenue: 55, volume: 30 },
-  { day: "Tue", revenue: 70, volume: 42 },
-  { day: "Wed", revenue: 48, volume: 28 },
-  { day: "Thu", revenue: 88, volume: 60 },
-  { day: "Fri", revenue: 65, volume: 45 },
-  { day: "Sat", revenue: 100, volume: 70 },
-  { day: "Sun", revenue: 72, volume: 50 },
-];
 
-const methodDistribution = [
-  {
-    name: "UPI Payments",
-    value: 72,
-    color: "#6366F1",
-  },
-  {
-    name: "Credit/Debit Cards",
-    value: 18,
-    color: "#7C3AED",
-  },
-  {
-    name: "Wallets / Netbanking",
-    value: 10,
-    color: "#E0E7FF",
-  },
-];
 
 // ======================================================
 // Gateway ledger data
 // ======================================================
 
-const initialLedger = [
-  {
-    id: "razorpay",
-    name: "Razorpay",
-    icon: Landmark,
-    iconBg: "bg-indigo-100",
-    iconColor: "text-indigo-600",
-    merchantId: "MID-99283-RZ",
-    methods: [CreditCard, Landmark, Wallet],
-    env: "Live",
-    revenue: "$24,902.00",
-    apiStatus: "Healthy",
-
-    latency: "180ms",
-    errors24h: "02",
-    apiVersion: "v2.1.0-STABLE",
-    apiKey: "rzp_live_4x8k29283",
-    webhookStatus: "Connected",
-
-    emiPayments: true,
-    autoRefund: true,
-    smartRetry: false,
-  },
-  {
-    id: "phonepe",
-    name: "PhonePe",
-    icon: Smartphone,
-    iconBg: "bg-purple-100",
-    iconColor: "text-purple-600",
-    merchantId: "MID-44122-PH",
-    methods: [CreditCard, Landmark],
-    env: "Live",
-    revenue: "$12,450.00",
-    apiStatus: "Healthy",
-
-    latency: "205ms",
-    errors24h: "01",
-    apiVersion: "v2.0.4-STABLE",
-    apiKey: "phonepe_live_5h29sd82",
-    webhookStatus: "Connected",
-
-    emiPayments: true,
-    autoRefund: false,
-    smartRetry: true,
-  },
-  {
-    id: "payu",
-    name: "PayU",
-    icon: FlaskConical,
-    iconBg: "bg-orange-100",
-    iconColor: "text-orange-500",
-    merchantId: "MID-DEV-PAYU",
-    methods: [CreditCard, Landmark],
-    env: "Sandbox",
-    revenue: "$0.00",
-    apiStatus: "Inactive",
-
-    latency: "--",
-    errors24h: "00",
-    apiVersion: "v1.8.2-SANDBOX",
-    apiKey: "payu_test_7823msk2",
-    webhookStatus: "Disconnected",
-
-    emiPayments: false,
-    autoRefund: false,
-    smartRetry: false,
-  },
-];
 
 // ======================================================
 // Style mappings
@@ -464,7 +307,33 @@ const columns = [
 // ======================================================
 
 const PaymentGateway = () => {
-  const [gatewayLedger, setGatewayLedger] = useState(initialLedger);
+  const [rows] = useApi("payment-gateways/ledger");
+  const gatewayLedger = (rows?.gateways || []).map((g) => ({
+    id: g.id,
+    name: g.gateway.charAt(0).toUpperCase() + g.gateway.slice(1),
+    icon: Landmark,
+    iconBg: "bg-indigo-100",
+    iconColor: "text-indigo-600",
+    merchantId: g.merchantId,
+    methods: [],
+    env: g.environment === "live" ? "Live" : "Sandbox",
+    revenue: `₹${Number(g.totalRevenue || 0).toLocaleString("en-IN")}`,
+    apiStatus: g.isActive ? "Healthy" : "Inactive",
+    latency: "—",
+    success: `${g.successRate || 0}%`,
+    sandbox: g.environment !== "live",
+  }));
+  const gatewayProfiles = gatewayLedger.map((g) => ({
+    ...g,
+    subtitle: g.merchantId,
+    badge: g.env.toUpperCase(),
+    badgeTone: "bg-emerald-100 text-emerald-600",
+    status: g.apiStatus,
+    statusTone: g.apiStatus === "Healthy" ? "text-emerald-500" : "text-slate-400",
+    primary: false,
+  }));
+  const transactionPerformance = [];
+  const methodDistribution = [];
   const [selectedGateway, setSelectedGateway] = useState(null);
   const [isGatewayModalOpen, setIsGatewayModalOpen] = useState(false);
 
@@ -478,25 +347,9 @@ const PaymentGateway = () => {
     setSelectedGateway(null);
   };
 
-  const handleUpdateGateway = (updatedGateway) => {
-    setGatewayLedger((currentGateways) =>
-      currentGateways.map((gateway) =>
-        gateway.id === updatedGateway.id ? updatedGateway : gateway
-      )
-    );
-
-    setSelectedGateway(updatedGateway);
-  };
-
-  const handleDeleteGateway = (gatewayToDelete) => {
-    setGatewayLedger((currentGateways) =>
-      currentGateways.filter(
-        (gateway) => gateway.id !== gatewayToDelete.id
-      )
-    );
-
-    closeGatewayModal();
-  };
+  // Saving keys or deleting a gateway is deliberately not connected yet.
+  const handleUpdateGateway = () => alert("Editing gateways is not connected yet. Nothing was saved.");
+  const handleDeleteGateway = () => alert("Deleting gateways is not supported. Nothing was changed.");
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F6FB] p-4 font-sans text-slate-800 sm:p-6">

@@ -6,60 +6,15 @@ import {
 
 import DataTable from '../../components/table/DataTable';
 import TablePagination from '../../components/table/TableSearch';
+import usePayments, { money, count, title } from './usePayments';
 
 // ---------- mock data ----------
 
-const payments = [
-  {
-    id: 'PAY-100001',
-    user: 'Rahul Sharma',
-    type: 'Coin Purchase',
-    amount: '₹499',
-    gateway: 'Razorpay',
-    status: 'Success',
-  },
-  {
-    id: 'PAY-100002',
-    user: 'Ananya Iyer',
-    type: 'Premium Sub',
-    amount: '₹1,299',
-    gateway: 'PhonePe',
-    status: 'Pending',
-  },
-  {
-    id: 'PAY-100003',
-    user: 'Vikram Singh',
-    type: 'Coin Purchase',
-    amount: '₹99',
-    gateway: 'Paytm',
-    status: 'Failed',
-  },
-  {
-    id: 'PAY-100004',
-    user: 'Sneha Kapur',
-    type: 'Tip to RJ',
-    amount: '₹200',
-    gateway: 'Razorpay',
-    status: 'Success',
-  },
-];
 
-const dailyRevenue = [
-  { day: 'MON', v: 30 }, { day: 'TUE', v: 42 }, { day: 'WED', v: 25 },
-  { day: 'THU', v: 38 }, { day: 'FRI', v: 55 }, { day: 'SAT', v: 95 }, { day: 'SUN', v: 20 },
-];
+const dailyRevenue = [];
 
-const revenueByType = [
-  { name: 'Coin Purchases', value: '₹2.6Cr', pct: 67, color: '#6366F1' },
-  { name: 'Subscriptions', value: '₹1.1Cr', pct: 26, color: '#A78BFA' },
-  { name: 'RJ Tipping', value: '₹0.3Cr', pct: 7, color: '#F472B6' },
-];
 
-const gatewayPerformance = [
-  { code: 'RP', name: 'Razorpay', success: '98.2%', vol: '₹2.3Cr', trend: 'up', bg: 'bg-blue-100', color: 'text-blue-600' },
-  { code: 'PP', name: 'PhonePe', success: '97.2%', vol: '₹1.6Cr', trend: 'up', bg: 'bg-purple-100', color: 'text-purple-600' },
-  { code: 'PT', name: 'Paytm', success: '95.5%', vol: '₹0.7Cr', trend: 'down', bg: 'bg-emerald-100', color: 'text-emerald-600' },
-];
+const gatewayPerformance = [];
 
 const statusTone = {
   Success: 'bg-emerald-50 text-emerald-600',
@@ -125,6 +80,23 @@ export default function AllPayments() {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const data = usePayments({ page, limit: pageSize });
+  const payments = data.payments.map((p) => ({
+    id: p.displayCode || p.id,
+    user: p.user?.fullName || 'Unknown user',
+    type: title(p.type),
+    amount: money(p.totalAmount),
+    gateway: title(p.gateway),
+    status: title(p.status),
+  }));
+  const paid = data.revenueByType.reduce((sum, r) => sum + r.revenue, 0);
+  const COLORS = ['#6366F1', '#8B5CF6', '#22C55E'];
+  const revenueByType = data.revenueByType.map((r, i) => ({
+    name: title(r.type),
+    value: money(r.revenue),
+    pct: paid ? Math.round((r.revenue / paid) * 100) : 0,
+    color: COLORS[i % COLORS.length],
+  }));
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F6FB] p-6 font-sans text-slate-800">
@@ -171,15 +143,15 @@ export default function AllPayments() {
 
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Today's Revenue</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">₹5.8L</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1">{money(data.stats.todayRevenue)}</p>
           <div className="h-1 w-10 bg-indigo-500 rounded-full mt-2 mb-1.5" />
-          <p className="text-[11px] text-slate-400">65% of daily target reached</p>
+          <p className="text-[11px] text-slate-400"></p>
         </div>
 
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Success Rate</p>
-          <p className="text-2xl font-bold text-emerald-500 mt-1">98.2%</p>
-          <p className="text-[11px] text-slate-400 mt-1">0.4% improvement</p>
+          <p className="text-2xl font-bold text-emerald-500 mt-1">{data.stats.successRate ?? "—"}%</p>
+          <p className="text-[11px] text-slate-400 mt-1"></p>
         </div>
       </div>
 
@@ -187,23 +159,23 @@ export default function AllPayments() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-5">
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Successful</p>
-          <p className="text-xl font-semibold text-slate-800 mt-1">12,402</p>
+          <p className="text-xl font-semibold text-slate-800 mt-1">{count(data.stats.totalCount)}</p>
         </div>
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Pending</p>
-          <p className="text-xl font-semibold text-slate-800 mt-1">142</p>
+          <p className="text-xl font-semibold text-slate-800 mt-1">{count(data.stats.pendingCount)}</p>
         </div>
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Failed</p>
-          <p className="text-xl font-semibold text-red-500 mt-1">89</p>
+          <p className="text-xl font-semibold text-red-500 mt-1">{count(data.stats.failedCount)}</p>
         </div>
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Refunded</p>
-          <p className="text-xl font-semibold text-slate-800 mt-1">24</p>
+          <p className="text-xl font-semibold text-slate-800 mt-1">{count(data.stats.refundedCount)}</p>
         </div>
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Avg Transaction</p>
-          <p className="text-xl font-semibold text-slate-800 mt-1">₹499</p>
+          <p className="text-xl font-semibold text-slate-800 mt-1">{money(Math.round(data.stats.avgTransaction || 0))}</p>
         </div>
       </div>
 
@@ -261,7 +233,7 @@ export default function AllPayments() {
           <TablePagination
             page={page}
             pageSize={pageSize}
-            totalItems={12402}
+            totalItems={data.total}
             onPageChange={setPage}
             onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
           />

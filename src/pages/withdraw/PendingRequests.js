@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { BarChart, Bar, LineChart, Line, ResponsiveContainer } from 'recharts';
 import {
   SlidersHorizontal, Download, FileText, ChevronDown, Star,
@@ -7,137 +7,61 @@ import {
 
 import DataTable from '../../components/table/DataTable';
 import TablePagination from '../../components/table/TablePagination';
+import useWithdrawals, { money, count, when, label, riskLevel } from './useWithdrawals';
 import TableSearch from '../../components/table/TableSearch';
 
 // ---------- mock data ----------
 
-const statsRow1 = [
-  { label: 'Total Pending', value: '₹18.4L', note: '+12%', noteTone: 'text-emerald-500' },
-  { label: 'Pending Requests', value: '3,250', note: 'Across all categories', noteTone: 'text-slate-400' },
-  { label: 'Received Today', value: '142', note: null, underline: true },
-  { label: 'High Priority', value: '48', note: 'Requires immediate attention', noteTone: 'text-red-500', accent: 'border-l-4 border-red-400' },
-  { label: 'Avg Withdrawal', value: '₹4,500', note: 'Median ticket size', noteTone: 'text-slate-400' },
+const statsRow1 = (s) => [
+  { label: 'Total Pending', value: money(s.totalPending), note: null, noteTone: 'text-emerald-500' },
+  { label: 'Pending Requests', value: count(s.pendingRequestsCount), note: 'Across all categories', noteTone: 'text-slate-400' },
+  { label: 'Received Today', value: count(s.receivedToday), note: null, underline: true },
+  { label: 'High Priority', value: count(s.highPriorityCount), note: 'Requires immediate attention', noteTone: 'text-red-500', accent: 'border-l-4 border-red-400' },
+  { label: 'Avg Withdrawal', value: money(Math.round(s.avgWithdrawal || 0)), note: 'Median ticket size', noteTone: 'text-slate-400' },
 ];
 
-const statsRow2 = [
-  { label: 'Avg Process Time', value: '3.8h', note: 'Within SLA', noteTone: 'text-emerald-500' },
-  { label: 'KYC Pending', value: '156', note: 'Verification required', noteTone: 'text-slate-400' },
-  { label: 'Bank Pending', value: '92', note: 'Pending bank approval', noteTone: 'text-slate-400' },
-  { label: 'Waiting > 24h', value: '12', note: 'Critical Delay', noteTone: 'text-orange-500', accent: 'border-l-4 border-orange-400' },
-  { label: 'SLA Compliance', value: '98.4%', note: 'Monthly goal: 95%', noteTone: 'text-indigo-500' },
+const statsRow2 = (s) => [
+  { label: 'Avg Process Time', value: '—', note: 'Not tracked', noteTone: 'text-emerald-500' },
+  { label: 'KYC Pending', value: count(s.kycPendingCount), note: 'Verification required', noteTone: 'text-slate-400' },
+  { label: 'Bank Pending', value: count(s.bankPendingCount), note: 'Pending bank approval', noteTone: 'text-slate-400' },
+  { label: 'Waiting > 24h', value: count(s.waitingOver24h), note: 'Critical Delay', noteTone: 'text-orange-500', accent: 'border-l-4 border-orange-400' },
+  { label: 'SLA Compliance', value: '—', note: 'Not tracked', noteTone: 'text-indigo-500' },
 ];
 
-const requests = [
-  {
-    id: 'WD-100001',
-    rjId: 'RJ-10023',
-    name: 'Priya Sharma',
-    category: 'Friendship',
-    categoryTone: 'bg-purple-50 text-purple-600',
-    amount: '₹4,500',
-    balance: 'Bal: ₹8,200',
-    method: 'UPI (Paytm)',
-    kyc: 'verified',
-    rating: '4.9',
-    reviews: '240',
-    requestedAmount: '₹4,500.00',
-    withdrawableBal: '₹6,200.00',
-    vpa: 'priya.sharma@paytm',
-    payoutStatus: 'Verified',
-    requestedOn: '24 Oct, 09:45 AM',
-    checklist: [
-      { label: 'PAN Verified', ok: true },
-      { label: 'Aadhaar Verified', ok: true },
-      { label: 'Bank Account', ok: true },
-      { label: 'Fraud Check', ok: false },
-    ],
-    checklistPct: '85%',
-    fraudRisk: 'MEDIUM',
-    fraudAlerts: [
-      'Unusual Earnings Spike (300% in 48h)',
-      'KYC Mismatch: Name on PAN vs Bank',
-    ],
-  },
-  {
-    id: 'WD-100005',
-    rjId: 'RJ-10452',
-    name: 'Sneha Gupta',
-    category: 'Career',
-    categoryTone: 'bg-blue-50 text-blue-600',
-    amount: '₹18,500',
-    balance: 'Bal: ₹24,000',
-    method: 'Bank (HDFC)',
-    kyc: 'verified',
-    rating: '4.7',
-    reviews: '180',
-    requestedAmount: '₹18,500.00',
-    withdrawableBal: '₹24,000.00',
-    vpa: 'XXXX-XXXX-4471',
-    payoutStatus: 'Verified',
-    requestedOn: '24 Oct, 08:10 AM',
-    checklist: [
-      { label: 'PAN Verified', ok: true },
-      { label: 'Aadhaar Verified', ok: true },
-      { label: 'Bank Account', ok: true },
-      { label: 'Fraud Check', ok: true },
-    ],
-    checklistPct: '100%',
-    fraudRisk: 'LOW',
-    fraudAlerts: [],
-  },
-  {
-    id: 'WD-100012',
-    rjId: 'RJ-11201',
-    name: 'Rahul Verma',
-    category: 'Wellness',
-    categoryTone: 'bg-emerald-50 text-emerald-600',
-    amount: '₹2,200',
-    balance: 'Bal: ₹3,900',
-    method: 'UPI (QPay)',
-    kyc: 'pending',
-    rating: '4.5',
-    reviews: '96',
-    requestedAmount: '₹2,200.00',
-    withdrawableBal: '₹3,900.00',
-    vpa: 'rahul.v@qpay',
-    payoutStatus: 'Pending',
-    requestedOn: '24 Oct, 07:22 AM',
-    checklist: [
-      { label: 'PAN Verified', ok: true },
-      { label: 'Aadhaar Verified', ok: false },
-      { label: 'Bank Account', ok: false },
-      { label: 'Fraud Check', ok: false },
-    ],
-    checklistPct: '25%',
-    fraudRisk: 'HIGH',
-    fraudAlerts: [
-      'KYC documents incomplete',
-      'First-time large withdrawal',
-    ],
-  },
-];
+const toRow = (p) => ({
+  ...p,
+  raw: p,
+  id: p.displayCode || p.id,
+  rjId: p.rj.displayCode,
+  name: p.rj.fullName || 'Unnamed RJ',
+  category: p.rj.category || '—',
+  categoryTone: 'bg-purple-50 text-purple-600',
+  amount: money(p.amount),
+  balance: `Bal: ${money(p.withdrawableBalance)}`,
+  method: (p.method || '—').toUpperCase(),
+  kyc: p.rj.kycVerified ? 'verified' : 'pending',
+  rating: p.rj.avgRating ?? '—',
+  reviews: p.rj.totalCallsCount ?? 0,
+  requestedAmount: money(p.amount),
+  withdrawableBal: money(p.withdrawableBalance),
+  vpa: p.vpa || '—',
+  payoutStatus: p.statusLabel,
+  requestedOn: when(p.createdAt),
+  checklist: (Array.isArray(p.verificationChecklist)
+    ? p.verificationChecklist
+    : Object.entries(p.verificationChecklist || {}).map(([k, v]) => ({ label: label(k), ok: Boolean(v) }))),
+  checklistPct: `${p.verificationPct ?? 0}%`,
+  fraudRisk: riskLevel(p.riskScore || 0),
+  fraudAlerts: (p.riskFlags || []).map((f) => (typeof f === 'string' ? f : f.label || f.message)),
+});
 
-const dailyRequests = [
-  { day: 'Mon', v: 40 }, { day: 'Tue', v: 55 }, { day: 'Wed', v: 48 },
-  { day: 'Thu', v: 70 }, { day: 'Fri', v: 62 }, { day: 'Sat', v: 85 }, { day: 'Sun', v: 58 },
-];
+const dailyRequests = [];
 
-const amountTrend = [
-  { x: 1, v: 20 }, { x: 2, v: 35 }, { x: 3, v: 28 }, { x: 4, v: 45 },
-  { x: 5, v: 40 }, { x: 6, v: 55 }, { x: 7, v: 48 },
-];
+const amountTrend = [];
 
-const byCategory = [
-  { name: 'Friendship', pct: 65, color: '#8B5CF6' },
-  { name: 'Career', pct: 25, color: '#3B82F6' },
-  { name: 'Wellness', pct: 10, color: '#22C55E' },
-];
+const byCategory = [];
 
-const urgentQueue = [
-  { name: 'Sneha Gupta', amount: '₹18.5k', initials: 'SG', bg: 'bg-pink-100', color: 'text-pink-600' },
-  { name: 'Amit Kumar', amount: '₹12.2k', initials: 'AK', bg: 'bg-blue-100', color: 'text-blue-600' },
-  { name: 'Riya Patel', amount: '₹9.5k', initials: 'RP', bg: 'bg-orange-100', color: 'text-orange-600' },
-];
+const urgentQueue = [];
 
 // ---------- small components ----------
 
@@ -231,19 +155,20 @@ export default function PendingRequests() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [selectedRequest, setSelectedRequest] = useState(requests[0]);
+  const [amountMin, setAmountMin] = useState('');
+  const [amountMax, setAmountMax] = useState('');
   const [note, setNote] = useState('');
 
-  const filteredRequests = useMemo(() => {
-    if (!search.trim()) return requests;
-    const q = search.trim().toLowerCase();
-    return requests.filter(
-      (r) =>
-        r.name.toLowerCase().includes(q) ||
-        r.rjId.toLowerCase().includes(q) ||
-        r.id.toLowerCase().includes(q)
-    );
-  }, [search]);
+  const { items, stats, pagination, selected, select, busy, approve, reject } = useWithdrawals('pending', {
+    page,
+    limit: pageSize,
+    search: search.trim() || undefined,
+    amountMin: amountMin || undefined,
+    amountMax: amountMax || undefined,
+  });
+  const filteredRequests = items.map(toRow);
+  const selectedRequest = selected && toRow(selected);
+  const setSelectedRequest = (row) => select(row?.raw);
 
   const handleSearchChange = (val) => {
     setSearch(val);
@@ -276,12 +201,12 @@ export default function PendingRequests() {
 
       {/* Stat rows - full width */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
-        {statsRow1.map((s) => (
+        {statsRow1(stats).map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-5">
-        {statsRow2.map((s) => (
+        {statsRow2(stats).map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </div>
@@ -314,8 +239,8 @@ export default function PendingRequests() {
             <div className="flex flex-col gap-1">
               <label className="text-xs text-slate-400">Amount Range</label>
               <div className="flex items-center gap-2">
-                <input placeholder="Min" className="w-20 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-600 outline-none placeholder:text-slate-400" />
-                <input placeholder="Max" className="w-20 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-600 outline-none placeholder:text-slate-400" />
+                <input type="number" value={amountMin} onChange={(e) => { setAmountMin(e.target.value); setPage(1); }} placeholder="Min" className="w-20 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-600 outline-none placeholder:text-slate-400" />
+                <input type="number" value={amountMax} onChange={(e) => { setAmountMax(e.target.value); setPage(1); }} placeholder="Max" className="w-20 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-600 outline-none placeholder:text-slate-400" />
               </div>
             </div>
             <div className="flex flex-col gap-1 min-w-[100px]">
@@ -342,7 +267,7 @@ export default function PendingRequests() {
           <TablePagination
             page={page}
             pageSize={pageSize}
-            totalItems={3250}
+            totalItems={pagination.total}
             onPageChange={setPage}
             onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
           />
@@ -494,10 +419,10 @@ export default function PendingRequests() {
               />
 
               <div className="flex gap-2">
-                <button className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2 hover:bg-slate-200">
-                  Hold Request
+                <button disabled={busy} onClick={() => reject(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2 hover:bg-slate-200">
+                  Reject Request
                 </button>
-                <button className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
+                <button disabled={busy} onClick={() => approve(selected)} className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
                   Approve Payout
                 </button>
               </div>
@@ -523,7 +448,7 @@ export default function PendingRequests() {
               ))}
             </div>
             <button className="flex items-center justify-center gap-1 w-full text-xs font-medium text-indigo-600 mt-3">
-              View all critical (12) <ChevronRight size={12} />
+              View all critical <ChevronRight size={12} />
             </button>
           </div>
         </div>
