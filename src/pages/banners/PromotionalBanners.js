@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   SlidersHorizontal,
   Download,
@@ -19,40 +19,14 @@ import {
 /* Reused from the shared table kit */
 import DataTable from '../../components/table/DataTable';
 import TablePagination from '../../components/table/TablePagination';
+import BannerDetailsModelbox from './BannerDetailsModelbox';
+import BannerForm from './BannerForm';
+import useBanners, { titleCase } from './useBanners';
+import { bannerDistribution, bannerTop } from '../../api/BannersApi';
 
 /* ================================================================== */
 /*  Sample data                                                        */
 /* ================================================================== */
-
-const CAMPAIGNS = [
-  {
-    id: 'c1',
-    thumb: 'from-violet-600 via-fuchsia-600 to-orange-400',
-    name: 'Festival Coin Sale',
-    sub: 'Ends in 2 days',
-    priority: 'HIGH',
-    platforms: ['mobile', 'grid'],
-    status: 'Active',
-  },
-  {
-    id: 'c2',
-    thumb: 'from-slate-800 to-slate-950',
-    name: 'Subscription Upsell',
-    sub: 'Permanent Campaign',
-    priority: 'MEDIUM',
-    platforms: ['grid'],
-    status: 'Active',
-  },
-  {
-    id: 'c3',
-    thumb: 'from-pink-400 via-rose-300 to-sky-300',
-    name: 'Weekly Referral Bonus',
-    sub: 'Scheduled (Nov 15)',
-    priority: 'LOW',
-    platforms: ['mobile', 'grid', 'monitor'],
-    status: 'Scheduled',
-  },
-];
 
 const PLATFORM_ICON = { mobile: Smartphone, grid: Grid3x3, monitor: Monitor };
 
@@ -63,15 +37,14 @@ const PRIORITY_STYLES = {
 };
 
 const STATUS_DOT = {
+  Paused: 'text-orange-500',
+  Draft: 'text-gray-400',
+  Expired: 'text-rose-500',
+  Archived: 'text-gray-400',
   Active: 'text-indigo-600',
   Scheduled: 'text-gray-400',
 };
 
-const TOP_PERFORMING = [
-  { rank: 1, name: 'Festival Coin Sale', rate: '12.4%' },
-  { rank: 2, name: 'Prime Bundle', rate: '8.9%' },
-  { rank: 3, name: 'Diamond Club Upgrade', rate: '7.2%' },
-];
 
 /* ================================================================== */
 /*  Small decorative sparkline                                         */
@@ -204,13 +177,37 @@ function EngagementDonut({ segments, centerValue, centerLabel }) {
 export default function PromotionalBanners() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const {
+    items, total, summary, reload, details, setDetails, openDetails,
+    editing, setEditing, openEdit, remove, archive,
+  } = useBanners('PROMOTIONAL', { page, limit: pageSize });
+  const [distribution, setDistribution] = useState([]);
+  const [top, setTop] = useState([]);
+
+  useEffect(() => {
+    bannerDistribution('PROMOTIONAL').then(setDistribution).catch(() => {});
+    bannerTop('PROMOTIONAL').then(setTop).catch(() => {});
+  }, [items]);
+
+  const rows = items.map((b) => ({
+    publicId: b.publicId,
+    id: b.displayCode,
+    name: b.title,
+    thumbUrl: b.imageUrl,
+    sub: `${{ users: 'Male', rjs: 'Female', all: 'Male and Female' }[b.appAudience]} · ${
+      b.endAt ? `Ends ${new Date(b.endAt).toLocaleDateString()}` : 'Permanent Campaign'
+    }`,
+    priority: b.priorityLabel,
+    platforms: [...new Set(b.platforms.map((p) => (p === 'WEB' ? 'monitor' : 'mobile')))],
+    status: titleCase(b.status),
+  }));
 
   const columns = [
     {
       key: 'thumb',
       label: 'Banner',
       width: '64px',
-      render: (row) => <div className={`h-10 w-14 rounded-lg bg-gradient-to-br ${row.thumb}`} />,
+      render: (row) => <img src={row.thumbUrl} alt="" className="h-10 w-14 rounded-lg object-cover" />,
     },
     {
       key: 'name',
@@ -292,7 +289,7 @@ export default function PromotionalBanners() {
                 Export
               </button>
             </div>
-            <button
+            <button onClick={() => setEditing({})}
               type="button"
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 hover:from-indigo-500 hover:to-violet-500"
             >
@@ -309,8 +306,7 @@ export default function PromotionalBanners() {
             iconBg="bg-blue-50"
             iconText="text-blue-500"
             label="Total Banners"
-            value="124"
-            trend="↗ +12%"
+            value={summary.total ?? 0}
             sparkline={[4, 6, 5, 7, 6, 8, 9]}
           />
           <StatCard
@@ -318,8 +314,7 @@ export default function PromotionalBanners() {
             iconBg="bg-violet-50"
             iconText="text-violet-500"
             label="Active Campaigns"
-            value="18"
-            trend="↗ +5%"
+            value={summary.active ?? 0}
             sparkline={[3, 5, 4, 6, 5, 6, 7]}
           />
           <StatCard
@@ -327,17 +322,16 @@ export default function PromotionalBanners() {
             iconBg="bg-orange-50"
             iconText="text-orange-500"
             label="Total Clicks"
-            value="842.1K"
-            trend="↗ +24%"
+            value={String(summary.totalClicks ?? 0)}
             sparkline={[5, 7, 6, 9, 8, 11, 10]}
           />
           <StatCard
             icon={ImageIcon}
             label="Avg Conversion Rate"
-            value="4.82%"
+            value={`${Number(summary.totalClicks) ? ((Number(summary.totalConversions) / Number(summary.totalClicks)) * 100).toFixed(2) : 0}%`}
             filled
-            progress={48}
-            filledNote="Top: Festival Coin Sale (12%)"
+            progress={summary.total ? Math.round((summary.active / summary.total) * 100) : 0}
+            filledNote={top[0] ? `Top: ${top[0].title}` : ''}
           />
         </div>
 
@@ -352,12 +346,15 @@ export default function PromotionalBanners() {
               </div>
             </div>
 
-            <DataTable columns={columns} data={CAMPAIGNS} rowKey="id" emptyMessage="No campaigns found" />
+            <DataTable columns={columns} data={rows}
+              onRowClick={openDetails}
+              onEditRow={openEdit}
+              onDeleteRow={remove} rowKey="id" emptyMessage="No campaigns found" />
 
             <TablePagination
               page={page}
               pageSize={pageSize}
-              totalItems={124}
+              totalItems={total}
               onPageChange={setPage}
               onPageSizeChange={(size) => {
                 setPageSize(size);
@@ -416,21 +413,21 @@ export default function PromotionalBanners() {
           <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
             <h2 className="mb-4 text-base font-semibold text-gray-800">Engagement Distribution</h2>
             <EngagementDonut
-              centerValue="1.2M"
+              centerValue={String(summary.totalClicks ?? 0)}
               centerLabel="TOTAL HITS"
-              segments={[
-                { label: 'Coin Offers', pct: 62, color: '#4f46e5' },
-                { label: 'Premium', pct: 24, color: '#7c3aed' },
-                { label: 'Referrals', pct: 14, color: '#c2410c' },
-              ]}
+              segments={distribution.map((d, i) => ({
+                label: titleCase(d.category).replace('_', ' '),
+                pct: d.percentage,
+                color: ['#4f46e5', '#7c3aed', '#c2410c', '#0ea5e9', '#94a3b8'][i % 5],
+              }))}
             />
           </div>
 
           <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
             <h2 className="text-base font-semibold text-gray-800">Top Performing</h2>
-            <p className="mb-4 text-xs text-gray-400">By daily conversion rate</p>
+            <p className="mb-4 text-xs text-gray-400">By total clicks</p>
             <div className="flex flex-col gap-3">
-              {TOP_PERFORMING.map((item) => (
+              {top.map((b, i) => ({ rank: i + 1, name: b.title, rate: `${b.ctr}%` })).map((item) => (
                 <div key={item.rank} className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2.5">
                   <div className="flex items-center gap-3">
                     <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600 text-xs font-bold text-white">
@@ -448,6 +445,16 @@ export default function PromotionalBanners() {
           </div>
         </div>
       </div>
+      <BannerDetailsModelbox
+        isOpen={Boolean(details)}
+        banner={details}
+        onClose={() => setDetails(null)}
+        onArchive={archive}
+        onEdit={openEdit}
+      />
+      {editing && (
+        <BannerForm banner={editing} bannerType="PROMOTIONAL" onClose={() => setEditing(null)} onSaved={reload} />
+      )}
     </div>
   );
 }

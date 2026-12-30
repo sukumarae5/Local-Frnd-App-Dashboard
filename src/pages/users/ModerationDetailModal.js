@@ -1,5 +1,5 @@
 import React from "react";
-import { X, ShieldCheck, Download, CheckCircle2, XCircle } from "lucide-react";
+import { X, Download, CheckCircle2, XCircle } from "lucide-react";
 import Card from "../../components/ui/Card";
 
 /**
@@ -13,7 +13,7 @@ import Card from "../../components/ui/Card";
  * this app: open/close state and which row is selected both live in
  * BlockedUsers.jsx, not here.
  */
-function ModerationDetailModal({ user, onClose }) {
+function ModerationDetailModal({ user, onClose, onAction, busy }) {
   if (!user) return null;
 
   const statusTone = {
@@ -82,12 +82,16 @@ function ModerationDetailModal({ user, onClose }) {
           <div className="flex gap-3">
             <button
               type="button"
+              disabled={busy}
+              onClick={() => onAction("unblock")}
               className="flex-1 rounded-xl border border-gray-200 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
-              View Full Profile
+              {user.status === "suspended" ? "Unsuspend" : "Unblock"}
             </button>
             <button
               type="button"
+              disabled={busy}
+              onClick={() => onAction("update")}
               className="flex-1 rounded-xl bg-rose-600 py-2 text-sm font-medium text-white hover:bg-rose-700"
             >
               Update Block
@@ -138,12 +142,16 @@ function ModerationDetailModal({ user, onClose }) {
               <div className="mt-3 flex gap-3">
                 <button
                   type="button"
+              disabled={busy}
+              onClick={() => onAction("accepted")}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-sm font-medium text-emerald-600 hover:bg-emerald-100"
                 >
                   <CheckCircle2 className="h-4 w-4" /> Accept Appeal
                 </button>
                 <button
                   type="button"
+              disabled={busy}
+              onClick={() => onAction("rejected")}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2 text-sm font-medium text-rose-600 hover:bg-rose-100"
                 >
                   <XCircle className="h-4 w-4" /> Reject
@@ -175,16 +183,13 @@ function ModerationDetailModal({ user, onClose }) {
         <div className="sticky bottom-0 flex gap-3 border-t border-gray-100 bg-white p-4">
           <button
             type="button"
+              disabled={busy}
+              onClick={() => onAction("audit")}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             <Download className="h-4 w-4" /> Download Audit
           </button>
-          <button
-            type="button"
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
-            <ShieldCheck className="h-4 w-4" /> Review Appeal
-          </button>
+          
         </div>
       </aside>
     </>

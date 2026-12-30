@@ -1,35 +1,35 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import {
-  RotateCw, FileBarChart2, ChevronRight, SlidersHorizontal, ChevronDown,
+  RotateCw, FileBarChart2, ChevronRight, SlidersHorizontal, 
   FileText, ArrowUpCircle, ArrowDownCircle, PhoneCall, Gift, ChevronLeft,
 } from "lucide-react";
 import { BarChart, Bar, ResponsiveContainer, Cell, PieChart, Pie } from "recharts";
 import DataTable from "../../components/table/DataTable";
 import TransactionDetailModal from "./TransactionDetailModal";
-
 /* ------------------------------------------------------------------ */
 /*  Mock data — swap for real calls to transactions.service.js        */
 /* ------------------------------------------------------------------ */
 
 const flowCards = [
-  { label: "Total Transactions", value: "142,850", badge: "+9%", badgeTone: "text-emerald-600",
+  { label: "Total Transactions", stat: "total", badge: "", badgeTone: "text-emerald-600",
     icon: FileText, iconBg: "bg-indigo-50", iconColor: "text-indigo-600", barColor: "bg-indigo-500" },
-  { label: "Coin Credits", value: "850.4K", badge: "+6.2%", badgeTone: "text-emerald-600",
+  { label: "Coin Credits", stat: "credits", badge: "", badgeTone: "text-emerald-600",
     icon: ArrowUpCircle, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", barColor: "bg-emerald-500" },
-  { label: "Coin Debits", value: "422.1K", badge: "-8.6%", badgeTone: "text-rose-600",
+  { label: "Coin Debits", stat: "debits", badge: "", badgeTone: "text-rose-600",
     icon: ArrowDownCircle, iconBg: "bg-rose-50", iconColor: "text-rose-500", barColor: "bg-rose-500" },
-  { label: "Coins in Calls", value: "290.5K", badge: "+9%", badgeTone: "text-emerald-600",
+  { label: "Coins in Calls", stat: "calls", badge: "", badgeTone: "text-emerald-600",
     icon: PhoneCall, iconBg: "bg-violet-50", iconColor: "text-violet-600", barColor: "bg-violet-500" },
-  { label: "Bonus Coins", value: "45,210", badge: "FLAT", badgeTone: "text-gray-400",
+  { label: "Bonus Coins", stat: "bonus", badge: "", badgeTone: "text-gray-400",
     icon: Gift, iconBg: "bg-amber-50", iconColor: "text-amber-600", barColor: "bg-amber-400" },
 ];
 
 const summaryCards = [
-  { label: "Referral Coins", value: "12.4K" },
-  { label: "Refunds", value: "1,240" },
-  { label: "Wallet Adjustments", value: "342" },
-  { label: "Total Circulating", value: "2.9M", highlighted: true },
-  { label: "Success Rate", value: "99.8%", barColor: "bg-emerald-500", percent: 99.8 },
+  { label: "Referral Coins", stat: "referral" },
+  { label: "Refunds", stat: "refunds" },
+  { label: "Wallet Adjustments", stat: "adjustments" },
+  { label: "Total Circulating", stat: "circulating", highlighted: true },
+  { label: "Success Rate", stat: "successRate", barColor: "bg-emerald-500" },
 ];
 
 // In a real page this comes from transactions.service.js, already
@@ -38,43 +38,6 @@ const summaryCards = [
 // The extra fields (internalId, category, device, timestamp) back the
 // TransactionDetailModal detail view — once transactions.service.js
 // returns these for real, nothing on the panel side needs to change.
-const allTransactions = [
-  {
-    txnId: "CTX-100001", txnTone: "text-indigo-600", userName: "Rahul Kumar", avatar: "RK",
-    userTag: "User ID: 88258", type: "Purchase", typeTone: "bg-blue-50 text-blue-600",
-    amount: "+500", balance: "Bal: 1,500", status: "Successful", statusTone: "text-emerald-600",
-    internalId: "a1-e498-cbef", category: "Purchase / Subscription", device: "iPhone 14 Pro (103.22.x.x)",
-    timestamp: "2025-02-19 14:23:11",
-  },
-  {
-    txnId: "CTX-100002", txnTone: "text-gray-700", userName: "Sneha J.", avatar: "SJ",
-    userTag: "RJ ID: 44290", type: "Call Use", typeTone: "bg-rose-50 text-rose-600",
-    amount: "-120", balance: "Bal: 890", status: "Successful", statusTone: "text-emerald-600",
-    internalId: "b7-1120-daf2", category: "Call Usage", device: "Android (Chrome)",
-    timestamp: "2025-02-19 13:58:02",
-  },
-  {
-    txnId: "CTX-100003", txnTone: "text-gray-700", userName: "Priya Verma", avatar: "PV",
-    userTag: "User ID: 33021", type: "Bonus", typeTone: "bg-amber-50 text-amber-600",
-    amount: "+50", balance: "Bal: 1,550", status: "Pending", statusTone: "text-amber-600",
-    internalId: "c3-9082-1af0", category: "Bonus Credit", device: "iOS App",
-    timestamp: "2025-02-19 12:41:47",
-  },
-  {
-    txnId: "CTX-100004", txnTone: "text-rose-600", userName: "Ankit M.", avatar: "AM",
-    userTag: "User ID: 11203", type: "Refund", typeTone: "bg-rose-50 text-rose-600",
-    amount: "-1,000", balance: "Bal: 0", status: "Failed", statusTone: "text-rose-600",
-    internalId: "d9-7743-b011", category: "Refund", device: "Web (Firefox)",
-    timestamp: "2025-02-19 11:05:33",
-  },
-];
-
-const TOTAL_RECORDS = 142850;
-
-// Daily transaction volume for the bottom-left chart — swap for the
-// real series once transactions.service.js returns one.
-const dailyVolume = [4, 5, 3, 6, 5, 8, 6, 5, 7, 4, 6, 5].map((v, i) => ({ i, v }));
-
 /* ------------------------------------------------------------------ */
 /*  Building blocks                                                   */
 /* ------------------------------------------------------------------ */
@@ -117,12 +80,13 @@ function SummaryCard({ label, value, highlighted, barColor, percent }) {
   );
 }
 
-function FilterSelect({ value }) {
+function FilterSelect({ value, onChange, options }) {
   return (
-    <button className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-500 shadow-sm">
-      {value}
-      <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
-    </button>
+    <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-500 shadow-sm">
+      {options.map(([v, label]) => (
+        <option key={v} value={v}>{label}</option>
+      ))}
+    </select>
   );
 }
 
@@ -182,19 +146,77 @@ const transactionColumns = [
 /*  Main component                                                    */
 /* ------------------------------------------------------------------ */
 
+const titleCase = (v) => v.charAt(0).toUpperCase() + v.slice(1);
+const STATUS_TONE = { completed: "text-emerald-600", pending: "text-amber-600", failed: "text-rose-600", reversed: "text-gray-500" };
+
+const toRow = (t) => {
+  const debit = t.type === "debit";
+  const name = t.user?.fullName || "Unknown user";
+  return {
+    txnId: `TXN-${t.id}`,
+    txnTone: "text-gray-700",
+    userName: name,
+    avatar: name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
+    userTag: t.user?.displayCode || "",
+    type: titleCase(t.type),
+    typeTone: debit ? "bg-rose-50 text-rose-600" : "bg-blue-50 text-blue-600",
+    amount: `${debit ? "-" : "+"}${Math.abs(Number(t.coins)).toLocaleString()}`,
+    balance: t.amount ? `Value: ${t.amount}` : "",
+    status: titleCase(t.status),
+    statusTone: STATUS_TONE[t.status],
+    internalId: t.publicId,
+    category: t.description || titleCase(t.type),
+    device: "Not recorded",
+    timestamp: new Date(t.createdAt).toLocaleString(),
+  };
+};
+
 const CoinTransactions = () => {
-  const [search, setSearch] = useState("");
-  const [selectedRows, setSelectedRows] = useState(["CTX-100001"]);
+  const empty = { search: "", type: "", direction: "", status: "", dateFrom: "", dateTo: "" };
+  const [draft, setDraft] = useState(empty);
+  const [applied, setApplied] = useState({});
+  const [selectedRows, setSelectedRows] = useState([]);
   const [page, setPage] = useState(1);
   const [activeTxn, setActiveTxn] = useState(null);
+  const [data, setData] = useState({ transactions: [], pagination: { total: 0, totalPages: 0 }, stats: {} });
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const set = (key) => (value) => setDraft((d) => ({ ...d, [key]: value }));
 
-  const filteredTransactions = useMemo(() => {
-    if (!search.trim()) return allTransactions;
-    const q = search.toLowerCase();
-    return allTransactions.filter((row) =>
-      [row.txnId, row.userName].some((field) => field.toLowerCase().includes(q))
-    );
-  }, [search]);
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    setError("");
+    setActiveTxn(null);
+    axios
+      .get(`${process.env.REACT_APP_API}/api/wallet/transactions`, { params: { page, limit: 10, ...applied } })
+      .then((res) => live && setData(res.data.data))
+      .catch((err) => live && setError(err.response?.data?.message || "Unable to load transactions"))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [page, applied, refreshKey]);
+
+  const applyFilters = () => {
+    const next = Object.fromEntries(Object.entries(draft).filter(([, v]) => v.trim()));
+    if (next.dateFrom) next.dateFrom = new Date(`${next.dateFrom}T00:00:00`).toISOString();
+    if (next.dateTo) next.dateTo = new Date(`${next.dateTo}T23:59:59`).toISOString();
+    setPage(1);
+    setApplied(next);
+  };
+
+  const rows = data.transactions.map(toRow);
+  const { stats } = data;
+  const { total, totalPages } = data.pagination;
+  const show = (key) => (stats[key] === undefined ? "—" : key === "successRate" ? `${stats[key]}%` : stats[key].toLocaleString());
+  const volume = (stats.daily || []).map((d, i) => ({ i, v: d.count }));
+  const flow = (stats.credits || 0) + (stats.debits || 0);
+  const creditShare = flow ? Math.round((stats.credits / flow) * 100) : 0;
+  const firstPage = Math.max(1, Math.min(page - 1, totalPages - 2));
+  const pages = [0, 1, 2].map((n) => firstPage + n).filter((p) => p <= Math.max(totalPages, 1));
+  const dayLabel = (n) => (stats.daily?.[n] ? new Date(`${stats.daily[n].date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
 
   return (
     <div className="min-h-screen bg-[#f6f5fb] p-6">
@@ -212,7 +234,7 @@ const CoinTransactions = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
+          <button onClick={() => setRefreshKey((k) => k + 1)} title="Refresh" className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
             <RotateCw className="h-4 w-4" />
           </button>
           <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
@@ -223,12 +245,12 @@ const CoinTransactions = () => {
 
       {/* Flow cards */}
       <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {flowCards.map((c) => <FlowCard key={c.label} {...c} />)}
+        {flowCards.map((c) => <FlowCard key={c.label} {...c} value={show(c.stat)} />)}
       </div>
 
       {/* Summary cards */}
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {summaryCards.map((c) => <SummaryCard key={c.label} {...c} />)}
+        {summaryCards.map((c) => <SummaryCard {...c} key={c.label} value={show(c.stat)} percent={stats.successRate || 0} />)}
       </div>
 
       {/* Main two-column layout — the left column (table + charts)
@@ -244,44 +266,47 @@ const CoinTransactions = () => {
             </button>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="CTX-..."
-                className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-              />
-              <FilterSelect value="All Types" />
-              <FilterSelect value="Direction" />
-              <FilterSelect value="Successful" />
-              <FilterSelect value="User Wallet" />
-              <button className="rounded-xl bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-600">
-                Apply Filters
-              </button>
+                  value={draft.search}
+                  onChange={(e) => set("search")(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && applyFilters()}
+                  placeholder="Name, mobile or TXN-..."
+                  className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                />
+                <FilterSelect value={draft.type} onChange={set("type")} options={[["", "All Types"], ["recharge", "Recharge"], ["credit", "Credit"], ["debit", "Debit"], ["bonus", "Bonus"], ["refund", "Refund"]]} />
+                <FilterSelect value={draft.direction} onChange={set("direction")} options={[["", "Direction"], ["credit", "Money in"], ["debit", "Money out"]]} />
+                <FilterSelect value={draft.status} onChange={set("status")} options={[["", "All Statuses"], ["completed", "Successful"], ["pending", "Pending"], ["failed", "Failed"], ["reversed", "Reversed"]]} />
+                {["dateFrom", "dateTo"].map((key) => (
+                  <input key={key} type="date" aria-label={key} value={draft[key]} onChange={(e) => set(key)(e.target.value)} className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-500" />
+                ))}
+                <button onClick={applyFilters} className="rounded-xl bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-600">
+                  Apply Filters
+                </button>
             </div>
           </div>
 
           {/* Table */}
           <DataTable
             columns={transactionColumns}
-            data={filteredTransactions}
+            data={rows}
             rowKey="txnId"
             selectable
             selectedRows={selectedRows}
             onSelectRows={setSelectedRows}
             onRowClick={setActiveTxn}
             activeRowKey={activeTxn?.txnId}
-            emptyMessage="No transactions found"
+            emptyMessage={loading ? "Loading..." : error || "No transactions found"}
           />
 
           {/* Pagination — compact pill style to match the reference */}
           <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-sm sm:flex-row">
             <p className="text-xs text-gray-400">
-              Showing 1 to 10 of {TOTAL_RECORDS.toLocaleString()} transactions
+              Showing {total ? (page - 1) * 10 + 1 : 0} to {Math.min(page * 10, total)} of {total.toLocaleString()} transactions
             </p>
             <div className="flex items-center gap-1.5">
-              <button className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:bg-gray-50">
+              <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:bg-gray-50">
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              {[1, 2, 3].map((p) => (
+              {pages.map((p) => (
                 <button
                   key={p}
                   onClick={() => setPage(p)}
@@ -292,7 +317,7 @@ const CoinTransactions = () => {
                   {p}
                 </button>
               ))}
-              <button className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:bg-gray-50">
+              <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:bg-gray-50">
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -305,17 +330,17 @@ const CoinTransactions = () => {
               <p className="mb-2 text-xs text-gray-400">Last 30 days activity log</p>
               <div className="h-32">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dailyVolume} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+                  <BarChart data={volume} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
                     <Bar dataKey="v" radius={[3, 3, 0, 0]} barSize={12}>
-                      {dailyVolume.map((_, i) => (
-                        <Cell key={i} fill={i === 5 ? "#4f46e5" : "#c7d2fe"} />
+                      {volume.map((_, i) => (
+                        <Cell key={i} fill={i === 29 ? "#4f46e5" : "#c7d2fe"} />
                       ))}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
               <div className="mt-1 flex justify-between text-[10px] text-gray-400">
-                <span>1 Oct</span><span>15 Oct</span><span>30 Oct</span>
+                <span>{dayLabel(0)}</span><span>{dayLabel(14)}</span><span>{dayLabel(29)}</span>
               </div>
             </div>
 
@@ -325,7 +350,7 @@ const CoinTransactions = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      data={[{ name: "Credits", value: 68 }, { name: "Debits", value: 32 }]}
+                      data={[{ name: "Credits", value: creditShare }, { name: "Debits", value: flow ? 100 - creditShare : 0 }]}
                       dataKey="value" innerRadius={36} outerRadius={50} paddingAngle={2}
                     >
                       <Cell fill="#4f46e5" />
@@ -334,7 +359,7 @@ const CoinTransactions = () => {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <p className="text-base font-bold text-gray-800">68%</p>
+                  <p className="text-base font-bold text-gray-800">{creditShare}%</p>
                 </div>
               </div>
               <div className="mt-2 flex justify-center gap-4 text-xs text-gray-500">

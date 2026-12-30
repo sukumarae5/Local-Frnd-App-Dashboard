@@ -14,17 +14,20 @@ import {
   RefreshCw,
   Upload,
   Plus,
-  Image as ImageIcon,
+  
   CheckCircle2,
-  PauseCircle,
 } from "lucide-react";
 
 import DataTable from "../../components/table/DataTable";
 import TablePagination from "../../components/table/TablePagination";
 import TableSearch from "../../components/table/TableSearch";
 
+import axios from "axios";
 import AddOffers from "./AddOffers";
+import OfferDetails, { ConfirmModal, TRANSITIONS } from "./OfferDetails";
+import { BULKOFFERSTATUS } from "../../api/OffersApi";
 import EditOffers from "./EditOffers";
+import { Eye, Pencil, Pause, Play, Trash2 } from "lucide-react";
 
 import {
   getOffersRequest,
@@ -41,50 +44,9 @@ import {
 } from "../../features/Offers/OffersAction";
 
 
-// =========================================================
-// STATIC CHART DATA
-// =========================================================
-
-const dailyRedemptions = [
-  { day: "Mon", value: 30 },
-  { day: "Tue", value: 45 },
-  { day: "Wed", value: 38 },
-  { day: "Thu", value: 60 },
-  { day: "Fri", value: 52 },
-  { day: "Sat", value: 70 },
-  { day: "Sun", value: 48 },
-];
-
-
-// =========================================================
-// RECENT ACTIVITY
-// =========================================================
-
-const activity = [
-  {
-    icon: CheckCircle2,
-    color: "text-green-500",
-    title: "Offer Created",
-    sub: '"Double Coins Weekend"',
-    by: "By Admin",
-    time: "2 mins ago",
-  },
-  {
-    icon: PauseCircle,
-    color: "text-amber-500",
-    title: "Campaign Paused",
-    sub: '"Wallet Cashback"',
-    by: "By System",
-    time: "18 mins ago",
-  },
-];
-
-
-// =========================================================
-// STATUS STYLES
-// =========================================================
-
 const statusStyles = {
+  Draft: "bg-slate-100 text-slate-600",
+  Paused: "bg-amber-100 text-amber-600",
   Active: "bg-green-100 text-green-600",
   Scheduled: "bg-purple-100 text-purple-600",
   Expired: "bg-slate-100 text-slate-500",
@@ -235,6 +197,14 @@ const normalizeStatus = (value) => {
 
   if (status === "expired") {
     return "Expired";
+  }
+
+  if (status === "draft") {
+    return "Draft";
+  }
+
+  if (status === "paused") {
+    return "Paused";
   }
 
   if (status === "inactive") {
@@ -409,6 +379,7 @@ const normalizeOffer = (item, index) => {
 
     redemptions:
       Number(
+        item?.analytics?.redemptionsCount ??
         item?.redemptions ??
           item?.redemptionCount ??
           item?.redemption_count ??
@@ -466,6 +437,12 @@ const normalizeOffer = (item, index) => {
       item?.applicable_to_all ??
       false,
 
+    publicId: item?.publicId,
+    displayCode: item?.displayCode,
+    redemptionsCount: Number(item?.analytics?.redemptionsCount ?? 0),
+    revenueGenerated: Number(item?.analytics?.revenueGenerated ?? 0),
+    createdAt: item?.createdAt,
+
     originalData: item,
   };
 };
@@ -475,103 +452,72 @@ const normalizeOffer = (item, index) => {
 // TABLE COLUMNS
 // =========================================================
 
+const rewardText = (offer) => {
+  const value = Number(offer.discountValue || 0);
+  if (offer.discountType === "BONUS_COINS") return `+${value} coins`;
+  if (offer.discountType === "MULTIPLIER") return `${value}x coins`;
+  const amount = offer.discountType === "PERCENTAGE" ? `${value}%` : `₹${value}`;
+  return `${amount} ${offer.offerType === "CASHBACK" ? "cashback" : offer.offerType === "BONUS_COINS" ? "bonus" : "off"}`;
+};
+
+const shortDate = (value) =>
+  value ? new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "2-digit" }) : null;
+
 const columns = [
   {
-    key: "banner",
-    label: "Banner",
-    width: "64px",
-
-    render: (row) =>
-      row.bannerImage ? (
-        <div className="h-8 w-10 overflow-hidden rounded-md bg-slate-100">
-          <img
-            src={row.bannerImage}
-            alt={row.name}
-            className="h-full w-full object-cover"
-          />
-        </div>
-      ) : (
-        <div
-          className={`flex h-8 w-10 items-center justify-center rounded-md bg-gradient-to-br ${
-            row.banner ||
-            "from-indigo-400 to-blue-500"
-          }`}
-        >
-          <ImageIcon
-            size={14}
-            className="text-white/80"
-          />
-        </div>
-      ),
-  },
-
-  {
     key: "name",
-    label: "Offer Name",
-    sortable: true,
-    width: "1.6fr",
-
+    label: "Offer",
     render: (row) => (
-      <div>
-        <p className="font-medium text-slate-800">
-          {row.name}
-        </p>
-
-        <p className="text-xs text-slate-400">
-          {row.id}
+      <div className="min-w-[150px]">
+        <p className="font-medium text-slate-800">{row.name}</p>
+        <span className="mt-1 inline-block rounded border border-dashed border-indigo-300 bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-600">
+          {row.originalData.couponCode}
+        </span>
+      </div>
+    ),
+  },
+  {
+    key: "reward",
+    label: "Customer gets",
+    render: (row) => (
+      <div className="whitespace-nowrap">
+        <p className="font-semibold text-slate-700">{rewardText(row.originalData)}</p>
+        <p className="text-[11px] text-slate-400">
+          {row.originalData.applicableToAll ? "All plans" : `${row.originalData.applicablePlanIds?.length || 0} plan(s)`}
         </p>
       </div>
     ),
   },
-
   {
-    key: "typeLabel",
-    label: "Type",
-    width: "130px",
-
+    key: "endAt",
+    label: "Validity",
+    sortable: true,
     render: (row) => (
-      <span
-        className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
-          row.typeColor ||
-          "bg-indigo-100 text-indigo-600"
-        }`}
-      >
-        {row.typeLabel}
-      </span>
+      <div className="whitespace-nowrap text-xs">
+        <p className="text-slate-700">{shortDate(row.originalData.startAt) || "Now"}</p>
+        <p className="text-slate-400">to {shortDate(row.originalData.endAt) || "no end date"}</p>
+      </div>
     ),
   },
-
   {
-    key: "coupon",
-    label: "Coupon",
-    width: "110px",
-  },
-
-  {
-    key: "discount",
-    label: "Discount",
-    width: "110px",
-  },
-
-  {
-    key: "redemptions",
-    label: "Redemptions",
+    key: "redemptionsCount",
+    label: "Used",
     sortable: true,
-    width: "140px",
+    render: (row) => (
+      <div className="whitespace-nowrap">
+        <p className="text-slate-700">
+          {row.redemptionsCount}
+          {row.originalData.maxRedemptions ? ` / ${row.originalData.maxRedemptions}` : ""}
+        </p>
+        <p className="text-[11px] text-slate-400">₹{row.revenueGenerated} earned</p>
+      </div>
+    ),
   },
-
   {
     key: "status",
     label: "Status",
-    width: "110px",
-
     render: (row) => (
-      <span
-        className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-          statusStyles[row.status] ||
-          "bg-slate-100 text-slate-600"
-        }`}
-      >
+      <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[row.status] || "bg-slate-100 text-slate-600"}`}>
         {row.status}
       </span>
     ),
@@ -667,25 +613,15 @@ const Offers = () => {
   // DASHBOARD VALUES
   // =========================================================
 
-  const totalViews =
-    Number(
-      dashboardSummary?.totalViews ??
-      0
-    );
-
   const totalClicks =
     Number(
       dashboardSummary?.totalClicks ??
       0
     );
 
+  const totalRedeemed = Number(dashboardSummary?.redemptions ?? 0);
   const conversionRate =
-    totalViews > 0
-      ? (
-          (totalClicks / totalViews) *
-          100
-        ).toFixed(1)
-      : "0.0";
+    totalClicks > 0 ? ((totalRedeemed / totalClicks) * 100).toFixed(1) : "0.0";
 
 
   // =========================================================
@@ -847,11 +783,7 @@ const Offers = () => {
           label: "Avg Discount",
 
           value:
-            `${
-              dashboardSummary
-                ?.avgDiscount ??
-              0
-            }%`,
+            Number(dashboardSummary?.avgDiscount ?? 0).toFixed(2),
 
           bars: [
             40,
@@ -865,11 +797,7 @@ const Offers = () => {
         {
           label: "ROI",
 
-          value:
-            dashboardSummary?.roi !==
-            undefined
-              ? `${dashboardSummary.roi}x`
-              : "0x",
+          value: "—",
 
           bars: [
             50,
@@ -915,12 +843,12 @@ const Offers = () => {
   const [
     status,
     setStatus,
-  ] = useState("Active");
+  ] = useState("All Statuses");
 
   const [
     discountType,
     setDiscountType,
-  ] = useState("Percentage");
+  ] = useState("All Discounts");
 
 
   // =========================================================
@@ -940,12 +868,12 @@ const Offers = () => {
   const [
     sortBy,
     setSortBy,
-  ] = useState("name");
+  ] = useState("createdAt");
 
   const [
     sortDirection,
     setSortDirection,
-  ] = useState("asc");
+  ] = useState("desc");
 
   const [
     page,
@@ -967,20 +895,112 @@ const Offers = () => {
   // GET OFFERS + DASHBOARD
   // =========================================================
 
+  const toParam = (label, all) =>
+    label === all ? undefined : label.toUpperCase().replace(/ /g, "_");
+
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [applied, setApplied] = useState({});
+  const [query, setQuery] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [detailsId, setDetailsId] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [bulkResults, setBulkResults] = useState(null);
+  const pagination = useSelector((state) => state.offers?.pagination);
+  const reload = () => setRefreshKey((k) => k + 1);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), 400);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   useEffect(() => {
     dispatch(
-      getOffersRequest()
+      getOffersRequest({
+        page,
+        limit: pageSize,
+        sortBy,
+        sortOrder: sortDirection,
+        search: query || undefined,
+        ...applied,
+      })
     );
+    setSelectedRows([]);
+  }, [dispatch, page, pageSize, sortBy, sortDirection, query, applied, refreshKey]);
 
-    dispatch(
-      getOffersDashboardRequest()
-    );
-  }, [dispatch]);
+  useEffect(() => {
+    dispatch(getOffersDashboardRequest());
+  }, [dispatch, refreshKey]);
 
+  const applyFilters = () => {
+    setPage(1);
+    setApplied({
+      offerType: toParam(offerType, "All Types"),
+      status: toParam(status, "All Statuses"),
+      discountType: toParam(discountType, "All Discounts"),
+      dateFrom: dateFrom ? new Date(`${dateFrom}T00:00:00`).toISOString() : undefined,
+      dateTo: dateTo ? new Date(`${dateTo}T23:59:59.999`).toISOString() : undefined,
+    });
+  };
 
-  // =========================================================
-  // ADD SUCCESS
-  // =========================================================
+  const tableColumns = [
+    ...columns,
+    {
+      key: "actions",
+      label: "Actions",
+      render: (row) => {
+        const status = row.status.toUpperCase();
+        const next = status === "PAUSED" ? "ACTIVE" : ["ACTIVE", "SCHEDULED"].includes(status) ? "PAUSED" : null;
+        const button = (title, Icon, onClick, tone = "text-slate-500 hover:bg-slate-100") => (
+          <button
+            type="button"
+            title={title}
+            aria-label={title}
+            onClick={(event) => {
+              event.stopPropagation();
+              onClick();
+            }}
+            className={`rounded-md p-1.5 ${tone}`}
+          >
+            <Icon size={15} />
+          </button>
+        );
+        return (
+          <div className="flex items-center gap-1">
+            {button("View details", Eye, () => setDetailsId(row.publicId))}
+            {button("Edit", Pencil, () => handleEditRow(row))}
+            {next &&
+              button(next === "PAUSED" ? "Pause" : "Resume", next === "PAUSED" ? Pause : Play, () =>
+                setConfirm({ status: next, ids: [row.publicId] })
+              )}
+            {button("Delete", Trash2, () => handleDeleteRow(row), "text-rose-500 hover:bg-rose-50")}
+          </div>
+        );
+      },
+    },
+  ];
+
+  const runConfirmed = async () => {
+    if (confirm.deleteId) {
+      dispatch(deleteOfferRequest(confirm.deleteId));
+      setConfirm(null);
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await axios.post(BULKOFFERSTATUS, {
+        publicIds: confirm.ids || selectedRows,
+        status: confirm.status,
+      });
+      setBulkResults(res.data?.data ?? []);
+      reload();
+    } catch (err) {
+      alert(err.response?.data?.message || "Bulk update failed");
+    }
+    setBusy(false);
+    setConfirm(null);
+  };
 
   useEffect(() => {
     if (!addSuccess) {
@@ -998,13 +1018,7 @@ const Offers = () => {
       clearAddOfferStatus()
     );
 
-    dispatch(
-      getOffersRequest()
-    );
-
-    dispatch(
-      getOffersDashboardRequest()
-    );
+    reload();
   }, [
     addSuccess,
     addMessage,
@@ -1057,13 +1071,7 @@ const Offers = () => {
       clearEditOfferStatus()
     );
 
-    dispatch(
-      getOffersRequest()
-    );
-
-    dispatch(
-      getOffersDashboardRequest()
-    );
+    reload();
   }, [
     editSuccess,
     editMessage,
@@ -1114,13 +1122,7 @@ const Offers = () => {
       clearDeleteOfferStatus()
     );
 
-    dispatch(
-      getOffersRequest()
-    );
-
-    dispatch(
-      getOffersDashboardRequest()
-    );
+    reload();
   }, [
     deleteSuccess,
     deleteMessage,
@@ -1180,11 +1182,7 @@ const Offers = () => {
   // =========================================================
 
   useEffect(() => {
-    setOffers(
-      formattedApiOffers
-    );
-
-    setPage(1);
+     setOffers(formattedApiOffers);
 
     setSelectedRows([]);
   }, [formattedApiOffers]);
@@ -1194,134 +1192,10 @@ const Offers = () => {
   // FILTER + SORT
   // =========================================================
 
-  const filteredSorted =
-    useMemo(() => {
-      let rows = [...offers];
+  const totalItems = pagination?.total ?? 0;
+  const pageRows = offers;
 
-      if (search.trim()) {
-        const query =
-          search
-            .trim()
-            .toLowerCase();
-
-        rows = rows.filter(
-          (row) => {
-            return (
-              String(
-                row.name || ""
-              )
-                .toLowerCase()
-                .includes(query) ||
-
-              String(
-                row.coupon || ""
-              )
-                .toLowerCase()
-                .includes(query) ||
-
-              String(
-                row.id || ""
-              )
-                .toLowerCase()
-                .includes(query) ||
-
-              String(
-                row.typeLabel || ""
-              )
-                .toLowerCase()
-                .includes(query) ||
-
-              String(
-                row.status || ""
-              )
-                .toLowerCase()
-                .includes(query)
-            );
-          }
-        );
-      }
-
-      rows.sort(
-        (a, b) => {
-          const first =
-            a?.[sortBy];
-
-          const second =
-            b?.[sortBy];
-
-          if (
-            typeof first ===
-              "number" &&
-            typeof second ===
-              "number"
-          ) {
-            return sortDirection ===
-              "asc"
-              ? first - second
-              : second - first;
-          }
-
-          return sortDirection ===
-            "asc"
-            ? String(
-                first ?? ""
-              ).localeCompare(
-                String(
-                  second ?? ""
-                )
-              )
-            : String(
-                second ?? ""
-              ).localeCompare(
-                String(
-                  first ?? ""
-                )
-              );
-        }
-      );
-
-      return rows;
-    }, [
-      offers,
-      search,
-      sortBy,
-      sortDirection,
-    ]);
-
-
-  // =========================================================
-  // PAGINATION
-  // =========================================================
-
-  const totalItems =
-    filteredSorted.length;
-
-  const pageRows =
-    useMemo(() => {
-      const start =
-        (page - 1) *
-        pageSize;
-
-      return filteredSorted.slice(
-        start,
-        start + pageSize
-      );
-    }, [
-      filteredSorted,
-      page,
-      pageSize,
-    ]);
-
-
-  // =========================================================
-  // MOBILE PREVIEW
-  // SAME DATA AS TABLE
-  // =========================================================
-
-  const previewOffer =
-    pageRows?.[0] ||
-    filteredSorted?.[0] ||
-    null;
+  const previewOffer = pageRows?.[0] || null;
 
 
   // =========================================================
@@ -1421,13 +1295,7 @@ const Offers = () => {
   // =========================================================
 
   const handleRefresh = () => {
-    dispatch(
-      getOffersRequest()
-    );
-
-    dispatch(
-      getOffersDashboardRequest()
-    );
+    reload();
   };
 
 
@@ -1596,36 +1464,12 @@ const Offers = () => {
       offersPublicId
     );
 
-    dispatch(
-      deleteOfferRequest(
-        offersPublicId
-      )
-    );
+    setConfirm({ deleteId: offersPublicId });
   };
 
 
   // =========================================================
   // DELETE SELECTED
-  // =========================================================
-
-  const handleDeleteSelected = (
-    ids
-  ) => {
-    if (
-      !Array.isArray(ids) ||
-      ids.length === 0
-    ) {
-      return;
-    }
-
-    alert(
-      "Please delete offers individually."
-    );
-  };
-
-
-  // =========================================================
-  // UI
   // =========================================================
 
   return (
@@ -1779,7 +1623,7 @@ const Offers = () => {
           MAIN CONTENT
       ===================================================== */}
 
-      <div className="grid max-w-full grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid max-w-full grid-cols-1 gap-5">
 
 
         {/* ===================================================
@@ -1801,6 +1645,7 @@ const Offers = () => {
               }
               options={[
                 "All Types",
+                  "Discount",
                 "Flash Sale",
                 "Bonus Coins",
                 "Cashback",
@@ -1815,7 +1660,10 @@ const Offers = () => {
                 setStatus
               }
               options={[
-                "Active",
+                "All Statuses",
+                  "Draft",
+                  "Active",
+                  "Paused",
                 "Scheduled",
                 "Expired",
               ]}
@@ -1831,14 +1679,23 @@ const Offers = () => {
                 setDiscountType
               }
               options={[
-                "Percentage",
+                "All Discounts",
+                  "Percentage",
+                  "Bonus Coins",
                 "Flat",
                 "Multiplier",
               ]}
             />
 
 
-            <button className="ml-auto rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white">
+            {[["Created From", dateFrom, setDateFrom], ["Created To", dateTo, setDateTo]].map(([label, value, set]) => (
+                <label key={label} className="flex flex-col gap-1 text-xs text-slate-400">
+                  {label}
+                  <input type="date" value={value} onChange={(e) => set(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700" />
+                </label>
+              ))}
+
+              <button onClick={applyFilters} className="ml-auto rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white">
               Apply
             </button>
 
@@ -1880,12 +1737,41 @@ const Offers = () => {
           />
 
 
-          {/* TABLE */}
+          {selectedRows.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-2 text-sm text-indigo-700">
+                {selectedRows.length} selected
+                {["ACTIVE", "PAUSED", "EXPIRED"].map((value) => {
+                  const invalid = offers.some(
+                    (o) => selectedRows.includes(o.publicId) && !TRANSITIONS[o.status.toUpperCase()]?.includes(value)
+                  );
+                  return (
+                    <button key={value} disabled={invalid} onClick={() => setConfirm({ status: value })} className="rounded-md border border-indigo-200 bg-white px-3 py-1 text-xs disabled:opacity-40">
+                      Set {value}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {bulkResults && (
+              <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
+                <p className="text-green-600">{bulkResults.filter((r) => r.success).length} updated</p>
+                {bulkResults.filter((r) => !r.success).map((r) => (
+                  <p key={r.publicId} className="text-red-600">
+                    {offers.find((o) => o.publicId === r.publicId)?.name || r.publicId}: {r.error}
+                  </p>
+                ))}
+                <button onClick={() => setBulkResults(null)} className="mt-1 text-xs text-slate-400">Dismiss</button>
+              </div>
+            )}
+
+            {/* TABLE */}
 
           <DataTable
-            columns={columns}
+            columns={tableColumns}
             data={pageRows}
-            rowKey="id"
+            rowKey="publicId"
+              onRowClick={(row) => setDetailsId(row.publicId)}
 
             selectable
 
@@ -1920,24 +1806,8 @@ const Offers = () => {
                 : "No offers found"
             }
 
-            onAdd={
-              handleAddOffer
-            }
 
-            addLabel="Add offer"
-
-            onEditRow={
-              handleEditRow
-            }
-
-            onDeleteRow={
-              handleDeleteRow
-            }
-
-            onDeleteSelected={
-              handleDeleteSelected
-            }
-          />
+/>
 
 
           {/* PAGINATION */}
@@ -2031,7 +1901,7 @@ const Offers = () => {
             <div className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
 
               <p className="mb-2 text-sm font-medium text-slate-700">
-                Daily Redemptions
+                Daily Redemptions (last 7 days)
               </p>
 
 
@@ -2043,9 +1913,10 @@ const Offers = () => {
                 >
 
                   <LineChart
-                    data={
-                      dailyRedemptions
-                    }
+                    data={(dashboard?.dailyRedemptions ?? []).map((d) => ({
+                        day: new Date(`${d.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "short" }),
+                        value: d.count,
+                      }))}
                   >
 
                     <XAxis
@@ -2115,39 +1986,7 @@ const Offers = () => {
                 {previewOffer ? (
                   <>
 
-                    {/* BANNER */}
-
-                    {previewOffer
-                      ?.bannerImage ? (
-
-                      <div className="mb-2 h-20 overflow-hidden rounded-lg bg-slate-100">
-
-                        <img
-                          src={
-                            previewOffer
-                              .bannerImage
-                          }
-                          alt={
-                            previewOffer
-                              ?.name ||
-                            "Offer"
-                          }
-                          className="h-full w-full object-cover"
-                        />
-
-                      </div>
-
-                    ) : (
-
-                      <div
-                        className={`mb-2 h-20 rounded-lg bg-gradient-to-br ${
-                          previewOffer
-                            ?.banner ||
-                          "from-orange-400 to-pink-500"
-                        }`}
-                      />
-
-                    )}
+                    
 
 
                     {/* OFFER NAME */}
@@ -2214,61 +2053,39 @@ const Offers = () => {
 
             <div className="flex flex-col gap-4">
 
-              {activity.map(
-                (
-                  item,
-                  index
-                ) => {
-                  const Icon =
-                    item.icon;
-
-                  return (
-                    <div
-                      key={index}
-                      className="flex gap-2.5"
-                    >
-
-                      <Icon
-                        size={16}
-                        className={`${item.color} mt-0.5 shrink-0`}
-                      />
-
-
-                      <div>
-
-                        <p className="text-xs font-medium text-slate-700">
-                          {item.title}
-                        </p>
-
-                        <p className="text-xs text-slate-400">
-                          {item.sub}
-                        </p>
-
-                        <p className="mt-0.5 text-[10px] text-slate-300">
-
-                          {item.by}
-
-                          {" · "}
-
-                          {item.time}
-
-                        </p>
-
-                      </div>
-
-                    </div>
-                  );
-                }
+              {(dashboard?.recentActivity ?? []).length === 0 && (
+                <p className="text-xs text-slate-400">No recent activity</p>
               )}
-
+              {(dashboard?.recentActivity ?? []).map((item) => (
+                <div key={item.id} className="flex gap-2.5">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-indigo-500" />
+                  <div>
+                    <p className="text-xs font-medium text-slate-700">{item.action.replaceAll("_", " ")}</p>
+                    <p className="text-xs text-slate-400">{item.offerName}</p>
+                    <p className="mt-0.5 text-[10px] text-slate-300">
+                      {item.performedBy} · {new Date(item.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
-
           </div>
-
         </div>
-
       </div>
 
+      {detailsId && (
+        <OfferDetails publicId={detailsId} onClose={() => setDetailsId(null)} onChanged={reload} />
+      )}
+
+      {confirm && (
+        <ConfirmModal
+          title={confirm.deleteId ? "Delete offer" : "Change status"}
+          message={confirm.deleteId ? "Delete this offer?" : `Set ${(confirm.ids || selectedRows).length} offer(s) to ${confirm.status}?`}
+          busy={busy}
+          onConfirm={runConfirmed}
+          onCancel={() => setConfirm(null)}
+        />
+      )}
 
       {/* =====================================================
           ADD OFFER MODAL

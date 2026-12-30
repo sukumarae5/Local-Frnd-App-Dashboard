@@ -1,68 +1,29 @@
 import React, { useState } from "react";
 import {
   Users, Radio, Phone, Coins, Wallet, TrendingUp, Landmark,
-  Download, ChevronDown, Globe2, Server, Database, ShieldCheck,
-  CreditCard, Star, FileText, Mic, BarChart3, Settings2,
+  Download, ChevronDown, Globe2, 
+  Star, FileText, Mic, BarChart3, Settings2,
 } from "lucide-react";
 import {
   BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
   ResponsiveContainer, XAxis,
 } from "recharts";
 import DataTable from "../../components/table/DataTable";
+import useDashboardData, { count, money } from "./useDashboardData";
 
 /* ------------------------------------------------------------------ */
 /*  Mock data — swap for real calls to analytics.service.js           */
 /* ------------------------------------------------------------------ */
 
-const statCards = [
-  { label: "Total Users", value: "82.4k", badge: "+6%", tone: "text-emerald-600", icon: Users, tint: "bg-indigo-50 text-indigo-600" },
-  { label: "Active Users", value: "12.6k", badge: "+9%", tone: "text-emerald-600", icon: Users, tint: "bg-violet-50 text-violet-600" },
-  { label: "Online RJs", value: "1,340", badge: "Steady", tone: "text-amber-600", icon: Radio, tint: "bg-amber-50 text-amber-600" },
-  { label: "Live Calls", value: "312", badge: "-3%", tone: "text-rose-600", icon: Phone, tint: "bg-rose-50 text-rose-600" },
-  { label: "Today's Revenue", value: "$21,450", badge: "+14%", tone: "text-emerald-600", icon: Coins, tint: "bg-blue-50 text-blue-600" },
-  { label: "Monthly Rev.", value: "$84.6k", badge: "+5%", tone: "text-emerald-600", icon: TrendingUp, tint: "bg-emerald-50 text-emerald-600" },
-  { label: "Wallet Balance", value: "$1.2M", badge: "Stable", tone: "text-amber-600", icon: Wallet, tint: "bg-orange-50 text-orange-600" },
-  { label: "Coins Sold", value: "450k", badge: "+18%", tone: "text-emerald-600", icon: Landmark, tint: "bg-purple-50 text-purple-600" },
-];
 
-const revenueByRange = {
-  Daily: [22, 30, 26, 40, 34, 48, 42].map((v, i) => ({ label: `D${i + 1}`, value: v })),
-  Weekly: [30, 45, 38, 55, 48, 66, 60].map((v, i) => ({ label: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], value: v })),
-  Monthly: [20, 35, 32, 50, 46, 60, 58, 66, 62, 72, 70, 80].map((v, i) => ({ label: `M${i + 1}`, value: v })),
-};
 
-const revenueSources = [
-  { name: "Coin Packs", value: 65, color: "#4f46e5" },
-  { name: "Subscription", value: 25, color: "#a78bfa" },
-  { name: "Others", value: 10, color: "#fbbf24" },
-];
 
-const userGrowth = [10, 14, 12, 20, 18, 26, 24, 32, 30, 40, 38, 48].map((v, i) => ({ i, v }));
 
-const callAnalytics = [
-  { label: "Completed", percent: 78, color: "#4f46e5" },
-  { label: "Missed", percent: 12, color: "#fbbf24" },
-  { label: "Rejected", percent: 10, color: "#f43f5e" },
-];
 
-const systemStatus = [
-  { label: "Gateway", icon: Server, tone: "bg-emerald-50 text-emerald-600" },
-  { label: "API", icon: ShieldCheck, tone: "bg-emerald-50 text-emerald-600" },
-  { label: "DB", icon: Database, tone: "bg-emerald-50 text-emerald-600" },
-  { label: "Payment", icon: CreditCard, tone: "bg-emerald-50 text-emerald-600" },
-];
+const systemStatus = []; // no API provides this yet
 
-const systemLoad = [
-  { label: "CPU Utilization", percent: 38, color: "#4f46e5" },
-  { label: "Memory Usage", percent: 54, color: "#a78bfa" },
-  { label: "Storage Capacity", percent: 71, color: "#fbbf24" },
-];
+const systemLoad = []; // no API provides this yet
 
-const transactions = [
-  { id: "#TX-1", name: "Alex Rivers", method: "Credit Card", amount: "$49.00" },
-  { id: "#TX-2", name: "Sara Smith", method: "Wallet", amount: "$120.00" },
-  { id: "#TX-3", name: "Jeba Don", method: "PayPal", amount: "$25.50" },
-];
 
 // Column config for the Latest Transactions DataTable.
 // Kept next to the mock data on purpose — swap `transactions` for a
@@ -74,20 +35,10 @@ const transactionColumns = [
   { key: "amount", label: "Amount", align: "right", render: (row) => <span className="text-gray-700">{row.amount}</span> },
 ];
 
-const recentCalls = [
-  { name: "Nina Ruiz", duration: "13m 40s", coins: 240, rating: 4.9 },
-  { name: "Kabir Gopal", duration: "6m 12s", coins: 105, rating: 4.5 },
-];
+const recentCalls = []; // no API provides this yet
 
-const topRJs = [
-  { name: "RJ Aria", percent: 91 },
-  { name: "RJ Zephyr", percent: 78 },
-];
 
-const efficiency = [
-  { label: "Onboarding Success Rate", percent: 88, color: "#4f46e5" },
-  { label: "Support Resolution Rate", percent: 74, color: "#a78bfa" },
-];
+const efficiency = []; // no API provides this yet
 
 const quickActions = [
   { label: "Reports", icon: FileText },
@@ -143,6 +94,32 @@ function ProgressRow({ label, percent, color }) {
 
 const Analytics = ({ admin }) => {
   const [range, setRange] = useState("Weekly");
+  const { overview, stats, revenueByRange, sources: revenueSources, growth: userGrowth, topRJs: top, payments } = useDashboardData();
+  const { users, rjs, calls, revenue } = overview;
+  const statCards = [
+    ["Total Users", count(users?.total), Users, "bg-indigo-50 text-indigo-600"],
+    ["Active Users", count(users?.active), Users, "bg-violet-50 text-violet-600"],
+    ["Online RJs", count(rjs?.online), Radio, "bg-amber-50 text-amber-600"],
+    ["Live Calls", count(calls?.live?.total), Phone, "bg-rose-50 text-rose-600"],
+    ["Today's Revenue", money(revenue?.today?.amount), Coins, "bg-blue-50 text-blue-600"],
+    ["Monthly Rev.", money(revenue?.thisMonth?.amount), TrendingUp, "bg-emerald-50 text-emerald-600"],
+    ["New Today", count(users?.newToday), Wallet, "bg-orange-50 text-orange-600"],
+    ["Successful Payments", count(stats.successCount), Landmark, "bg-purple-50 text-purple-600"],
+  ].map(([label, value, icon, tint]) => ({ label, value, icon, tint, badge: "", tone: "" }));
+  const today = calls?.today;
+  const done = today?.total ? Math.round((today.completed / today.total) * 100) : 0;
+  const callAnalytics = [
+    { label: "Completed", percent: done, color: "#4f46e5" },
+    { label: "Not completed", percent: today?.total ? 100 - done : 0, color: "#fbbf24" },
+  ];
+  const transactions = payments.map((p) => ({
+    id: p.displayCode || p.id,
+    name: p.user?.fullName || "Unknown user",
+    method: p.paymentMethod || p.gateway || "—",
+    amount: money(p.totalAmount),
+  }));
+  const busiest = Math.max(1, ...top.map((r) => r.completedCalls));
+  const topRJs = top.map((r) => ({ name: r.name || r.displayCode || "RJ", percent: Math.round((r.completedCalls / busiest) * 100) }));
 
   return (
     <div className="min-h-screen space-y-6 bg-[#f6f5fb] p-6">
@@ -213,7 +190,7 @@ const Analytics = ({ admin }) => {
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <p className="text-lg font-bold text-gray-800">$2.4k</p>
+              <p className="text-lg font-bold text-gray-800">{money(stats.totalRevenue)}</p>
               <p className="text-xs text-gray-400">Today</p>
             </div>
           </div>
@@ -234,7 +211,7 @@ const Analytics = ({ admin }) => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <h3 className="font-semibold text-gray-800">User Growth</h3>
-          <p className="mb-3 text-xs text-gray-400">Registration trends over 12 months</p>
+          <p className="mb-3 text-xs text-gray-400">New users over the last 30 days</p>
           <div className="h-36">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={userGrowth}>
@@ -252,7 +229,7 @@ const Analytics = ({ admin }) => {
 
         <Card>
           <h3 className="font-semibold text-gray-800">Call Analytics</h3>
-          <p className="mb-1 text-xs text-gray-400">Status breakdown for the last 7 days</p>
+          <p className="mb-1 text-xs text-gray-400">Calls today</p>
           {callAnalytics.map((c) => <ProgressRow key={c.label} label={c.label} percent={c.percent} color={c.color} />)}
         </Card>
       </div>
@@ -265,7 +242,7 @@ const Analytics = ({ admin }) => {
               <h3 className="font-semibold text-gray-800">Global User Density</h3>
               <p className="text-xs text-gray-400">Real-time user heat map</p>
             </div>
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-600">142 Countries</span>
+            
           </div>
           <div className="flex h-36 items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
             <Globe2 className="h-9 w-9 text-amber-400/70" />

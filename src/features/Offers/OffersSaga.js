@@ -45,8 +45,8 @@ import {
 // API
 // ======================================================
 
-const fetchOffersApi = () => {
-  return axios.get(OFFERS);
+const fetchOffersApi = (params) => {
+  return axios.get(OFFERS, { params });
 };
 
 
@@ -205,6 +205,9 @@ const getErrorMessage = (
   error,
   fallbackMessage
 ) => {
+  const details = error?.response?.data?.details;
+  if (Array.isArray(details) && details.length) return details.join(", ");
+
   return (
     error?.response?.data?.message ||
     error?.response?.data?.error ||
@@ -218,11 +221,12 @@ const getErrorMessage = (
 // GET OFFERS SAGA
 // ======================================================
 
-function* getOffersSaga() {
+function* getOffersSaga(action) {
   try {
     const response =
       yield call(
-        fetchOffersApi
+        fetchOffersApi,
+        action.payload
       );
 
     console.log(
@@ -239,7 +243,10 @@ function* getOffersSaga() {
     );
 
     yield put(
-      getOffersSuccess(offers)
+      getOffersSuccess({
+        offers,
+        pagination: response?.data?.data?.pagination,
+      })
     );
 
   } catch (error) {

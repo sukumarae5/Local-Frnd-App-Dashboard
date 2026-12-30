@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import useApiHealth from "./useApiHealth";
+
 import {
   AlertTriangle,
   CheckCircle2,
@@ -32,322 +34,20 @@ import TablePagination from "../../components/table/TablePagination";
 import ServerModelbox from "./ServerModelbox";
 
 const metrics = [
-  { label: "API LATENCY", value: "145", suffix: "ms", icon: Gauge, iconClass: "text-indigo-600", type: "latency" },
-  { label: "CPU USAGE", value: "42", suffix: "%", icon: Cpu, iconClass: "text-indigo-600", progress: 42 },
-  { label: "MEMORY", value: "61", suffix: "%", icon: MemoryStick, iconClass: "text-indigo-600", progress: 61 },
-  { label: "DB CONNS", value: "1,362", icon: Database, iconClass: "text-indigo-600", note: "↗ +12% vs last hr", noteClass: "text-emerald-500" },
-  { label: "REDIS HIT", value: "97.4", suffix: "%", icon: Zap, iconClass: "text-indigo-600" },
-  { label: "WEBSOCKETS", value: "48.5", suffix: "k", icon: Network, iconClass: "text-indigo-600" },
-  { label: "WEBRTC CALLS", value: "3,120", icon: PhoneCall, iconClass: "text-indigo-600" },
-  { label: "ERROR RATE", value: "0.09", suffix: "%", icon: TriangleAlert, iconClass: "text-red-500", note: "-0.02% from peak", noteClass: "text-emerald-500" },
+  { label: "API LATENCY", value: "—", suffix: "ms", icon: Gauge, iconClass: "text-indigo-600", type: "latency" },
+  { label: "CPU USAGE", value: "—", suffix: "%", icon: Cpu, iconClass: "text-indigo-600", progress: 0 },
+  { label: "MEMORY", value: "—", suffix: "%", icon: MemoryStick, iconClass: "text-indigo-600", progress: 0 },
+  { label: "DB CONNS", value: "—", icon: Database, iconClass: "text-indigo-600", note: "↗ +12% vs last hr", noteClass: "text-emerald-500" },
+  { label: "REDIS HIT", value: "—", suffix: "%", icon: Zap, iconClass: "text-indigo-600" },
+  { label: "WEBSOCKETS", value: "—", suffix: "k", icon: Network, iconClass: "text-indigo-600" },
+  { label: "WEBRTC CALLS", value: "—", icon: PhoneCall, iconClass: "text-indigo-600" },
+  { label: "ERROR RATE", value: "—", suffix: "%", icon: TriangleAlert, iconClass: "text-red-500", note: "-0.02% from peak", noteClass: "text-emerald-500" },
 ];
 
-const services = [
-  { id: 1, name: "API Gateway", version: "v2.1.0 · stable", status: "healthy" },
-  { id: 2, name: "Auth Service", version: "v1.8.4 · stable", status: "healthy" },
-  { id: 3, name: "User RJ", version: "v2.0.1 · latency", status: "warning" },
-  { id: 4, name: "Wallet Hub", version: "v1.2.0 · stable", status: "healthy" },
-  { id: 5, name: "Payment P...", version: "v4.1.2 · stable", status: "healthy" },
-  { id: 6, name: "Signaling", version: "v3.3.0 · stable", status: "healthy" },
-  { id: 7, name: "TURN Serv...", version: "global · v1", status: "healthy" },
-  { id: 8, name: "STUN Node", version: "global · v1", status: "healthy" },
-  { id: 9, name: "MySQL M...", version: "High Load 89%", status: "danger" },
-  { id: 10, name: "Redis Clus...", version: "12 nodes up", status: "healthy" },
-  { id: 11, name: "Cloudfront ...", version: "99.9% health", status: "healthy" },
-];
 
-const responseTimeData = [
-  { time: "12:00 PM", value: 145 },
-  { time: "12:30 PM", value: 130 },
-  { time: "01:00 PM", value: 160 },
-  { time: "01:30 PM", value: 215 },
-  { time: "02:00 PM", value: 260 },
-  { time: "02:30 PM", value: 145 },
-  { time: "03:00 PM", value: 120 },
-  { time: "03:30 PM", value: 95 },
-  { time: "04:00 PM", value: 145 },
-  { time: "04:30 PM", value: 180 },
-  { time: "05:00 PM", value: 310 },
-  { time: "05:30 PM", value: 165 },
-];
 
-const rpsData = [
-  { time: "12", value: 38 },
-  { time: "1", value: 41 },
-  { time: "2", value: 39 },
-  { time: "3", value: 44 },
-  { time: "4", value: 42 },
-  { time: "5", value: 45.2 },
-  { time: "6", value: 43 },
-];
 
-const alertData = [
-  {
-    id: "ALT-001",
-    severity: "CRITICAL",
-    service: "MySQL Master",
-    description: "CPU utilization above 90% threshold for 5m",
-    duration: "00:04:12",
-    action: "Investigate",
-  },
-  {
-    id: "ALT-002",
-    severity: "WARNING",
-    service: "WebRTC TURN",
-    description: "Stale connections increasing (ap-southeast-1)",
-    duration: "00:15:30",
-    action: "Ack",
-  },
-  {
-    id: "ALT-003",
-    severity: "RESOLVED",
-    service: "API GW",
-    description: "API Response Time High",
-    duration: "01:10:00",
-    action: "Report",
-  },
-];
 
-const nodeData = [
-  {
-    id: "NODE-001",
-    name: "PROD-AWS-AP-SOUTH-1",
-    region: "Mumbai, India",
-    ip: "13.232.145.22",
-    cpu: 45,
-    memory: 60,
-    disk: 82,
-    status: "Healthy",
-    avgLatency: "18ms",
-    packetLoss: "0.02%",
-    activeSessions: "412",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 82,
-    storageUsed: "164 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-002",
-    name: "PROD-AWS-US-EAST-1",
-    region: "N. Virginia, USA",
-    ip: "54.12.8.101",
-    cpu: 31,
-    memory: 48,
-    disk: 54,
-    status: "Healthy",
-    avgLatency: "24ms",
-    packetLoss: "0.01%",
-    activeSessions: "328",
-    storageDevice: "/dev/nvme0n1",
-    storageUsedPercent: 54,
-    storageUsed: "108 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-003",
-    name: "PROD-GCP-EU-WEST-3",
-    region: "Frankfurt, DE",
-    ip: "35.242.12.44",
-    cpu: 39,
-    memory: 52,
-    disk: 63,
-    status: "Healthy",
-    avgLatency: "21ms",
-    packetLoss: "0.03%",
-    activeSessions: "295",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 63,
-    storageUsed: "126 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-004",
-    name: "PROD-GCP-ASIA-1",
-    region: "Singapore",
-    ip: "34.87.12.21",
-    cpu: 43,
-    memory: 57,
-    disk: 51,
-    status: "Healthy",
-    avgLatency: "19ms",
-    packetLoss: "0.02%",
-    activeSessions: "376",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 51,
-    storageUsed: "102 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-005",
-    name: "PROD-AWS-AP-SOUTH-2",
-    region: "Hyderabad, India",
-    ip: "13.235.71.44",
-    cpu: 62,
-    memory: 71,
-    disk: 65,
-    status: "Healthy",
-    avgLatency: "16ms",
-    packetLoss: "0.02%",
-    activeSessions: "448",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 65,
-    storageUsed: "130 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-006",
-    name: "PROD-AWS-US-WEST-2",
-    region: "Oregon, USA",
-    ip: "35.81.11.72",
-    cpu: 27,
-    memory: 38,
-    disk: 42,
-    status: "Healthy",
-    avgLatency: "26ms",
-    packetLoss: "0.01%",
-    activeSessions: "266",
-    storageDevice: "/dev/nvme0n1",
-    storageUsedPercent: 42,
-    storageUsed: "84 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-007",
-    name: "PROD-AZURE-CENTRAL",
-    region: "Central India",
-    ip: "20.204.77.19",
-    cpu: 49,
-    memory: 53,
-    disk: 59,
-    status: "Healthy",
-    avgLatency: "17ms",
-    packetLoss: "0.02%",
-    activeSessions: "352",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 59,
-    storageUsed: "118 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-008",
-    name: "PROD-AWS-EU-CENTRAL-1",
-    region: "Frankfurt, Germany",
-    ip: "3.67.91.103",
-    cpu: 31,
-    memory: 47,
-    disk: 40,
-    status: "Healthy",
-    avgLatency: "22ms",
-    packetLoss: "0.02%",
-    activeSessions: "301",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 40,
-    storageUsed: "80 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-009",
-    name: "PROD-GCP-US-CENTRAL",
-    region: "Iowa, USA",
-    ip: "34.68.105.18",
-    cpu: 39,
-    memory: 44,
-    disk: 48,
-    status: "Healthy",
-    avgLatency: "25ms",
-    packetLoss: "0.01%",
-    activeSessions: "284",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 48,
-    storageUsed: "96 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-010",
-    name: "PROD-AWS-AP-NORTHEAST",
-    region: "Tokyo, Japan",
-    ip: "54.168.91.33",
-    cpu: 46,
-    memory: 60,
-    disk: 55,
-    status: "Healthy",
-    avgLatency: "20ms",
-    packetLoss: "0.02%",
-    activeSessions: "334",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 55,
-    storageUsed: "110 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-011",
-    name: "PROD-AWS-SA-EAST-1",
-    region: "São Paulo, Brazil",
-    ip: "18.231.22.74",
-    cpu: 29,
-    memory: 36,
-    disk: 41,
-    status: "Healthy",
-    avgLatency: "31ms",
-    packetLoss: "0.03%",
-    activeSessions: "221",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 41,
-    storageUsed: "82 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-012",
-    name: "PROD-AZURE-EU-WEST",
-    region: "Netherlands",
-    ip: "20.73.118.26",
-    cpu: 37,
-    memory: 49,
-    disk: 46,
-    status: "Healthy",
-    avgLatency: "23ms",
-    packetLoss: "0.02%",
-    activeSessions: "279",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 46,
-    storageUsed: "92 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-013",
-    name: "PROD-AWS-CA-CENTRAL",
-    region: "Canada Central",
-    ip: "15.223.42.10",
-    cpu: 24,
-    memory: 40,
-    disk: 38,
-    status: "Healthy",
-    avgLatency: "27ms",
-    packetLoss: "0.01%",
-    activeSessions: "243",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 38,
-    storageUsed: "76 GB",
-    storageTotal: "200 GB",
-  },
-  {
-    id: "NODE-014",
-    name: "PROD-AWS-AP-SOUTHEAST",
-    region: "Sydney, Australia",
-    ip: "13.211.94.61",
-    cpu: 41,
-    memory: 55,
-    disk: 52,
-    status: "Healthy",
-    avgLatency: "28ms",
-    packetLoss: "0.02%",
-    activeSessions: "312",
-    storageDevice: "/dev/sda1",
-    storageUsedPercent: 52,
-    storageUsed: "104 GB",
-    storageTotal: "200 GB",
-  },
-];
 
 const severityStyles = {
   CRITICAL: "bg-red-50 text-red-600",
@@ -433,6 +133,16 @@ const ResourceBars = ({ cpu, memory, disk }) => (
 );
 
 const ServerStatus = () => {
+  const { results, history, failed, latency } = useApiHealth();
+  const services = results.map((r) => ({ id: r.id, name: r.name, version: `${r.path} · ${r.ms}ms`, status: r.ok ? "healthy" : "warning" }));
+  const responseTimeData = history;
+  const rpsData = [];
+  const nodeData = useMemo(() => [], []);
+  const alertData = failed.map((r) => ({
+    id: r.id, severity: "CRITICAL", service: r.name, description: `${r.path} returned ${r.code}`,
+    duration: "—", action: "Investigate",
+  }));
+
   const [liveRefresh, setLiveRefresh] = useState(true);
   const [lastRefresh, setLastRefresh] = useState("just now");
   const [selectedNode, setSelectedNode] = useState(null);
@@ -444,19 +154,19 @@ const ServerStatus = () => {
   const [nodePageSize, setNodePageSize] = useState(10);
 
   const activeServices = useMemo(
-    () => services.filter((service) => service.status !== "danger").length + 1,
-    []
+    () => services.filter((service) => service.status === "healthy").length,
+    [services]
   );
 
   const paginatedAlerts = useMemo(() => {
     const start = (alertPage - 1) * alertPageSize;
     return alertData.slice(start, start + alertPageSize);
-  }, [alertPage, alertPageSize]);
+  }, [alertPage, alertPageSize, alertData]);
 
   const paginatedNodes = useMemo(() => {
     const start = (nodePage - 1) * nodePageSize;
     return nodeData.slice(start, start + nodePageSize);
-  }, [nodePage, nodePageSize]);
+  }, [nodePage, nodePageSize, nodeData]);
 
   const alertColumns = useMemo(
     () => [
@@ -635,14 +345,14 @@ const ServerStatus = () => {
                   <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-500">
                     Uptime
                   </p>
-                  <p className="mt-1 text-[12px] font-bold text-indigo-600">99.99%</p>
+                  <p className="mt-1 text-[12px] font-bold text-indigo-600">—</p>
                 </div>
 
                 <div>
                   <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-500">
                     Incidents
                   </p>
-                  <p className="mt-1 text-[12px] font-bold text-slate-800">0</p>
+                  <p className="mt-1 text-[12px] font-bold text-slate-800">{failed.length}</p>
                 </div>
 
                 <div>
@@ -658,7 +368,7 @@ const ServerStatus = () => {
           </section>
 
           <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {metrics.map((metric) => (
+            {metrics.map((m) => (m.type === "latency" ? { ...m, value: latency ?? "—" } : m)).map((metric) => (
               <MetricCard key={metric.label} {...metric} />
             ))}
           </div>
@@ -873,4 +583,4 @@ const ServerStatus = () => {
   );
 };
 
-export default ServerStatus; 
+export default ServerStatus;

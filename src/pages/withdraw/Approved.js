@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, Tooltip,
 } from 'recharts';
@@ -9,110 +9,48 @@ import {
 
 import DataTable from '../../components/table/DataTable';
 import TablePagination from '../../components/table/TablePagination';
+import useWithdrawals, { money, count, when } from './useWithdrawals';
 import TableSearch from '../../components/table/TableSearch';
 
 // ---------- mock data ----------
 
-const statCards = [
-  { label: 'Total Approved', value: '14,850', note: '+18%', noteTone: 'text-emerald-500', bars: [40, 55, 45, 70, 60, 80], color: '#6366F1' },
-  { label: 'Total Approved Amount', value: '₹1.2Cr', note: null, bars: [35, 50, 40, 65, 55], color: '#6366F1' },
-  { label: "Today's Payouts", value: '₹4.5L', note: null, bars: [50, 35, 60, 45], color: '#6366F1' },
-  { label: 'Success Rate', value: '99.8%', note: null, bars: [55, 40, 65, 70, 60], color: '#22C55E' },
-  { label: 'Pending Settlement', value: '42', note: 'Action Required', noteTone: 'text-red-500', bars: [30, 45, 35, 50], color: '#CBD5E1' },
+const statCards = (s) => [
+  { label: 'Total Approved', value: count(s.totalApproved), note: null, noteTone: 'text-emerald-500', bars: [40, 55, 45, 70, 60, 80], color: '#6366F1' },
+  { label: 'Total Approved Amount', value: money(s.totalApprovedAmount), note: null, bars: [35, 50, 40, 65, 55], color: '#6366F1' },
+  { label: "Today's Payouts", value: money(s.todaysPayouts), note: null, bars: [50, 35, 60, 45], color: '#6366F1' },
+  { label: 'Success Rate', value: s.totalApproved === undefined ? '—' : `${s.totalApproved + s.failedCount ? Math.round((s.totalApproved / (s.totalApproved + s.failedCount)) * 100) : 0}%`, note: null, bars: [55, 40, 65, 70, 60], color: '#22C55E' },
+  { label: 'Pending Settlement', value: count(s.pendingSettlement), note: 'Action Required', noteTone: 'text-red-500', bars: [30, 45, 35, 50], color: '#CBD5E1' },
 ];
 
-const requests = [
-  {
-    id: 'WD-100302',
-    name: 'Rahul Verma',
-    role: 'Content Creator',
-    category: 'Content Creator',
+const toRow = (p) => {
+  const upi = p.method === 'upi';
+  return {
+    ...p,
+    raw: p,
+    id: p.displayCode || p.id,
+    name: p.rj.fullName || 'Unnamed RJ',
+    role: p.statusLabel,
+    category: p.rj.category || '—',
     categoryTone: 'bg-indigo-50 text-indigo-600',
-    amount: '₹24,500',
-    amountFull: '₹24,500.00',
-    method: 'Bank',
-    methodIcon: Landmark,
-    ref: 'TXN-...',
-    selected: true,
-    bankAccount: 'XXXX-XXXX-8928',
-    ifsc: 'HDFC0001245',
-    txnRef: 'REF_9287651_991',
-    timeline: [
-      { label: 'Request Received', time: 'Oct 24, 2025 - 09:01', done: true },
-      { label: 'Verified', time: 'Oct 24, 2025 - 09:20', done: true },
-      { label: 'Approved by Admin_Anita', time: 'Oct 24, 2025 - 10:12', done: true },
-      { label: 'Payout Initiated', time: 'Processing...', done: false },
-      { label: 'Success Confirmation', time: 'Pending', done: false },
-    ],
-  },
-  {
-    id: 'WD-100311',
-    name: 'Priya Singh',
-    role: 'Entertainer',
-    category: 'Entertainer',
-    categoryTone: 'bg-purple-50 text-purple-600',
-    amount: '₹12,800',
-    amountFull: '₹12,800.00',
-    method: 'UPI',
-    methodIcon: Smartphone,
-    ref: 'TXN-...',
-    selected: false,
-    bankAccount: 'priyasingh@okhdfc',
-    ifsc: '—',
-    txnRef: 'REF_4471820_552',
-    timeline: [
-      { label: 'Request Received', time: 'Oct 25, 2025 - 11:40', done: true },
-      { label: 'Verified', time: 'Oct 25, 2025 - 11:55', done: true },
-      { label: 'Approved by Admin_Vikram', time: 'Oct 25, 2025 - 12:30', done: true },
-      { label: 'Payout Initiated', time: 'Oct 25, 2025 - 12:31', done: true },
-      { label: 'Success Confirmation', time: 'Oct 25, 2025 - 12:33', done: true },
-    ],
-  },
-  {
-    id: 'WD-100322',
-    name: 'Arjun Deb',
-    role: 'Host',
-    category: 'Host',
-    categoryTone: 'bg-blue-50 text-blue-600',
-    amount: '₹25,200',
-    amountFull: '₹25,200.00',
-    method: 'Bank',
-    methodIcon: Landmark,
-    ref: 'TXN-...',
-    selected: false,
-    bankAccount: 'XXXX-XXXX-3311',
-    ifsc: 'ICIC0002234',
-    txnRef: 'REF_5561023_118',
-    timeline: [
-      { label: 'Request Received', time: 'Oct 25, 2025 - 14:02', done: true },
-      { label: 'Verified', time: 'Oct 25, 2025 - 14:20', done: true },
-      { label: 'Approved by Admin_Anita', time: 'Oct 25, 2025 - 15:00', done: true },
-      { label: 'Payout Initiated', time: 'Processing...', done: false },
-      { label: 'Success Confirmation', time: 'Pending', done: false },
-    ],
-  },
-];
+    amount: money(p.amount),
+    amountFull: money(p.amount),
+    method: upi ? 'UPI' : 'Bank',
+    methodIcon: upi ? Smartphone : Landmark,
+    ref: p.paymentReference || '—',
+    bankAccount: upi ? p.vpa : p.bankAccountMasked || '—',
+    ifsc: p.ifscCode || '—',
+    txnRef: p.paymentReference || 'Not paid yet',
+    timeline: (p.timeline || []).map((t) => ({ label: t.label, time: when(t.at), done: Boolean(t.at) })),
+  };
+};
 
-const dailyPayout = [
-  { day: 'Mon', v: 30 }, { day: 'Tue', v: 45 }, { day: 'Wed', v: 38 },
-  { day: 'Thu', v: 60 }, { day: 'Fri', v: 50 }, { day: 'Sat', v: 70 }, { day: 'Sun', v: 42 },
-];
+const dailyPayout = [];
 
-const settlementData = [
-  { name: 'Completed', value: 88, color: '#6366F1' },
-  { name: 'Pending', value: 12, color: '#E0E7FF' },
-];
+const settlementData = [];
 
-const payoutMethods = [
-  { name: 'Bank Transfer', value: '91.6%', color: '#6366F1' },
-  { name: 'UPI Payments', value: '8.4%', color: '#A78BFA' },
-];
+const payoutMethods = [];
 
-const adminActions = [
-  { admin: 'Admin_Anita', action: 'Approved Withdrawal', target: 'WD-100302', time: 'Today, 10:12 AM' },
-  { admin: 'Admin_Vikram', action: 'Bulk Status Update', target: '55 Requests', time: 'Today, 09:15 AM' },
-  { admin: 'System_Bot', action: 'Auto-Reconciled', target: 'TXN-1520102', time: 'Yesterday, 11:55 PM' },
-];
+const adminActions = [];
 
 // ---------- small components ----------
 
@@ -217,37 +155,25 @@ export default function Approved() {
 
   // table state, now owned by the page instead of hardcoded markup
   const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState('name');
+  const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('asc');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [selectedRows, setSelectedRows] = useState(
-    requests.filter((r) => r.selected).map((r) => r.id)
-  );
-  const [selectedRequest, setSelectedRequest] = useState(
-    requests.find((r) => r.selected) || null
-  );
+  const [selectedRows, setSelectedRows] = useState([]);
+  const { items, stats, pagination, selected, select, busy, markPaid, markFailed } = useWithdrawals('approved', {
+    page,
+    limit: pageSize,
+    search: search.trim() || undefined,
+  });
+  const requests = items.map(toRow);
+  const selectedRequest = selected && toRow(selected);
+  const setSelectedRequest = (row) => select(row?.raw);
 
-  const filteredSorted = useMemo(() => {
-    let rows = requests;
-
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      rows = rows.filter(
-        (r) =>
-          r.name.toLowerCase().includes(q) ||
-          r.id.toLowerCase().includes(q)
-      );
-    }
-
-    return [...rows].sort((a, b) => {
-      const av = a[sortBy];
-      const bv = b[sortBy];
-      return sortDirection === 'asc'
-        ? String(av).localeCompare(String(bv))
-        : String(bv).localeCompare(String(av));
-    });
-  }, [search, sortBy, sortDirection]);
+  // Sorts the rows on the current page; search and paging happen on the server.
+  const sortValue = (r) => (sortBy === 'amount' ? Number(r.raw.amount) : String(r[sortBy]));
+  const filteredSorted = sortBy
+    ? [...requests].sort((a, b) => (sortValue(a) > sortValue(b) ? 1 : -1) * (sortDirection === 'asc' ? 1 : -1))
+    : requests;
 
   const handleSortChange = (key, direction) => {
     setSortBy(key);
@@ -290,7 +216,7 @@ export default function Approved() {
 
       {/* Stat cards - full width */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-5">
-        {statCards.map((s) => (
+        {statCards(stats).map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </div>
@@ -348,7 +274,7 @@ export default function Approved() {
           <TablePagination
             page={page}
             pageSize={pageSize}
-            totalItems={14850}
+            totalItems={pagination.total}
             onPageChange={setPage}
             onPageSizeChange={handlePageSizeChange}
           />
@@ -510,9 +436,16 @@ export default function Approved() {
                 ))}
               </div>
 
-              <button className="w-full flex items-center justify-center gap-2 rounded-lg border border-indigo-200 text-indigo-600 text-sm font-medium py-2 hover:bg-indigo-50">
-                <Download size={14} /> Download Receipt
-              </button>
+              {['approved', 'processing'].includes(selected.status) && (
+                <div className="flex gap-2">
+                  <button disabled={busy} onClick={() => markFailed(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2">
+                    Mark Failed
+                  </button>
+                  <button disabled={busy} onClick={() => markPaid(selected)} className="w-full flex items-center justify-center gap-2 rounded-lg border border-indigo-200 text-indigo-600 text-sm font-medium py-2 hover:bg-indigo-50">
+                    Mark Paid
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-6 text-center">

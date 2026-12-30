@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { getCalls } from "../../api/CallsApi";
 import {
-  SlidersHorizontal,
+
   Calendar,
   RotateCw,
   FileText,
@@ -170,396 +172,8 @@ function TypeIcon({ type }) {
    CHART DATA
 ========================================================= */
 
-const trendData = [
-  {
-    day: "1",
-    volume: 40,
-    volumeLine: 38,
-    minutesLine: 30,
-  },
-  {
-    day: "4",
-    volume: 62,
-    volumeLine: 48,
-    minutesLine: 34,
-  },
-  {
-    day: "7",
-    volume: 52,
-    volumeLine: 44,
-    minutesLine: 38,
-  },
-  {
-    day: "10",
-    volume: 78,
-    volumeLine: 52,
-    minutesLine: 42,
-  },
-  {
-    day: "13",
-    volume: 70,
-    volumeLine: 58,
-    minutesLine: 48,
-  },
-  {
-    day: "16",
-    volume: 60,
-    volumeLine: 55,
-    minutesLine: 52,
-  },
-  {
-    day: "19",
-    volume: 92,
-    volumeLine: 62,
-    minutesLine: 58,
-  },
-  {
-    day: "22",
-    volume: 82,
-    volumeLine: 70,
-    minutesLine: 65,
-  },
-  {
-    day: "25",
-    volume: 96,
-    volumeLine: 80,
-    minutesLine: 74,
-  },
-  {
-    day: "28",
-    volume: 64,
-    volumeLine: 90,
-    minutesLine: 86,
-  },
-];
-
-const categories = [
-  {
-    label: "Relationships",
-    percent: 28,
-    color: "#4F46E5",
-  },
-  {
-    label: "Dating",
-    percent: 22,
-    color: "#8B5CF6",
-  },
-  {
-    label: "Astrology",
-    percent: 16,
-    color: "#B45309",
-  },
-  {
-    label: "Others",
-    percent: 34,
-    color: "#9CA3AF",
-  },
-];
-
 /* =========================================================
    CALL DATA
-========================================================= */
-
-const callRows = [
-  {
-    id: 1,
-
-    callId: "#C-88241",
-
-    user: "Rahul Sharma",
-
-    userPhoto:
-      "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop&crop=faces",
-
-    userRole: "User (Premium)",
-
-    rj: "Priya Patel",
-
-    rjPhoto:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop&crop=faces",
-
-    rjRole: "RJ (Level 5)",
-
-    type: "Video",
-
-    category:
-      "Relationships",
-
-    duration: "24m 15s",
-
-    revenue: "₹1,250",
-
-    rating: "4.9",
-
-    quality: "Ultra HD",
-
-    latency: "18ms",
-
-    packetLoss: "0.02%",
-
-    network: "5G",
-
-    timeline: [
-      {
-        id: 1,
-        title:
-          "Call Connected",
-        time: "10:42 AM",
-        description:
-          "Connection established successfully",
-      },
-      {
-        id: 2,
-        title:
-          "Session Started",
-        time: "10:42 AM",
-        description:
-          "Ultra HD video session activated",
-      },
-      {
-        id: 3,
-        title:
-          "Payment Captured",
-        time: "11:06 AM",
-        description:
-          "₹1,250 successfully charged",
-      },
-      {
-        id: 4,
-        title:
-          "Call Completed",
-        time: "11:07 AM",
-        description:
-          "Session completed normally",
-      },
-    ],
-  },
-
-  {
-    id: 2,
-
-    callId: "#C-88240",
-
-    user: "Anjali Singh",
-
-    userPhoto:
-      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=100&h=100&fit=crop&crop=faces",
-
-    userRole:
-      "User (Standard)",
-
-    rj: "Amit Kumar",
-
-    rjPhoto:
-      "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop&crop=faces",
-
-    rjRole: "RJ (Level 4)",
-
-    type: "Voice",
-
-    category: "Career",
-
-    duration: "12m 40s",
-
-    revenue: "₹480",
-
-    rating: "4.7",
-
-    quality: "HD",
-
-    latency: "24ms",
-
-    packetLoss: "0.04%",
-
-    network: "4G",
-
-    timeline: [
-      {
-        id: 1,
-        title:
-          "Call Connected",
-        time: "11:18 AM",
-        description:
-          "Voice connection established",
-      },
-      {
-        id: 2,
-        title:
-          "Session Started",
-        time: "11:18 AM",
-        description:
-          "HD audio stream activated",
-      },
-      {
-        id: 3,
-        title:
-          "Payment Captured",
-        time: "11:30 AM",
-        description:
-          "₹480 successfully charged",
-      },
-      {
-        id: 4,
-        title:
-          "Call Completed",
-        time: "11:31 AM",
-        description:
-          "Session completed normally",
-      },
-    ],
-  },
-
-  {
-    id: 3,
-
-    callId: "#C-88239",
-
-    user: "Karan Mehta",
-
-    userPhoto:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=faces",
-
-    userRole:
-      "User (Premium)",
-
-    rj: "Neha Kapur",
-
-    rjPhoto:
-      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=100&h=100&fit=crop&crop=faces",
-
-    rjRole: "RJ (Level 5)",
-
-    type: "Voice",
-
-    category: "Astrology",
-
-    duration: "9m 05s",
-
-    revenue: "₹320",
-
-    rating: "4.8",
-
-    quality: "HD",
-
-    latency: "21ms",
-
-    packetLoss: "0.01%",
-
-    network: "5G",
-
-    timeline: [
-      {
-        id: 1,
-        title:
-          "Call Connected",
-        time: "12:05 PM",
-        description:
-          "Connection established",
-      },
-      {
-        id: 2,
-        title:
-          "Session Started",
-        time: "12:05 PM",
-        description:
-          "Voice consultation started",
-      },
-      {
-        id: 3,
-        title:
-          "Payment Captured",
-        time: "12:14 PM",
-        description:
-          "₹320 successfully charged",
-      },
-      {
-        id: 4,
-        title:
-          "Call Completed",
-        time: "12:14 PM",
-        description:
-          "Session closed successfully",
-      },
-    ],
-  },
-
-  {
-    id: 4,
-
-    callId: "#C-88238",
-
-    user: "Sneha Rao",
-
-    userPhoto:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop&crop=faces",
-
-    userRole:
-      "User (Premium)",
-
-    rj: "Vikram Singh",
-
-    rjPhoto:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=faces",
-
-    rjRole: "RJ (Level 5)",
-
-    type: "Video",
-
-    category: "Dating",
-
-    duration: "31m 50s",
-
-    revenue: "₹1,640",
-
-    rating: "4.9",
-
-    quality: "Ultra HD",
-
-    latency: "17ms",
-
-    packetLoss: "0.02%",
-
-    network: "WiFi",
-
-    timeline: [
-      {
-        id: 1,
-        title:
-          "Call Connected",
-        time: "01:10 PM",
-        description:
-          "Video connection established",
-      },
-      {
-        id: 2,
-        title:
-          "Session Started",
-        time: "01:10 PM",
-        description:
-          "Ultra HD video activated",
-      },
-      {
-        id: 3,
-        title:
-          "Payment Captured",
-        time: "01:41 PM",
-        description:
-          "₹1,640 successfully charged",
-      },
-      {
-        id: 4,
-        title:
-          "Call Completed",
-        time: "01:42 PM",
-        description:
-          "Session completed normally",
-      },
-    ],
-  },
-];
-
-/* =========================================================
-   TABLE COLUMNS
 ========================================================= */
 
 const callColumns = [
@@ -582,11 +196,6 @@ const callColumns = [
 
     render: (row) => (
       <div className="flex items-center gap-2">
-        <img
-          src={row.userPhoto}
-          alt={row.user}
-          className="h-7 w-7 shrink-0 rounded-full object-cover"
-        />
 
         <span className="text-gray-700">
           {row.user}
@@ -602,11 +211,6 @@ const callColumns = [
 
     render: (row) => (
       <div className="flex items-center gap-2">
-        <img
-          src={row.rjPhoto}
-          alt={row.rj}
-          className="h-7 w-7 shrink-0 rounded-full object-cover"
-        />
 
         <span className="text-gray-700">
           {row.rj}
@@ -668,44 +272,76 @@ const callColumns = [
    PAGE
 ========================================================= */
 
+const COLORS = ["#4F46E5", "#8B5CF6", "#B45309", "#9CA3AF"];
+const clock = (v = 0) => `${Math.floor(v / 60)}m ${Math.round(v % 60)}s`;
+
+const toRow = (c) => ({
+  id: c.sessionPublicId,
+  callId: `#${c.sessionPublicId.slice(0, 8)}`,
+  user: c.user.name || "-",
+  userRole: c.user.displayCode,
+  rj: c.rj.name || "-",
+  rjRole: c.rj.displayCode,
+  type: c.callType === "video" ? "Video" : "Voice",
+  category: c.callMode,
+  duration: clock(c.durationSecs),
+  revenue: `${c.coinsSpent} coins`,
+  rating: "—", quality: c.quality || "—", latency: "—", packetLoss: "—", network: "—",
+  timeline: [
+    { id: 1, title: "Started", time: new Date(c.startedAt).toLocaleString("en-IN"), description: `Status: ${c.status}` },
+    ...(c.endedAt ? [{ id: 2, title: "Ended", time: new Date(c.endedAt).toLocaleString("en-IN"), description: c.endReason || "—" }] : []),
+  ],
+});
+
 const CallReports = () => {
-  const [
-    selectedCall,
-    setSelectedCall,
-  ] = useState(null);
+  const [selectedCall, setSelectedCall] = useState(null);
+  const [all, setAll] = useState([]);
+  const [page, setPage] = useState(1);
 
-  const handleViewRecording = (
-    call
-  ) => {
-    console.log(
-      "View call recording:",
-      call
-    );
+  // random, direct and local calls of the last 30 days
+  const load = useCallback(async () => {
+    try {
+      const dateFrom = new Date(Date.now() - 29 * 86400000).toISOString();
+      const list = [];
+      for (let next = 1; ; next += 1) {
+        const data = await getCalls({ dateFrom, page: next, limit: 100 });
+        list.push(...data.calls);
+        if (next >= data.pagination.totalPages) break;
+      }
+      setAll(list);
+    } catch (e) {
+      toast.error(e.response?.data?.message || e.message);
+    }
+  }, []);
 
-    /*
-      Later API / route:
+  useEffect(() => { load(); }, [load]);
 
-      navigate(
-        `/calls/${call.id}/recording`
-      );
-    */
-  };
+  const share = (n) => (all.length ? Math.round((n / all.length) * 100) : 0);
+  const voice = all.filter((c) => c.callType === "audio").length;
+  const completed = all.filter((c) => c.status === "completed");
+  const coins = all.reduce((t, c) => t + Number(c.coinsSpent || 0), 0);
+  const average = completed.length ? completed.reduce((t, c) => t + (c.durationSecs || 0), 0) / completed.length : 0;
+  const categories = ["random", "direct", "local"].map((mode, i) => ({
+    label: mode, color: COLORS[i], percent: share(all.filter((c) => c.callMode === mode).length),
+  }));
+  const trendData = Array.from({ length: 30 }, (_, i) => {
+    const date = new Date(Date.now() - (29 - i) * 86400000);
+    const own = all.filter((c) => new Date(c.startedAt).toDateString() === date.toDateString());
+    const minutes = Math.round(own.reduce((t, c) => t + (c.durationSecs || 0), 0) / 60);
+    return { day: String(date.getDate()), volume: own.length, volumeLine: own.length, minutesLine: minutes };
+  });
+  const pages = Math.max(1, Math.ceil(all.length / 10));
+  const callRows = all.slice((page - 1) * 10, page * 10).map(toRow);
 
-  const handleBillingDetails = (
-    call
-  ) => {
-    console.log(
-      "Billing details:",
-      call
-    );
-
-    /*
-      Later API / modal:
-
-      navigate(
-        `/billing/calls/${call.id}`
-      );
-    */
+  const exportCsv = () => {
+    const keys = ["callId", "user", "rj", "type", "category", "duration", "revenue"];
+    const cell = (v) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const csv = [keys, ...all.map(toRow).map((r) => keys.map((k) => r[k]))].map((r) => r.map(cell).join(",")).join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "call-report.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
   };
 
   return (
@@ -717,14 +353,6 @@ const CallReports = () => {
 
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-
-              Advanced Filters
-            </button>
 
             <button
               type="button"
@@ -737,7 +365,7 @@ const CallReports = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <button onClick={load}
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
             >
@@ -748,7 +376,7 @@ const CallReports = () => {
 
             <span className="h-6 w-px bg-gray-200" />
 
-            <button
+            <button onClick={() => window.print()}
               type="button"
               className="flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-100"
             >
@@ -757,7 +385,7 @@ const CallReports = () => {
               PDF
             </button>
 
-            <button
+            <button onClick={exportCsv}
               type="button"
               className="flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-100"
             >
@@ -778,9 +406,8 @@ const CallReports = () => {
               <Phone className="h-4 w-4" />
             }
             tone="indigo"
-            delta="+12%"
             label="Total Calls"
-            value="2,485,620"
+            value={all.length}
           />
 
           <StatCard
@@ -788,9 +415,8 @@ const CallReports = () => {
               <Mic className="h-4 w-4" />
             }
             tone="violet"
-            delta="+8%"
             label="Voice Calls"
-            value="1,645,300"
+            value={voice}
           />
 
           <StatCard
@@ -798,9 +424,8 @@ const CallReports = () => {
               <Video className="h-4 w-4" />
             }
             tone="amber"
-            delta="+15%"
             label="Video Calls"
-            value="840,320"
+            value={all.length - voice}
           />
 
           <StatCard
@@ -808,9 +433,8 @@ const CallReports = () => {
               <CheckCircle2 className="h-4 w-4" />
             }
             tone="slate"
-            delta="+2.4%"
             label="Success Rate"
-            value="93.1%"
+            value={`${share(completed.length)}%`}
           />
         </div>
 
@@ -824,9 +448,8 @@ const CallReports = () => {
               <Timer className="h-4 w-4" />
             }
             tone="indigo"
-            delta="+5%"
             label="Avg Duration"
-            value="18 min"
+            value={clock(average)}
           />
 
           <StatCard
@@ -834,9 +457,8 @@ const CallReports = () => {
               <Banknote className="h-4 w-4" />
             }
             tone="slate"
-            delta="+14%"
-            label="Call Revenue"
-            value="₹8,42,50,000"
+            label="Coins Spent"
+            value={coins.toLocaleString("en-IN")}
           />
 
           <StatCard
@@ -853,7 +475,7 @@ const CallReports = () => {
               </span>
             }
             label="Peak Concurrent"
-            value="8,450"
+            value={"—"}
           />
 
           <StatCard
@@ -867,7 +489,7 @@ const CallReports = () => {
               </span>
             }
             label="Quality Score"
-            value="4.8/5"
+            value={"—"}
           />
         </div>
 
@@ -972,7 +594,7 @@ const CallReports = () => {
                   segments={
                     categories
                   }
-                  centerLabel="100%"
+                  centerLabel={all.length ? "100%" : "0%"}
                 />
 
                 <div className="space-y-2 text-sm">
@@ -1031,7 +653,7 @@ const CallReports = () => {
                   </span>
 
                   <span className="font-semibold">
-                    2.4s
+                    —
                   </span>
                 </div>
 
@@ -1041,7 +663,7 @@ const CallReports = () => {
                   </span>
 
                   <span className="font-semibold">
-                    1.6%
+                    —
                   </span>
                 </div>
 
@@ -1051,7 +673,7 @@ const CallReports = () => {
                   </span>
 
                   <span className="font-semibold">
-                    98.2%
+                    —
                   </span>
                 </div>
               </div>
@@ -1071,14 +693,14 @@ const CallReports = () => {
 
             <div className="flex items-center gap-3">
               <span className="text-xs font-medium text-indigo-500">
-                Showing 1-10 of 2,485k
+                Showing {callRows.length} of {all.length}
               </span>
 
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   className="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-100"
-                  aria-label="Previous"
+                   aria-label="Previous" onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -1086,7 +708,7 @@ const CallReports = () => {
                 <button
                   type="button"
                   className="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-100"
-                  aria-label="Next"
+                   aria-label="Next" onClick={() => setPage((p) => Math.min(pages, p + 1))}
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -1138,12 +760,6 @@ const CallReports = () => {
             null
           );
         }}
-        onViewRecording={
-          handleViewRecording
-        }
-        onBillingDetails={
-          handleBillingDetails
-        }
       />
     </>
   );

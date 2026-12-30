@@ -1,38 +1,72 @@
 import React, {
   useState,
+  useEffect,
 } from "react";
 
 import {
   X,
-  Upload,
+
 } from "lucide-react";
+import axios from "axios";
+import { OFFER_PLANS } from "../../api/OffersApi";
+
+// Each choice sets the two backend fields together.
+const REWARDS = [
+  ["DISCOUNT|PERCENTAGE", "Percent off the price (%)"],
+  ["DISCOUNT|FLAT", "Rupees off the price (₹)"],
+  ["BONUS_COINS|BONUS_COINS", "Extra coins"],
+  ["CASHBACK|PERCENTAGE", "Cashback as coins (%)"],
+];
+
+const toInput = (value) => {
+  if (!value) return "";
+  const d = new Date(value);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
 
 const AddOffers = ({
+  offer,
   onClose,
   onSubmit,
   loading = false,
 }) => {
-  const [formData, setFormData] =
-    useState({
-      name: "",
-      description: "",
-      offerType: "FLASH_SALE",
-      discountType:
-        "PERCENTAGE",
-      discountValue: "",
-      couponCode: "",
-      applicableToAll: true,
-      minPurchaseAmount: "",
-      maxRedemptions: "",
-      maxRedemptionsPerUser:
-        "",
-      startAt: "",
-      endAt: "",
-      banner: null,
-    });
+  const isEdit = Boolean(offer);
+  const [formData, setFormData] = useState(() => ({
+    name: offer?.name ?? "",
+    description: offer?.description ?? "",
+    offerType: offer?.offerType ?? "DISCOUNT",
+    discountType: offer?.discountType ?? "PERCENTAGE",
+    discountValue: offer?.discountValue ?? "",
+    couponCode: offer?.couponCode ?? "",
+    applicableToAll: offer?.applicableToAll ?? true,
+    applicablePlanIds: offer?.applicablePlanIds ?? [],
+    minPurchaseAmount: offer?.minPurchaseAmount ?? "",
+    maxRedemptions: offer?.maxRedemptions ?? "",
+    maxRedemptionsPerUser: offer?.maxRedemptionsPerUser ?? 1,
+    status: "ACTIVE",
+    startAt: toInput(offer?.startAt),
+    endAt: toInput(offer?.endAt),
+    banner: null,
+  }));
 
-  const [preview, setPreview] =
-    useState(null);
+  const [plans, setPlans] = useState([]);
+  const [planError, setPlanError] = useState("");
+
+  useEffect(() => {
+    axios
+      .get(OFFER_PLANS, { params: { limit: 100 } })
+      .then((res) => setPlans(res.data?.data?.plans ?? []))
+      .catch(() => setPlanError("Unable to load recharge plans"));
+  }, []);
+
+  const togglePlan = (id) =>
+    setFormData((prev) => ({
+      ...prev,
+      applicablePlanIds: prev.applicablePlanIds.includes(id)
+        ? prev.applicablePlanIds.filter((x) => x !== id)
+        : [...prev.applicablePlanIds, id],
+    }));
+
 
   const handleChange = (e) => {
     const {
@@ -51,158 +85,68 @@ const AddOffers = ({
     }));
   };
 
-  const handleBannerChange = (
-    e
-  ) => {
-    const file =
-      e.target.files?.[0];
-
-    if (!file) {
-      return;
+  const validate = () => {
+    const f = formData;
+    const value = Number(f.discountValue);
+    const code = f.couponCode.trim();
+    if (f.name.trim().length < 2) return "Offer name needs at least 2 characters";
+    if (code.length < 3 || code.length > 30) return "Coupon code must be 3 to 30 characters";
+    if (!(value > 0)) return "Discount value must be greater than 0";
+    if (f.discountType === "PERCENTAGE" && value > 100) return "Percentage cannot exceed 100";
+    if (f.discountType === "MULTIPLIER" && value <= 1) return "Multiplier must be greater than 1";
+    if (f.minPurchaseAmount !== "" && Number(f.minPurchaseAmount) < 0) return "Minimum purchase cannot be negative";
+    for (const key of ["maxRedemptions", "maxRedemptionsPerUser"]) {
+      if (f[key] !== "" && !(Number.isInteger(Number(f[key])) && Number(f[key]) >= 1))
+        return "Redemption limits must be whole numbers, 1 or more";
     }
-
-    setFormData((prev) => ({
-      ...prev,
-      banner: file,
-    }));
-
-    setPreview(
-      URL.createObjectURL(file)
-    );
+    if (f.startAt && f.endAt && new Date(f.endAt) < new Date(f.startAt)) return "End date must be after start date";
+    if (!f.applicableToAll && f.applicablePlanIds.length === 0) return "Select at least one recharge plan";
+    return null;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!formData.name.trim()) {
-      alert(
-        "Please enter offer name"
-      );
+    const problem = validate();
+    if (problem) {
+      alert(problem);
       return;
     }
 
-    if (
-      !formData.description.trim()
-    ) {
-      alert(
-        "Please enter description"
-      );
+    const f = formData;
+    const values = {
+      name: f.name.trim(),
+      description: f.description.trim(),
+      offerType: f.offerType,
+      discountType: f.discountType,
+      discountValue: f.discountValue,
+      couponCode: f.couponCode.trim().toUpperCase(),
+      applicableToAll: f.applicableToAll,
+      minPurchaseAmount: f.minPurchaseAmount,
+      maxRedemptions: f.maxRedemptions,
+      maxRedemptionsPerUser: f.maxRedemptionsPerUser,
+      startAt: f.startAt ? new Date(f.startAt).toISOString() : "",
+      endAt: f.endAt ? new Date(f.endAt).toISOString() : "",
+    };
+    if (!isEdit) values.status = f.status;
+    if (values.maxRedemptionsPerUser === "") delete values.maxRedemptionsPerUser;
+    const planIds = f.applicableToAll ? [] : f.applicablePlanIds;
+
+    // Edit without a new banner: JSON, so cleared fields can be sent as null.
+    if (isEdit && !f.banner) {
+      ["minPurchaseAmount", "maxRedemptions", "startAt", "endAt"].forEach((key) => {
+        if (values[key] === "") values[key] = null;
+      });
+      onSubmit({ ...values, applicablePlanIds: planIds });
       return;
     }
 
-    if (
-      !formData.discountValue
-    ) {
-      alert(
-        "Please enter discount value"
-      );
-      return;
-    }
-
-    if (!formData.startAt) {
-      alert(
-        "Please select start date"
-      );
-      return;
-    }
-
-    if (!formData.endAt) {
-      alert(
-        "Please select end date"
-      );
-      return;
-    }
-
-    const data =
-      new FormData();
-
-    data.append(
-      "name",
-      formData.name
-    );
-
-    data.append(
-      "description",
-      formData.description
-    );
-
-    data.append(
-      "offerType",
-      formData.offerType
-    );
-
-    data.append(
-      "discountType",
-      formData.discountType
-    );
-
-    data.append(
-      "discountValue",
-      formData.discountValue
-    );
-
-    data.append(
-      "couponCode",
-      formData.couponCode
-    );
-
-    data.append(
-      "applicableToAll",
-      String(
-        formData.applicableToAll
-      )
-    );
-
-    data.append(
-      "minPurchaseAmount",
-      formData.minPurchaseAmount
-    );
-
-    data.append(
-      "maxRedemptions",
-      formData.maxRedemptions
-    );
-
-    data.append(
-      "maxRedemptionsPerUser",
-      formData.maxRedemptionsPerUser
-    );
-
-    data.append(
-      "startAt",
-      new Date(
-        formData.startAt
-      ).toISOString()
-    );
-
-    data.append(
-      "endAt",
-      new Date(
-        formData.endAt
-      ).toISOString()
-    );
-
-    if (formData.banner) {
-      data.append(
-        "banner",
-        formData.banner
-      );
-    }
-
-    console.log(
-      "ADD OFFER FORM DATA:"
-    );
-
-    for (
-      const [key, value]
-      of data.entries()
-    ) {
-      console.log(
-        key,
-        value
-      );
-    }
-
+    const data = new FormData();
+    Object.entries(values).forEach(([key, value]) => {
+      // Create: leave blank optional fields out. Edit: blank means "clear it".
+      if (value !== "" || isEdit) data.append(key, String(value));
+    });
+    planIds.forEach((id, i) => data.append(`applicablePlanIds[${i}]`, id));
+    if (f.banner) data.append("banner", f.banner);
     onSubmit(data);
   };
 
@@ -215,12 +159,11 @@ const AddOffers = ({
         <div className="sticky top-0 z-10 bg-white flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-semibold text-slate-800">
-              Add Offer
+              {isEdit ? "Edit Offer" : "Add Offer"}
             </h2>
 
             <p className="text-xs text-slate-400 mt-1">
-              Create a new
-              recharge offer
+               {isEdit ? "Update recharge offer details" : "Create a new recharge offer"}
             </p>
           </div>
 
@@ -287,64 +230,27 @@ const AddOffers = ({
             {/* OFFER TYPE */}
 
             <div>
-              <label className="text-xs font-medium text-slate-600">
-                Offer Type
-              </label>
-
+              <label className="text-xs font-medium text-slate-600">What the customer gets</label>
               <select
-                name="offerType"
-                value={
-                  formData.offerType
-                }
-                onChange={
-                  handleChange
-                }
-                className="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-white outline-none focus:border-indigo-500"
+                value={`${formData.offerType}|${formData.discountType}`}
+                onChange={(e) => {
+                  const [offerType, discountType] = e.target.value.split("|");
+                  setFormData((prev) => ({ ...prev, offerType, discountType }));
+                }}
+                className="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
               >
-                <option value="FLASH_SALE">
-                  Flash Sale
-                </option>
-
-                <option value="BONUS_COINS">
-                  Bonus Coins
-                </option>
-
-                <option value="CASHBACK">
-                  Cashback
-                </option>
+                {!REWARDS.some(([value]) => value === `${formData.offerType}|${formData.discountType}`) && (
+                  <option value={`${formData.offerType}|${formData.discountType}`}>Keep current rule</option>
+                )}
+                {REWARDS.map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
               </select>
             </div>
 
             {/* DISCOUNT TYPE */}
 
-            <div>
-              <label className="text-xs font-medium text-slate-600">
-                Discount Type
-              </label>
-
-              <select
-                name="discountType"
-                value={
-                  formData.discountType
-                }
-                onChange={
-                  handleChange
-                }
-                className="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-white outline-none focus:border-indigo-500"
-              >
-                <option value="PERCENTAGE">
-                  Percentage
-                </option>
-
-                <option value="FLAT">
-                  Flat
-                </option>
-
-                <option value="MULTIPLIER">
-                  Multiplier
-                </option>
-              </select>
-            </div>
+            
 
             {/* DISCOUNT VALUE */}
 
@@ -440,7 +346,7 @@ const AddOffers = ({
 
             <div>
               <label className="text-xs font-medium text-slate-600">
-                Start Date & Time *
+                Start Date & Time
               </label>
 
               <input
@@ -460,7 +366,7 @@ const AddOffers = ({
 
             <div>
               <label className="text-xs font-medium text-slate-600">
-                End Date & Time *
+                End Date & Time
               </label>
 
               <input
@@ -480,7 +386,7 @@ const AddOffers = ({
 
             <div className="md:col-span-2">
               <label className="text-xs font-medium text-slate-600">
-                Description *
+                Description
               </label>
 
               <textarea
@@ -515,62 +421,49 @@ const AddOffers = ({
 
                 <div>
                   <p className="text-sm font-medium text-slate-700">
-                    Applicable to
-                    all users
+                    Applicable to all recharge plans
                   </p>
 
                   <p className="text-xs text-slate-400">
-                    Make this offer
-                    available to all
-                    eligible users.
+                    Untick to choose specific plans.
                   </p>
                 </div>
               </label>
             </div>
 
-            {/* BANNER */}
-
-            <div className="md:col-span-2">
-              <label className="text-xs font-medium text-slate-600">
-                Offer Banner
-              </label>
-
-              <label className="mt-1.5 border-2 border-dashed border-slate-200 rounded-xl min-h-[120px] flex items-center justify-center cursor-pointer hover:border-indigo-300 transition overflow-hidden">
-                {preview ? (
-                  <img
-                    src={preview}
-                    alt="Offer banner preview"
-                    className="w-full h-40 object-cover"
-                  />
-                ) : (
-                  <div className="text-center py-6">
-                    <Upload
-                      size={24}
-                      className="mx-auto text-slate-300"
+            {!formData.applicableToAll && (
+              <div className="md:col-span-2 max-h-40 overflow-y-auto rounded-lg border border-slate-200 p-3">
+                {planError && <p className="text-xs text-red-600">{planError}</p>}
+                {!planError && plans.length === 0 && <p className="text-xs text-slate-400">No recharge plans found</p>}
+                {plans.map((plan) => (
+                  <label key={plan.id} className="flex items-center gap-2 py-1 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={formData.applicablePlanIds.includes(plan.id)}
+                      onChange={() => togglePlan(plan.id)}
+                      className="w-4 h-4 accent-indigo-600"
                     />
+                    {plan.name || plan.planName || `Plan #${plan.id}`}
+                  </label>
+                ))}
+              </div>
+            )}
 
-                    <p className="text-sm text-slate-500 mt-2">
-                      Upload offer
-                      banner
-                    </p>
+            {!isEdit && (
+              <div>
+                <label className="text-xs font-medium text-slate-600">Initial Status</label>
+                <select
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                  className="mt-1.5 w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+                >
+                  <option value="ACTIVE">Active (scheduled if start is in the future)</option>
+                  <option value="DRAFT">Draft</option>
+                </select>
+              </div>
+            )}
 
-                    <p className="text-xs text-slate-300 mt-1">
-                      PNG, JPG or
-                      WEBP
-                    </p>
-                  </div>
-                )}
-
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={
-                    handleBannerChange
-                  }
-                  className="hidden"
-                />
-              </label>
-            </div>
           </div>
 
           {/* BUTTONS */}
@@ -592,7 +485,7 @@ const AddOffers = ({
             >
               {loading
                 ? "Saving..."
-                : "Save Offer"}
+                : isEdit ? "Update Offer" : "Save Offer"}
             </button>
           </div>
         </form>

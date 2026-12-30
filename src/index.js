@@ -6,6 +6,7 @@ import App from "./App";
 import store from "./redux/store";
 
 import "./index.css";
+import "./api/setupAxios";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root")

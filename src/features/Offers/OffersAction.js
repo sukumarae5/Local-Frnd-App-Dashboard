@@ -28,8 +28,9 @@ import {
 // GET OFFERS
 // ======================================================
 
-export const getOffersRequest = () => ({
+export const getOffersRequest = (params) => ({
   type: GET_OFFERS_REQUEST,
+  payload: params,
 });
 
 export const getOffersSuccess = (data) => ({

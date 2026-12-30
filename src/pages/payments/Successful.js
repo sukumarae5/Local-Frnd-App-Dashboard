@@ -6,67 +6,46 @@ import {
   CheckCircle2,
   Download,
 } from "lucide-react";
+import usePayments, { money, count, title, day, time } from './usePayments';
 
 // ---------------------------------------------------------------------------
 // Mock data — swap this out for real API data later
 // ---------------------------------------------------------------------------
 
-const STATS_PRIMARY = [
-  { label: "TOTAL SUCCESSFUL", value: "245,600", delta: "+12.4%", deltaTone: "up" },
-  { label: "TOTAL REVENUE", value: "₹12.4Cr", delta: "+8.2%", deltaTone: "up", highlighted: true },
-  { label: "TODAY'S REVENUE", value: "₹8.2L", delta: "-2.1%", deltaTone: "down" },
+const STATS_PRIMARY = (s) => [
+  { label: "TOTAL SUCCESSFUL", value: count(s.successCount) },
+  { label: "TOTAL REVENUE", value: money(s.totalRevenue), highlighted: true },
+  { label: "TODAY'S REVENUE", value: money(s.todayRevenue) },
 ];
 
-const STATS_SECONDARY = [
-  { label: "COIN PURCHASES", value: "182K" },
-  { label: "WALLET RECHARGES", value: "42K" },
-  { label: "SUBSCRIPTIONS", value: "21K" },
+const STATS_SECONDARY = (s) => [
+  { label: "COIN PURCHASES", value: "—" },
+  { label: "WALLET RECHARGES", value: "—" },
+  { label: "SUBSCRIPTIONS", value: "—" },
 ];
 
-const CHART_VALUES = [40, 55, 35, 70, 48, 65, 58, 75, 50, 62, 45, 30];
+const CHART_VALUES = [];
 
-const SUCCESSFUL_PAYMENTS = [
-  {
-    id: "PAY-10502",
-    user: { name: "Priya Verma", email: "priya.v@example.com", userId: "USER-88421" },
-    product: "Premium Plus Plan",
-    productTag: "Subscription",
-    amount: "₹999.00",
-    gateway: "PhonePe",
-    status: "Successful",
-    date: "Oct 24, 2023",
-    time: "16:22:10",
-    orderId: "ORD_88421_99",
-    txnId: "TXN_9921005544",
-    settlementStatus: "Settled",
-    timeline: [
-      { label: "Initiated", time: "Oct 24, 16:21:05" },
-      { label: "Authorized", time: "Oct 24, 16:21:50" },
-      { label: "Successful", time: "Oct 24, 16:22:10" },
-      { label: "Invoice Generated", time: "Oct 24, 16:22:15", link: "INV-10502" },
-    ],
-  },
-  {
-    id: "PAY-10501",
-    user: { name: "Rahul Kumar", email: "rahul.k@example.com", userId: "USER-88210" },
-    product: "500 Coins",
-    productTag: "Coin Purchase",
-    amount: "₹250.00",
-    gateway: "Razorpay",
-    status: "Successful",
-    date: "Oct 24, 2023",
-    time: "16:15:45",
-    orderId: "ORD_88210_51",
-    txnId: "TXN_9921005321",
-    settlementStatus: "Settled",
-    timeline: [
-      { label: "Initiated", time: "Oct 24, 16:14:30" },
-      { label: "Authorized", time: "Oct 24, 16:15:10" },
-      { label: "Successful", time: "Oct 24, 16:15:45" },
-      { label: "Invoice Generated", time: "Oct 24, 16:15:50", link: "INV-10501" },
-    ],
-  },
-];
+const toRow = (p) => ({
+  id: p.displayCode || p.id,
+  user: { name: p.user?.fullName || "Unknown user", email: p.user?.mobile || "", userId: p.user?.id ? `ID ${p.user.id}` : "" },
+  product: title(p.type),
+  coupon: p.coupon,
+  productTag: title(p.paymentMethod),
+  amount: money(p.totalAmount),
+  gateway: title(p.gateway),
+  status: "Successful",
+  date: day(p.completedAt || p.createdAt),
+  time: time(p.completedAt || p.createdAt),
+  orderId: p.orderId || "—",
+  txnId: p.paymentId || "—",
+  settlementStatus: "Not tracked",
+  timeline: [
+    ["Initiated", p.initiatedAt],
+    ["Authorized", p.authorizedAt],
+    ["Successful", p.completedAt],
+  ].filter(([, at]) => at).map(([label, at]) => ({ label, time: `${day(at)} ${time(at)}` })),
+});
 
 function initials(name) {
   return name
@@ -135,6 +114,25 @@ function TransactionDetailsModal({ payment, onClose }) {
                 <p className="text-sm font-medium text-emerald-600">{payment.settlementStatus}</p>
               </div>
             </div>
+          </div>
+
+          {/* coupon */}
+          <div className="rounded-xl border border-slate-100 px-3.5 py-3">
+            <p className="text-[11px] text-slate-400 mb-1">Coupon</p>
+            {payment.coupon ? (
+              <div className="space-y-1 text-sm text-slate-700">
+                <div className="flex justify-between">
+                  <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-600">{payment.coupon.code} applied</span>
+                  <span className="text-slate-500">{payment.coupon.offerName}</span>
+                </div>
+                <div className="flex justify-between"><span>Plan price</span><span>₹{payment.coupon.originalAmount}</span></div>
+                <div className="flex justify-between text-emerald-600"><span>Discount</span><span>- ₹{payment.coupon.discount}</span></div>
+                <div className="flex justify-between text-emerald-600"><span>Bonus coins</span><span>+ {payment.coupon.bonusCoins}</span></div>
+                <div className="flex justify-between font-semibold"><span>Paid</span><span>{payment.amount}</span></div>
+              </div>
+            ) : (
+              <p className="text-sm text-slate-500">No coupon used</p>
+            )}
           </div>
 
           {/* user */}
@@ -229,21 +227,16 @@ function SmallStatCard({ label, value }) {
 
 export default function Successful() {
   const [selectedId, setSelectedId] = useState(null);
-  const [selectedRows, setSelectedRows] = useState({ "PAY-10502": true });
+  const [selectedRows, setSelectedRows] = useState({});
   const [range, setRange] = useState("Daily");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const { payments, total, stats } = usePayments({ status: "success", page, search });
+  const SUCCESSFUL_PAYMENTS = payments.map(toRow);
 
   const selectedPayment = SUCCESSFUL_PAYMENTS.find((p) => p.id === selectedId) || null;
 
-  const rows = SUCCESSFUL_PAYMENTS.filter((p) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      p.id.toLowerCase().includes(q) ||
-      p.user.name.toLowerCase().includes(q) ||
-      p.orderId.toLowerCase().includes(q)
-    );
-  });
+  const rows = SUCCESSFUL_PAYMENTS;
 
   const toggleRow = (id) => {
     setSelectedRows((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -261,14 +254,14 @@ export default function Successful() {
 
         {/* primary stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
-          {STATS_PRIMARY.map((s) => (
+          {STATS_PRIMARY(stats).map((s) => (
             <StatCard key={s.label} {...s} />
           ))}
         </div>
 
         {/* secondary stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-          {STATS_SECONDARY.map((s) => (
+          {STATS_SECONDARY(stats).map((s) => (
             <SmallStatCard key={s.label} {...s} />
           ))}
         </div>
@@ -310,7 +303,7 @@ export default function Successful() {
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-300" />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Search Payment ID, Order ID, or User ID"
                 className="w-full text-sm border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-slate-600 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300"
               />
@@ -363,6 +356,11 @@ export default function Successful() {
                   </td>
                   <td className="px-4 py-3">
                     <p className="text-slate-700 leading-tight">{p.product}</p>
+                    {p.coupon && (
+                      <span className="mr-1 inline-block text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+                        {p.coupon.code}
+                      </span>
+                    )}
                     <span className="inline-block mt-0.5 text-[10px] font-medium text-indigo-500 bg-indigo-50 px-1.5 py-0.5 rounded">
                       {p.productTag}
                     </span>
@@ -391,6 +389,11 @@ export default function Successful() {
             ))}
             </tbody>
         </table>
+        <div className="flex items-center justify-end gap-3 py-3 text-xs text-slate-500">
+          <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="disabled:opacity-40">Prev</button>
+          <span>Page {page} of {Math.max(1, Math.ceil(total / 10))} · {count(total)} payments</span>
+          <button disabled={page * 10 >= total} onClick={() => setPage(page + 1)} className="disabled:opacity-40">Next</button>
+        </div>
         </div>
     </div>
 

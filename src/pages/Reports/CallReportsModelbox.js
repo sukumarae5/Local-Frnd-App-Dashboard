@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
-  FileText,
-  PlayCircle,
+
   Settings,
   Star,
   X,
@@ -96,8 +95,8 @@ const CallReportsModelbox = ({
   isOpen,
   call,
   onClose,
-  onViewRecording,
-  onBillingDetails,
+
+
 }) => {
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -236,7 +235,7 @@ const CallReportsModelbox = ({
             <MetricCard label="Rating">
               <div className="flex items-center gap-1">
                 <span>
-                  {call.rating || "4.9"}
+                  {call.rating || "—"}
                 </span>
 
                 <Star
@@ -249,7 +248,7 @@ const CallReportsModelbox = ({
             <MetricCard label="Quality">
               <span className="text-indigo-600">
                 {call.quality ||
-                  "Ultra HD"}
+                  "—"}
               </span>
             </MetricCard>
           </section>
@@ -328,7 +327,7 @@ const CallReportsModelbox = ({
 
                 <p className="mt-1 text-[9px] font-semibold text-emerald-600">
                   {call.latency ||
-                    "18ms"}
+                    "—"}
                 </p>
               </div>
 
@@ -339,7 +338,7 @@ const CallReportsModelbox = ({
 
                 <p className="mt-1 text-[9px] font-semibold text-emerald-600">
                   {call.packetLoss ||
-                    "0.02%"}
+                    "—"}
                 </p>
               </div>
 
@@ -350,7 +349,7 @@ const CallReportsModelbox = ({
 
                 <p className="mt-1 text-[9px] font-semibold text-indigo-600">
                   {call.network ||
-                    "5G"}
+                    "—"}
                 </p>
               </div>
             </div>
@@ -359,47 +358,9 @@ const CallReportsModelbox = ({
 
         {/* Bottom buttons */}
         <footer className="shrink-0 border-t border-slate-200 bg-[#F1F4FF] px-4 py-3">
-          <button
-            type="button"
-            onClick={() =>
-              onViewRecording?.(
-                call
-              )
-            }
-            className="
-              flex h-10 w-full
-              items-center justify-center gap-2
-              rounded-xl bg-indigo-600
-              text-[10px] font-semibold text-white
-              shadow-md shadow-indigo-200
-              transition hover:bg-indigo-700
-            "
-          >
-            <PlayCircle size={15} />
+          
 
-            View Call Recording
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              onBillingDetails?.(
-                call
-              )
-            }
-            className="
-              mt-2 flex h-10 w-full
-              items-center justify-center gap-2
-              rounded-xl border border-slate-200
-              bg-white
-              text-[10px] font-medium text-slate-600
-              transition hover:bg-slate-50
-            "
-          >
-            <FileText size={14} />
-
-            Billing Details
-          </button>
+          
         </footer>
       </aside>
     </div>,

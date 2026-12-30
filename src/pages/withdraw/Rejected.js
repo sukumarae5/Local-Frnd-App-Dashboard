@@ -7,98 +7,51 @@ import {
 
 import DataTable from '../../components/table/DataTable';
 import TablePagination from '../../components/table/TablePagination';
+import useWithdrawals, { money, count, when, label, riskLevel } from './useWithdrawals';
 
 // ---------- mock data ----------
 
-const statsRow1 = [
-  { label: 'Total Rejected', value: '2,650', note: '+12%', noteTone: 'text-emerald-500', bars: [40, 55, 45, 70, 60] },
-  { label: 'Rejected Amount', value: '₹8.4L', note: 'Total Value', noteTone: 'text-slate-400', bars: [35, 50, 40, 65, 55], highlight: true },
-  { label: "Today's Rejections", value: '42', note: 'Avg. 30 per day', noteTone: 'text-slate-400' },
-  { label: 'Fraudulent', value: '156', note: null, underline: 'bg-red-400' },
-  { label: 'Rejection Rate', value: '4.2%', note: 'Within Threshold', noteTone: 'text-emerald-500' },
+const statsRow1 = (s) => [
+  { label: 'Total Rejected', value: count(s.totalRejected), note: null, noteTone: 'text-emerald-500', bars: [40, 55, 45, 70, 60] },
+  { label: 'Rejected Amount', value: money(s.rejectedAmount), note: 'Total Value', noteTone: 'text-slate-400', bars: [35, 50, 40, 65, 55], highlight: true },
+  { label: "Today's Rejections", value: count(s.todaysRejections), note: null, noteTone: 'text-slate-400' },
+  { label: 'Fraudulent', value: count(s.fraudulentCount), note: null, underline: 'bg-red-400' },
+  { label: 'Rejection Rate', value: s.rejectionRate === undefined ? '—' : `${s.rejectionRate}%`, note: null, noteTone: 'text-emerald-500' },
 ];
 
-const statsRow2 = [
-  { label: 'KYC Failed', value: '312', note: null },
-  { label: 'Bank Verif. Failed', value: '98', note: null },
-  { label: 'Duplicate', value: '45', note: null },
-  { label: 'Appeal Requests', value: '89', note: 'Needs Review', noteTone: 'text-indigo-500', highlight: true },
-  { label: 'System Health', value: 'Optimum', note: null, dot: true },
+const statsRow2 = (s) => [
+  { label: 'KYC Failed', value: count(s.kycFailedCount), note: null },
+  { label: 'Bank Verif. Failed', value: count(s.bankVerifFailedCount), note: null },
+  { label: 'Duplicate', value: count(s.duplicateCount), note: null },
+  { label: 'Appeal Requests', value: count(s.appealRequestsCount), note: 'Needs Review', noteTone: 'text-indigo-500', highlight: true },
+  { label: 'System Health', value: '—', note: null, dot: false },
 ];
 
-const requests = [
-  {
-    id: 'WD-200183',
-    name: 'Anjali Reddy',
-    category: 'Standard',
-    categoryTone: 'bg-slate-100 text-slate-500',
-    amount: '₹9,200',
-    reason: 'Fraud Detected',
-    reasonTone: 'bg-red-50 text-red-500',
-    registeredSince: 'Aug 2023',
-    premium: true,
-    initiallyRequested: '₹12,400',
-    riskScore: 92,
-    riskLevel: 'HIGH RISK',
-    rejectionCode: 'F-92',
-    rejectionTitle: 'Fraud Detected',
-    rejectionText:
-      'Withdrawal behavior does not match historical patterns. Multiple unsuccessful attempts on unauthorized device withdrawal.',
-  },
-  {
-    id: 'WD-200089',
-    name: 'Rajesh Kumar',
-    category: 'Instant',
-    categoryTone: 'bg-indigo-50 text-indigo-600',
-    amount: '₹24,500',
-    reason: 'KYC Failed',
-    reasonTone: 'bg-orange-50 text-orange-500',
-    registeredSince: 'Feb 2024',
-    premium: false,
-    initiallyRequested: '₹24,500',
-    riskScore: 58,
-    riskLevel: 'MEDIUM RISK',
-    rejectionCode: 'K-14',
-    rejectionTitle: 'KYC Mismatch',
-    rejectionText:
-      'Name on submitted PAN does not match bank account holder name. Re-verification required before resubmission.',
-  },
-  {
-    id: 'WD-200085',
-    name: 'Vikram Singh',
-    category: 'Standard',
-    categoryTone: 'bg-slate-100 text-slate-500',
-    amount: '₹4,200',
-    reason: 'Bank Issue',
-    reasonTone: 'bg-blue-50 text-blue-500',
-    registeredSince: 'Nov 2022',
-    premium: false,
-    initiallyRequested: '₹4,200',
-    riskScore: 21,
-    riskLevel: 'LOW RISK',
-    rejectionCode: 'B-07',
-    rejectionTitle: 'Bank Account Inactive',
-    rejectionText:
-      'Linked bank account failed penny-drop verification. Account may be dormant or recently closed.',
-  },
-];
+const toRow = (p) => ({
+  ...p,
+  raw: p,
+  id: p.displayCode || p.id,
+  name: p.rj.fullName || 'Unnamed RJ',
+  category: p.rj.category || '—',
+  categoryTone: 'bg-slate-100 text-slate-500',
+  amount: money(p.amount),
+  reason: label(p.rejectionCode),
+  reasonTone: 'bg-red-50 text-red-500',
+  registeredSince: p.rj.createdAt ? when(p.rj.createdAt) : '—',
+  premium: false,
+  initiallyRequested: money(p.amount),
+  riskScore: p.riskScore || 0,
+  riskLevel: `${riskLevel(p.riskScore || 0)} RISK`,
+  rejectionCode: p.rejectionCode || '—',
+  rejectionTitle: label(p.rejectionCode),
+  rejectionText: p.appealMessage ? `${p.rejectionReason || ''} | Appeal: ${p.appealMessage}` : p.rejectionReason || '—',
+});
 
-const dailyRejections = [
-  { day: 'Mon', v: 32 }, { day: 'Tue', v: 48 }, { day: 'Wed', v: 40 },
-  { day: 'Thu', v: 55 }, { day: 'Fri', v: 44 }, { day: 'Sat', v: 60 }, { day: 'Sun', v: 38 },
-];
+const dailyRejections = [];
 
-const byReason = [
-  { name: 'KYC Failed', value: 45, color: '#F59E0B' },
-  { name: 'Fraud', value: 30, color: '#EF4444' },
-  { name: 'Bank Issue', value: 25, color: '#3B82F6' },
-];
+const byReason = [];
 
-const fraudCompliance = [
-  { label: 'Flagged for Review', value: '156', tone: 'text-red-500' },
-  { label: 'Cleared After Review', value: '64', tone: 'text-emerald-500' },
-  { label: 'Escalated to Legal', value: '9', tone: 'text-orange-500' },
-];
+const fraudCompliance = [];
 
 const riskTone = {
   'HIGH RISK': 'bg-red-100 text-red-600',
@@ -204,7 +157,13 @@ export default function Rejected() {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [selectedRequest, setSelectedRequest] = useState(requests[0]);
+  const { items, stats, pagination, selected, select, busy, dismissAppeal, overrule } = useWithdrawals('rejected', {
+    page,
+    limit: pageSize,
+  });
+  const requests = items.map(toRow);
+  const selectedRequest = selected && toRow(selected);
+  const setSelectedRequest = (row) => select(row?.raw);
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F6FB] p-6 font-sans text-slate-800">
@@ -231,12 +190,12 @@ export default function Rejected() {
 
       {/* Stat rows - full width */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
-        {statsRow1.map((s) => (
+        {statsRow1(stats).map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-5">
-        {statsRow2.map((s) => (
+        {statsRow2(stats).map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </div>
@@ -302,7 +261,7 @@ export default function Rejected() {
           <TablePagination
             page={page}
             pageSize={pageSize}
-            totalItems={2650}
+            totalItems={pagination.total}
             pageSizeOptions={[25, 50, 100]}
             onPageChange={setPage}
             onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
@@ -439,10 +398,10 @@ export default function Rejected() {
                 <p className="text-xs text-slate-500 mb-4">{selectedRequest.rejectionText}</p>
 
                 <div className="flex gap-2">
-                  <button className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2 hover:bg-slate-200">
+                  <button disabled={busy || selected.appealStatus !== 'pending'} onClick={() => dismissAppeal(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2 hover:bg-slate-200">
                     Dismiss Appeal
                   </button>
-                  <button className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
+                  <button disabled={busy || selected.appealStatus !== 'pending'} onClick={() => overrule(selected)} className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
                     Approve Override
                   </button>
                 </div>

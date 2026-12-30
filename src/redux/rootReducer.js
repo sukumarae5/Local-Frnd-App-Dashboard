@@ -1,7 +1,7 @@
 import { combineReducers } from "redux";
 
 import LoginReducer from "../features/Login/LoginReducer";
-import UsersReducer from "../features/user/userReducer";
+import UsersReducer from "../features/Users/UsersReducer";
 import LanguageReducer from "../features/Languages/LanguageReducer";
 import InterestReducer from "../features/Interest/InterestReducer";
 import PlansReducer from "../features/Plans/PlansReducer";

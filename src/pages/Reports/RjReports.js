@@ -1,4 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import axios from "axios";
+import { getAllPages } from "../../api/ReportApi";
+import { payout } from "../../api/RjEarningsApi";
 import {
   Calendar,
   ChevronDown,
@@ -203,153 +207,9 @@ const PeakHoursBars = ({ values }) => {
    DATA
 ========================================================= */
 
-const earningsTrend = [
-  { day: "Mon", value: 32 },
-  { day: "Tue", value: 50 },
-  { day: "Wed", value: 42 },
-  { day: "Thu", value: 65 },
-  { day: "Fri", value: 78 },
-  { day: "Sat", value: 58 },
-  { day: "Sun", value: 100 },
-];
 
-const peakHours = [
-  12,
-  18,
-  22,
-  30,
-  45,
-  62,
-  85,
-  92,
-  88,
-  70,
-  50,
-  34,
-  26,
-  18,
-  12,
-];
 
-const distribution = [
-  {
-    label: "Astrology",
-    percent: 45,
-    color: "#4F46E5",
-  },
-  {
-    label: "Dating",
-    percent: 30,
-    color: "#8B5CF6",
-  },
-  {
-    label: "Spiritual",
-    percent: 25,
-    color: "#92400E",
-  },
-];
 
-const rjRows = [
-  {
-    id: "#RJ-8842",
-    name: "Priya Sharma",
-
-    languages:
-      "HINDI, ENGLISH, PUNJABI",
-
-    photo:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop&crop=faces",
-
-    categories: [
-      "Astrology",
-      "Spiritual",
-    ],
-
-    hours: "8.5h",
-    calls: "1,240",
-    completion: "98%",
-    rating: "4.9",
-    earnings: "₹84,200",
-    status: "Online",
-
-    revenueGrowth: "+24.8%",
-
-    performance: [
-      { label: "Day 1", value: 35 },
-      { label: "Day 2", value: 48 },
-      { label: "Day 3", value: 44 },
-      { label: "Day 4", value: 61 },
-      { label: "Day 5", value: 72 },
-      { label: "Day 6", value: 84 },
-    ],
-  },
-
-  {
-    id: "#RJ-7721",
-    name: "Amit Verma",
-
-    languages:
-      "HINDI, MARATHI",
-
-    photo:
-      "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=200&h=200&fit=crop&crop=faces",
-
-    categories: [
-      "Dating",
-    ],
-
-    hours: "6.2h",
-    calls: "950",
-    completion: "92%",
-    rating: "4.7",
-    earnings: "₹52,400",
-    status: "Busy",
-
-    revenueGrowth: "+18.4%",
-
-    performance: [
-      { label: "Day 1", value: 28 },
-      { label: "Day 2", value: 37 },
-      { label: "Day 3", value: 49 },
-      { label: "Day 4", value: 43 },
-      { label: "Day 5", value: 60 },
-      { label: "Day 6", value: 70 },
-    ],
-  },
-
-  {
-    id: "#RJ-3349",
-    name: "Neha Kapur",
-
-    languages:
-      "ENGLISH, BENGALI",
-
-    photo:
-      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200&h=200&fit=crop&crop=faces",
-
-    categories: [
-      "Astrology",
-    ],
-
-    hours: "4.8h",
-    calls: "620",
-    completion: "85%",
-    rating: "4.8",
-    earnings: "₹31,000",
-    status: "Offline",
-
-    revenueGrowth: "+11.6%",
-
-    performance: [
-      { label: "Day 1", value: 22 },
-      { label: "Day 2", value: 30 },
-      { label: "Day 3", value: 28 },
-      { label: "Day 4", value: 39 },
-      { label: "Day 5", value: 47 },
-      { label: "Day 6", value: 54 },
-    ],
-  },
-];
 
 const languages = [
   "English",
@@ -507,6 +367,32 @@ const rjColumns = [
 ========================================================= */
 
 const RjReports = () => {
+  const [rjs, setRjs] = useState([]);
+  const [earnings, setEarnings] = useState([]);
+  const [reload, setReload] = useState(0);
+  const fail = (e) => toast.error(e.response?.data?.message || e.message);
+
+  useEffect(() => {
+    getAllPages("rj", "rjs").then(setRjs).catch(fail);
+    getAllPages("rj-earnings", "earnings").then(setEarnings).catch(fail);
+  }, [reload]);
+
+  const money = Object.fromEntries(earnings.map((e) => [e.id, e]));
+  const rupees = (v) => (v == null ? "—" : `₹${Number(v).toLocaleString("en-IN")}`);
+  const colors = ["#4F46E5", "#8B5CF6", "#F59E0B", "#10B981", "#94A3B8"];
+  const names = [...new Set(rjs.flatMap((r) => r.categories || []))];
+  const tags = rjs.reduce((n, r) => n + (r.categories?.length || 0), 0);
+  const distribution = names.map((name, i) => ({ label: name, color: colors[i % colors.length], percent: Math.round((rjs.filter((r) => r.categories?.includes(name)).length / (tags || 1)) * 100) }));
+  const earningsTrend = [];
+  const peakHours = [];
+  const rjRows = rjs.map((r) => ({
+    rjKey: r.id, id: r.displayCode, name: r.fullName, photo: r.avatarUrl || "",
+    languages: (r.languages || []).join(", ").toUpperCase() || "—", categories: r.categories || [],
+    hours: "—", calls: String(r.totalCallsCount ?? 0), completion: "—", rating: String(r.avgRating ?? "—"),
+    earnings: rupees(money[r.id]?.lifetime), status: r.isOnline ? "Online" : "Offline", accountStatus: r.status,
+    revenueGrowth: "—", performance: [],
+  }));
+
   const [trendTab, setTrendTab] =
     useState("revenue");
 
@@ -534,39 +420,27 @@ const RjReports = () => {
     );
   };
 
+  const act = async (request, done) => {
+    try {
+      await request();
+      toast.success(done);
+      setSelectedRJ(null);
+      setReload((n) => n + 1);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
   const handleQuickPayout = (rj) => {
-    console.log(
-      "Quick payout:",
-      rj
-    );
-
-    /*
-      API example:
-
-      await axios.post(
-        `/api/rjs/${rj.id}/quick-payout`
-      );
-    */
+    const amount = Number(window.prompt(`Payout amount (₹) for ${rj.name}:`));
+    if (!(amount > 0) || !window.confirm(`Pay out ₹${amount} to ${rj.name}?`)) return;
+    act(() => payout(rj.rjKey, amount), "Payout recorded");
   };
 
   const handleSuspendRJ = (rj) => {
-    console.log(
-      "Suspend RJ:",
-      rj
-    );
-
-    /*
-      API example:
-
-      await axios.patch(
-        `/api/rjs/${rj.id}`,
-        {
-          status: "Suspended",
-        }
-      );
-    */
-
-    setSelectedRJ(null);
+    const reason = window.prompt(`Reason to suspend ${rj.name}:`)?.trim();
+    if (!reason) return;
+    act(() => axios.patch(`${process.env.REACT_APP_API}/api/rj/${rj.rjKey}/account-status`, { status: "suspended", reason }), "RJ suspended");
   };
 
   return (
@@ -643,10 +517,10 @@ const RjReports = () => {
               <UserPlus className="h-5 w-5" />
             }
             tone="indigo"
-            delta="↗ 5.2%"
+            delta=""
             deltaTone="green"
             label="TOTAL REGISTERED RJS"
-            value="12,450"
+            value="—"
           />
 
           <TopStat
@@ -654,10 +528,10 @@ const RjReports = () => {
               <Zap className="h-5 w-5" />
             }
             tone="violet"
-            delta="↗ 3.8%"
+            delta=""
             deltaTone="green"
             label="ACTIVE RJS"
-            value="8,560"
+            value="—"
           />
 
           <TopStat
@@ -668,7 +542,7 @@ const RjReports = () => {
             delta="Peak State"
             deltaTone="indigo"
             label="ONLINE RJS (NOW)"
-            value="1,240"
+            value="—"
           />
 
           <TopStat
@@ -676,10 +550,10 @@ const RjReports = () => {
               <Wallet className="h-5 w-5" />
             }
             tone="indigo"
-            delta="↗ 15%"
+            delta=""
             deltaTone="green"
             label="TOTAL RJ EARNINGS"
-            value="₹42.8L"
+            value="—"
           />
         </div>
 
@@ -731,7 +605,7 @@ const RjReports = () => {
             </p>
 
             <p className="mt-1 text-lg font-semibold text-gray-900">
-              156K
+              —
             </p>
 
             <p className="mt-1 text-xs font-medium text-emerald-600">

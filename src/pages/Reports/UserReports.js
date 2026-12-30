@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import { getAllPages } from "../../api/ReportApi";
 import {
   BadgeCheck,
   Calendar,
@@ -204,454 +206,18 @@ const SubscriptionPill = ({ tier }) => {
    CHART DATA
 ========================================================= */
 
-const trendData = [
-  {
-    day: "1",
-    registrations: 20,
-    dau: 60,
-  },
-  {
-    day: "2",
-    registrations: 28,
-    dau: 62,
-  },
-  {
-    day: "3",
-    registrations: 24,
-    dau: 58,
-  },
-  {
-    day: "4",
-    registrations: 32,
-    dau: 65,
-  },
-  {
-    day: "5",
-    registrations: 38,
-    dau: 68,
-  },
-  {
-    day: "6",
-    registrations: 34,
-    dau: 70,
-  },
-  {
-    day: "7",
-    registrations: 45,
-    dau: 74,
-  },
-  {
-    day: "8",
-    registrations: 42,
-    dau: 78,
-  },
-  {
-    day: "9",
-    registrations: 52,
-    dau: 82,
-  },
-  {
-    day: "10",
-    registrations: 60,
-    dau: 88,
-  },
-];
 
-const gender = [
-  {
-    label: "Male",
-    percent: 65,
-    color: "#4F46E5",
-  },
-  {
-    label: "Female",
-    percent: 30,
-    color: "#8B5CF6",
-  },
-  {
-    label: "Other",
-    percent: 5,
-    color: "#C7D2FE",
-  },
-];
 
-const languages = [
-  {
-    label: "Hindi",
-    percent: 34,
-    color: "#4F46E5",
-  },
-  {
-    label: "English",
-    percent: 22,
-    color: "#8B5CF6",
-  },
-  {
-    label: "Telugu",
-    percent: 15,
-    color: "#92400E",
-  },
-];
 
-const regions = [
-  {
-    state: "MAHARASHTRA",
-    value: "242K",
-  },
-  {
-    state: "KARNATAKA",
-    value: "185K",
-  },
-  {
-    state: "DELHI",
-    value: "168K",
-  },
-];
 
-const engagement = [
-  {
-    label: "AVG SESSION",
-    value: "12.4m",
-    color: "#4F46E5",
-  },
-  {
-    label: "CALLS / DAY",
-    value: "8.2",
-    color: "#8B5CF6",
-  },
-  {
-    label: "MSGS SENT",
-    value: "42M",
-    color: "#92400E",
-  },
-  {
-    label: "COIN SALES",
-    value: "8.4k",
-    color: "#059669",
-  },
-];
 
-const subscriptionMix = [
-  {
-    label: "Free Tier",
-    value: "642K",
-    color: "#CBD5E1",
-  },
-  {
-    label: "Premium",
-    value: "186K",
-    color: "#4F46E5",
-  },
-  {
-    label: "VIP Elite",
-    value: "28K",
-    color: "#7C3AED",
-  },
-];
 
-const funnel = [
-  {
-    label: "Sign up",
-    percent: 100,
-    color: "#4F46E5",
-  },
-  {
-    label: "Profile Setup",
-    percent: 82,
-    color: "#6D6BE8",
-  },
-  {
-    label: "First Call",
-    percent: 45,
-    color: "#A5A3F0",
-    textColor: "text-indigo-900",
-  },
-  {
-    label: "Coin Purchase",
-    percent: 12,
-    color: "#DAD9F8",
-    textColor: "text-indigo-900",
-  },
-];
 
 /* =========================================================
    USER DATA
    Each user contains their own modal details
 ========================================================= */
 
-const userRows = [
-  {
-    id: 1,
-
-    userId: "LF-89241",
-
-    name: "Rahul Sharma",
-
-    email:
-      "rahul.s@example.com",
-
-    photo:
-      "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop&crop=faces",
-
-    gender: "Male",
-
-    age: 28,
-
-    city:
-      "Delhi, India",
-
-    regDate:
-      "12 Oct 2023",
-
-    memberSince:
-      "Oct 2023",
-
-    walletAmount:
-      "₹2,450.00",
-
-    coins:
-      "450 Coins",
-
-    subscription:
-      "PREMIUM",
-
-    status:
-      "Active",
-
-    verified: true,
-
-    engagementScore:
-      "94/100",
-
-    lifetimeSpent:
-      "₹12,450",
-
-    totalVoiceCalls:
-      "1,242 min",
-
-    messagesExchanged:
-      "8,450",
-
-    giftsReceived:
-      "124",
-
-    transactions: [
-      {
-        id: 1,
-
-        title:
-          "Wallet Recharge",
-
-        date:
-          "15 Nov 2023 • UPI",
-
-        amount:
-          "+₹500.00",
-
-        type:
-          "credit",
-      },
-
-      {
-        id: 2,
-
-        title:
-          "Coin Purchase (200)",
-
-        date:
-          "14 Nov 2023",
-
-        amount:
-          "-₹200.00",
-
-        type:
-          "debit",
-      },
-    ],
-  },
-
-  {
-    id: 2,
-
-    userId: "LF-90212",
-
-    name: "Priya Patel",
-
-    email:
-      "priya.p@example.com",
-
-    photo:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop&crop=faces",
-
-    gender:
-      "Female",
-
-    age: 24,
-
-    city:
-      "Mumbai, India",
-
-    regDate:
-      "05 Nov 2023",
-
-    memberSince:
-      "Nov 2023",
-
-    walletAmount:
-      "₹890.00",
-
-    coins:
-      "1,200 Coins",
-
-    subscription:
-      "VIP ELITE",
-
-    status:
-      "Active",
-
-    verified: true,
-
-    engagementScore:
-      "97/100",
-
-    lifetimeSpent:
-      "₹28,920",
-
-    totalVoiceCalls:
-      "1,640 min",
-
-    messagesExchanged:
-      "12,420",
-
-    giftsReceived:
-      "218",
-
-    transactions: [
-      {
-        id: 1,
-
-        title:
-          "Wallet Recharge",
-
-        date:
-          "18 Nov 2023 • Card",
-
-        amount:
-          "+₹1,000.00",
-
-        type:
-          "credit",
-      },
-
-      {
-        id: 2,
-
-        title:
-          "Coin Purchase (500)",
-
-        date:
-          "17 Nov 2023",
-
-        amount:
-          "-₹450.00",
-
-        type:
-          "debit",
-      },
-    ],
-  },
-
-  {
-    id: 3,
-
-    userId: "LF-77211",
-
-    name:
-      "Anish Kapoor",
-
-    email:
-      "anish.k@example.com",
-
-    photo: null,
-
-    gender:
-      "Male",
-
-    age: 32,
-
-    city:
-      "Bangalore, India",
-
-    regDate:
-      "18 Aug 2023",
-
-    memberSince:
-      "Aug 2023",
-
-    walletAmount:
-      "₹0.00",
-
-    coins:
-      "0 Coins",
-
-    subscription:
-      "FREE",
-
-    status:
-      "Active",
-
-    verified: true,
-
-    engagementScore:
-      "68/100",
-
-    lifetimeSpent:
-      "₹1,250",
-
-    totalVoiceCalls:
-      "326 min",
-
-    messagesExchanged:
-      "1,840",
-
-    giftsReceived:
-      "18",
-
-    transactions: [
-      {
-        id: 1,
-
-        title:
-          "Wallet Recharge",
-
-        date:
-          "08 Nov 2023 • UPI",
-
-        amount:
-          "+₹250.00",
-
-        type:
-          "credit",
-      },
-
-      {
-        id: 2,
-
-        title:
-          "Coin Purchase (100)",
-
-        date:
-          "08 Nov 2023",
-
-        amount:
-          "-₹100.00",
-
-        type:
-          "debit",
-      },
-    ],
-  },
-];
 
 /* =========================================================
    TABLE COLUMNS
@@ -807,6 +373,45 @@ const userColumns = [
 ========================================================= */
 
 const UserReports = () => {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    getAllPages("users", "users")
+      .then(setUsers)
+      .catch((e) => toast.error(e.response?.data?.message || e.message));
+  }, []);
+
+  const colors = ["#4F46E5", "#8B5CF6", "#F59E0B", "#10B981", "#CBD5E1"];
+  // counts per value, biggest first
+  const group = (read) => Object.entries(users.reduce((map, u) => {
+    [read(u)].flat().filter(Boolean).forEach((key) => { map[key] = (map[key] || 0) + 1; });
+    return map;
+  }, {})).sort((a, b) => b[1] - a[1]);
+  const share = (list) => list.map(([key, n], i) => ({ label: key, percent: Math.round((n / users.length) * 100), color: colors[i % colors.length] }));
+
+  const gender = share(group((u) => u.gender));
+  const languages = share(group((u) => u.languages || []).slice(0, 5));
+  const regions = group((u) => u.state?.toUpperCase()).slice(0, 5).map(([state, n]) => ({ state, value: String(n) }));
+  const subscriptionMix = group((u) => u.subscription || "Free").map(([key, n], i) => ({ label: key, value: String(n), color: colors[i % colors.length] }));
+  const engagement = [];
+  const funnel = [];
+  const trendData = Array.from({ length: 30 }, (_, i) => {
+    const date = new Date(Date.now() - (29 - i) * 86400000);
+    const day = date.toDateString();
+    return {
+      day: String(date.getDate()),
+      registrations: users.filter((u) => new Date(u.registeredAt).toDateString() === day).length,
+      dau: users.filter((u) => u.lastActiveAt && new Date(u.lastActiveAt).toDateString() === day).length,
+    };
+  });
+  const userRows = users.slice(0, 10).map((u) => ({
+    id: u.id, userId: u.displayCode, name: u.fullName, email: u.email || "-", photo: u.avatarUrl || "",
+    gender: u.gender || "-", city: u.city || "-", regDate: new Date(u.registeredAt).toLocaleDateString("en-IN"),
+    age: u.dateOfBirth ? Math.floor((Date.now() - new Date(u.dateOfBirth)) / 31557600000) : "-",
+    walletAmount: `₹${Number(u.wallet?.balance || 0).toLocaleString("en-IN")}`, coins: u.wallet?.coins ?? 0,
+    subscription: u.subscription || "Free", status: u.status,
+  }));
+
   const [
     page,
     setPage,
@@ -850,7 +455,7 @@ const UserReports = () => {
             .toLowerCase()
             .includes(query)
       );
-    }, [search]);
+    }, [search, userRows]);
 
   const handleManageAccess = (
     user
@@ -947,7 +552,7 @@ const UserReports = () => {
             </div>
 
             <p className="text-lg font-bold text-gray-900">
-              1.24M
+              {users.length}
             </p>
 
             <p className="text-xs font-medium text-emerald-600">
@@ -983,7 +588,7 @@ const UserReports = () => {
             </div>
 
             <p className="text-lg font-bold text-gray-900">
-              856K
+              {users.filter((u) => u.status === "active").length}
             </p>
 
             <p className="text-xs font-medium text-emerald-600">
@@ -1019,7 +624,7 @@ const UserReports = () => {
             </div>
 
             <p className="text-lg font-bold text-gray-900">
-              42K
+              {users.filter((u) => new Date(u.registeredAt).toDateString() === new Date().toDateString()).length}
             </p>
 
             <p className="mt-4 flex items-center gap-1.5 text-xs font-medium text-emerald-600">
@@ -1044,7 +649,7 @@ const UserReports = () => {
             </div>
 
             <p className="text-lg font-bold text-gray-900">
-              186K
+              {users.filter((u) => u.verificationStatus === "verified").length}
             </p>
 
             <p className="text-xs font-medium text-emerald-600">
@@ -1094,7 +699,7 @@ const UserReports = () => {
                 className="h-full rounded-full bg-indigo-600"
                 style={{
                   width:
-                    "78.4%",
+                    "0%",
                 }}
               />
             </div>
@@ -1115,7 +720,7 @@ const UserReports = () => {
             </div>
 
             <p className="text-lg font-bold text-gray-900">
-              1M+
+              {users.length}
             </p>
 
             <p className="mt-1 text-xs text-gray-400">
@@ -1138,7 +743,7 @@ const UserReports = () => {
             </div>
 
             <p className="text-lg font-bold text-gray-900">
-              215K
+              —
             </p>
 
             <p className="text-xs font-medium text-red-500">
@@ -1290,7 +895,7 @@ const UserReports = () => {
                   segments={
                     gender
                   }
-                  centerLabel="1.2M"
+                  centerLabel={String(users.length)}
                 />
 
                 <div className="space-y-2 text-sm">

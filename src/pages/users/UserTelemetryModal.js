@@ -15,7 +15,7 @@ import Card from "../../components/ui/Card";
  * VerificationDetailModal: open/close state and which feed entry is
  * selected both live in UserActivity.jsx, not here.
  */
-function UserTelemetryModal({ entry, onClose }) {
+function UserTelemetryModal({ entry, onClose, onEndSession, onProfile }) {
   if (!entry) return null;
 
   // Fallbacks below only cover fields the current mock feed row doesn't
@@ -150,13 +150,13 @@ function UserTelemetryModal({ entry, onClose }) {
 
         {/* Footer actions */}
         <div className="sticky bottom-0 flex gap-3 border-t border-gray-100 bg-white p-4">
-          <button
+          <button onClick={onEndSession} disabled={!entry.sessionId}
             type="button"
             className="flex-1 rounded-xl border border-rose-200 bg-rose-50 py-2 text-sm font-medium text-rose-600 hover:bg-rose-100"
           >
             Terminate Session
           </button>
-          <button
+          <button onClick={onProfile}
             type="button"
             className="flex-1 rounded-xl bg-indigo-600 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >

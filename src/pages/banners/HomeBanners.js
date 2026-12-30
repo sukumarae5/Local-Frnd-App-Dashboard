@@ -27,6 +27,8 @@ import DataTable from '../../components/table/DataTable';
 import TablePagination from '../../components/table/TablePagination';
 import TableSearch from '../../components/table/TableSearch';
 import BannerDetailsModelbox from './BannerDetailsModelbox';
+import BannerForm from './BannerForm';
+import useBanners, { titleCase } from './useBanners';
 
 /* ================================================================== */
 /*  Small decorative sparkline                                         */
@@ -119,150 +121,11 @@ function StatCard({ icon: Icon, label, value, tone, trend, sparkline, filled, pr
 /*  Sample data                                                        */
 /* ================================================================== */
 
-const PLATFORM_ICON = { mobile: Smartphone, tablet: Tablet };
-
-const BANNERS = [
-  {
-    id: 'BN-89241',
-    name: 'Welcome Bonus',
-    sub: 'New User Offer',
-    thumb: 'from-orange-400 to-pink-500',
-    position: 'TOP',
-    positionSub: 'SLIDER',
-    posTone: 'blue',
-    priority: 1,
-    starred: true,
-    platforms: ['mobile', 'tablet'],
-    status: 'Active',
-    campaignName: 'Welcome New Users 2023',
-    category: 'Promotional',
-    redirectAction: 'lokalfrnd://app/wallet/bonus',
-    audience: 'New Users (Registered < 7 days)',
-    views: '1.2M',
-    clicks: '153K',
-    ctr: '12.8%',
-    creativeImage: '',
-  },
-  {
-    id: 'BN-89242',
-    name: 'Buy 500 Coins',
-    sub: 'Coin Sale',
-    thumb: 'from-fuchsia-500 to-purple-600',
-    position: 'MIDDLE',
-    positionSub: 'BANNER',
-    posTone: 'purple',
-    priority: 4,
-    starred: false,
-    platforms: ['mobile'],
-    status: 'Active',
-  },
-  {
-    id: 'BN-89243',
-    name: 'Premium Membership',
-    sub: 'Subscription Offer',
-    thumb: 'from-slate-700 to-slate-900',
-    position: 'BOTTOM',
-    positionSub: 'BANNER',
-    posTone: 'orange',
-    priority: 2,
-    starred: false,
-    platforms: ['mobile', 'tablet'],
-    status: 'Scheduled',
-  },
-  {
-    id: 'BN-89244',
-    name: 'Weekend Flash Sale',
-    sub: 'Seasonal Promo',
-    thumb: 'from-amber-400 to-orange-500',
-    position: 'TOP',
-    positionSub: 'SLIDER',
-    posTone: 'blue',
-    priority: 3,
-    starred: false,
-    platforms: ['mobile'],
-    status: 'Active',
-  },
-  {
-    id: 'BN-89245',
-    name: 'Refer a Friend',
-    sub: 'Growth Campaign',
-    thumb: 'from-emerald-400 to-teal-500',
-    position: 'MIDDLE',
-    positionSub: 'BANNER',
-    posTone: 'purple',
-    priority: 5,
-    starred: false,
-    platforms: ['mobile', 'tablet'],
-    status: 'Draft',
-  },
-  {
-    id: 'BN-89246',
-    name: 'Holiday Countdown',
-    sub: 'Seasonal Promo',
-    thumb: 'from-red-500 to-rose-600',
-    position: 'BOTTOM',
-    positionSub: 'BANNER',
-    posTone: 'orange',
-    priority: 6,
-    starred: false,
-    platforms: ['mobile'],
-    status: 'Expired',
-  },
-  {
-    id: 'BN-89247',
-    name: 'VIP Early Access',
-    sub: 'Loyalty Offer',
-    thumb: 'from-indigo-500 to-blue-600',
-    position: 'TOP',
-    positionSub: 'SLIDER',
-    posTone: 'blue',
-    priority: 2,
-    starred: false,
-    platforms: ['mobile', 'tablet'],
-    status: 'Active',
-  },
-  {
-    id: 'BN-89248',
-    name: 'Double XP Weekend',
-    sub: 'Engagement Boost',
-    thumb: 'from-cyan-400 to-sky-500',
-    position: 'MIDDLE',
-    positionSub: 'BANNER',
-    posTone: 'purple',
-    priority: 4,
-    starred: false,
-    platforms: ['mobile'],
-    status: 'Scheduled',
-  },
-  {
-    id: 'BN-89249',
-    name: 'New Player Bundle',
-    sub: 'New User Offer',
-    thumb: 'from-violet-500 to-purple-600',
-    position: 'BOTTOM',
-    positionSub: 'BANNER',
-    posTone: 'orange',
-    priority: 3,
-    starred: false,
-    platforms: ['mobile', 'tablet'],
-    status: 'Active',
-  },
-  {
-    id: 'BN-89250',
-    name: 'Spring Cashback',
-    sub: 'Seasonal Promo',
-    thumb: 'from-lime-400 to-green-500',
-    position: 'TOP',
-    positionSub: 'SLIDER',
-    posTone: 'blue',
-    priority: 5,
-    starred: false,
-    platforms: ['mobile'],
-    status: 'Draft',
-  },
-];
+const PLATFORM_ICON = { mobile: Smartphone, web: Tablet };
 
 const STATUS_STYLES = {
+  Paused: 'bg-orange-50 text-orange-600',
+  Archived: 'bg-gray-100 text-gray-500',
   Active: 'bg-emerald-50 text-emerald-600',
   Scheduled: 'bg-amber-50 text-amber-600',
   Expired: 'bg-rose-50 text-rose-500',
@@ -286,7 +149,39 @@ export default function HomeBanners() {
   const [status, setStatus] = useState('All Status');
   const [platform, setPlatform] = useState('All Platforms');
   const [selectedRows, setSelectedRows] = useState([]);
-  const [selectedBanner, setSelectedBanner] = useState(null);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const {
+    items, total, summary, reload, details, setDetails, openDetails,
+    editing, setEditing, openEdit, remove, removeMany, archive,
+  } = useBanners('HOME', {
+    page,
+    limit: pageSize,
+    search: search || undefined,
+    status: status === 'All Status' ? undefined : status.toUpperCase(),
+    platform: platform === 'All Platforms' ? undefined : platform.toUpperCase(),
+    dateFrom: dateFrom ? new Date(`${dateFrom}T00:00:00`).toISOString() : undefined,
+    dateTo: dateTo ? new Date(`${dateTo}T23:59:59`).toISOString() : undefined,
+  });
+  const tones = { TOP_SLIDER: 'blue', MIDDLE_BANNER: 'purple', BOTTOM_BANNER: 'orange' };
+  const rows = items.map((b) => {
+    const [position = '-', positionSub = ''] = (b.position || '').split('_');
+    return {
+      publicId: b.publicId,
+      id: b.displayCode,
+      name: b.title,
+      sub: titleCase(b.category).replace('_', ' '),
+      thumbUrl: b.imageUrl,
+      position,
+      positionSub,
+      posTone: tones[b.position] || 'blue',
+      priority: b.priority,
+      starred: b.priority <= 2,
+      platforms: [...new Set(b.platforms.map((p) => (p === 'WEB' ? 'web' : 'mobile')))],
+      status: titleCase(b.status),
+    };
+  });
+  const selectedIds = () => rows.filter((r) => selectedRows.includes(r.id)).map((r) => r.publicId);
 
   const columns = [
     {
@@ -296,10 +191,10 @@ export default function HomeBanners() {
       render: (row) => (
         <button
           type="button"
-          onClick={() => setSelectedBanner(row)}
+          onClick={() => openDetails(row)}
           className="flex w-full items-center gap-3 rounded-lg text-left transition hover:bg-indigo-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-100"
         >
-          <div className={`h-10 w-14 shrink-0 rounded-lg bg-gradient-to-br ${row.thumb}`} />
+          <img src={row.thumbUrl} alt="" className="h-10 w-14 shrink-0 rounded-lg object-cover" />
           <div className="min-w-0">
             <div className="truncate text-sm font-medium text-gray-800">{row.name}</div>
             <div className="truncate text-xs text-gray-400">
@@ -365,16 +260,6 @@ export default function HomeBanners() {
     },
   ];
 
-  const filtered = useMemo(() => {
-    return BANNERS.filter((b) => {
-      const matchesSearch = search
-        ? (b.name + b.id).toLowerCase().includes(search.toLowerCase())
-        : true;
-      const matchesStatus = status === 'All Status' ? true : b.status === status;
-      return matchesSearch && matchesStatus;
-    });
-  }, [search, status]);
-
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-[1400px]">
@@ -395,7 +280,7 @@ export default function HomeBanners() {
               <Upload className="h-4 w-4" />
               Export
             </button>
-            <button
+            <button onClick={() => setEditing({})}
               type="button"
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 hover:from-indigo-500 hover:to-violet-500"
             >
@@ -407,14 +292,14 @@ export default function HomeBanners() {
 
         {/* Stat cards */}
         <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-8">
-          <StatCard icon={Sparkles} label="Total Banners" value="850" tone="violet" trend="+2.4%" progress={68} />
-          <StatCard icon={CheckCircle2} label="Active" value="124" tone="green" sparkline={[4, 7, 5, 9, 8, 12, 10]} />
-          <StatCard icon={Clock} label="Scheduled" value="45" tone="amber" sparkline={[6, 5, 8, 6, 9, 7, 8]} />
-          <StatCard icon={XCircle} label="Expired" value="612" tone="red" sparkline={[10, 12, 9, 14, 11, 15, 13]} />
-          <StatCard icon={FileText} label="Draft" value="69" tone="slate" sparkline={[3, 4, 3, 5, 4, 5, 4]} />
-          <StatCard icon={MousePointerClick} label="Total Clicks" value="1.2M" tone="blue" trend="+14%" sparkline={[5, 8, 7, 11, 10, 13, 15]} />
-          <StatCard icon={Sparkles} label="Banner CTR" value="12.4%" filled sparkline={[4, 6, 5, 8, 7, 10, 9]} />
-          <StatCard icon={Eye} label="Impressions" value="9.8M" tone="slate" sparkline={[8, 10, 9, 12, 11, 13, 12]} />
+          <StatCard icon={Sparkles} label="Total Banners" value={summary.total ?? 0} tone="violet" progress={summary.total ? Math.round((summary.active / summary.total) * 100) : 0} />
+          <StatCard icon={CheckCircle2} label="Active" value={summary.active ?? 0} tone="green" sparkline={[4, 7, 5, 9, 8, 12, 10]} />
+          <StatCard icon={Clock} label="Scheduled" value={summary.scheduled ?? 0} tone="amber" sparkline={[6, 5, 8, 6, 9, 7, 8]} />
+          <StatCard icon={XCircle} label="Expired" value={summary.expired ?? 0} tone="red" sparkline={[10, 12, 9, 14, 11, 15, 13]} />
+          <StatCard icon={FileText} label="Draft" value={summary.draft ?? 0} tone="slate" sparkline={[3, 4, 3, 5, 4, 5, 4]} />
+          <StatCard icon={MousePointerClick} label="Total Clicks" value={String(summary.totalClicks ?? 0)} tone="blue" sparkline={[5, 8, 7, 11, 10, 13, 15]} />
+          <StatCard icon={Sparkles} label="Banner CTR" value={`${summary.ctr ?? 0}%`} filled sparkline={[4, 6, 5, 8, 7, 10, 9]} />
+          <StatCard icon={Eye} label="Impressions" value={String(summary.totalImpressions ?? 0)} tone="slate" sparkline={[8, 10, 9, 12, 11, 13, 12]} />
         </div>
 
         {/* Filters + Preview row */}
@@ -427,13 +312,11 @@ export default function HomeBanners() {
                   <Calendar className="h-3.5 w-3.5" />
                   Date Range
                 </label>
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-left text-sm text-gray-700 hover:border-gray-300"
-                >
-                  Oct 01 - Oct 31, 2023
-                  <ChevronDown className="h-4 w-4 text-gray-400" />
-                </button>
+                <div className="flex gap-2">
+              {[[dateFrom, setDateFrom, 'From'], [dateTo, setDateTo, 'To']].map(([value, set, label]) => (
+                <input key={label} type="date" aria-label={label} value={value} onChange={(e) => { set(e.target.value); setPage(1); }} className="rounded-lg border border-gray-200 px-2 py-1.5 text-sm" />
+              ))}
+            </div>
               </div>
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-gray-500">Status</label>
@@ -451,6 +334,8 @@ export default function HomeBanners() {
                     <option>Scheduled</option>
                     <option>Expired</option>
                     <option>Draft</option>
+                <option>Paused</option>
+                <option>Archived</option>
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 </div>
@@ -460,12 +345,13 @@ export default function HomeBanners() {
                 <div className="relative">
                   <select
                     value={platform}
-                    onChange={(e) => setPlatform(e.target.value)}
+                    onChange={(e) => { setPlatform(e.target.value); setPage(1); }}
                     className="w-full appearance-none rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 outline-none hover:border-gray-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
                   >
                     <option>All Platforms</option>
-                    <option>Mobile</option>
-                    <option>Tablet</option>
+                    <option>Android</option>
+                <option>iOS</option>
+                <option>Web</option>
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 </div>
@@ -554,14 +440,17 @@ export default function HomeBanners() {
         {/* Table — imported from ./components/DataTable, not redefined here */}
         <DataTable
           columns={columns}
-          data={filtered}
+          data={rows}
           rowKey="id"
           selectable
           selectedRows={selectedRows}
           onSelectRows={setSelectedRows}
-          onEditRow={() => {}}
-          onDeleteRow={() => {}}
-          onDeleteSelected={() => setSelectedRows([])}
+          onEditRow={openEdit}
+          onDeleteRow={remove}
+          onDeleteSelected={() => {
+              removeMany(selectedIds());
+              setSelectedRows([]);
+            }}
           emptyMessage="No banners found"
         />
 
@@ -569,7 +458,7 @@ export default function HomeBanners() {
         <TablePagination
           page={page}
           pageSize={pageSize}
-          totalItems={850}
+          totalItems={total}
           onPageChange={setPage}
           onPageSizeChange={(size) => {
             setPageSize(size);
@@ -578,17 +467,15 @@ export default function HomeBanners() {
         />
       </div>
         <BannerDetailsModelbox
-          isOpen={Boolean(selectedBanner)}
-          banner={selectedBanner}
-          onClose={() => setSelectedBanner(null)}
-          onArchive={(banner) => {
-            console.log('Archive banner:', banner);
-            setSelectedBanner(null);
-          }}
-          onEdit={(banner) => {
-            console.log('Edit banner:', banner);
-          }}
-        />
+        isOpen={Boolean(details)}
+        banner={details}
+        onClose={() => setDetails(null)}
+        onArchive={archive}
+        onEdit={openEdit}
+      />
+      {editing && (
+        <BannerForm banner={editing} bannerType="HOME" onClose={() => setEditing(null)} onSaved={reload} />
+      )}
     </div>
   );
 }

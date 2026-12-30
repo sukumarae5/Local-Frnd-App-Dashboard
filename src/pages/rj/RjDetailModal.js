@@ -1,5 +1,5 @@
 import React from "react";
-import { X, Star, PenLine, Ban, ChevronRight } from "lucide-react";
+import { X, Star, PenLine, Ban } from "lucide-react";
 import { BarChart, Bar, ResponsiveContainer, Cell } from "recharts";
 import Card from "../../components/ui/Card";
 
@@ -14,7 +14,7 @@ import Card from "../../components/ui/Card";
  * this app: open/close state and which row is selected both live in
  * AllRj.jsx, not here.
  */
-function RjDetailModal({ rj, onClose }) {
+function RjDetailModal({ rj, onClose, onEdit, onToggleSuspend }) {
   if (!rj) return null;
 
   const activityTone = {
@@ -98,13 +98,23 @@ function RjDetailModal({ rj, onClose }) {
 
           {/* Call trends */}
           <div>
+            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Rings</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {[["Total earned", rj.rings?.earned], ["In wallet", rj.rings?.inWallet], ["Converted", rj.rings?.converted], ["Wallet (₹)", rj.rings?.walletAmount]].map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-indigo-50/60 p-3">
+                  <p className="text-xs text-gray-400">{label}</p>
+                  <p className="text-base font-bold text-gray-800">{value?.toLocaleString("en-IN") ?? "—"}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-gray-500">Interests: {rj.category}</p>
+          </div>
+
+          <div>
             <div className="mb-2 flex items-center justify-between">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400">
                 Call Trends (7 Days)
               </h4>
-              <button className="flex items-center gap-0.5 text-xs font-medium text-indigo-600">
-                Details <ChevronRight className="h-3 w-3" />
-              </button>
             </div>
             <div className="h-20 rounded-xl bg-indigo-50/60 p-2">
               <ResponsiveContainer width="100%" height="100%">
@@ -158,17 +168,17 @@ function RjDetailModal({ rj, onClose }) {
 
         {/* Footer actions */}
         <div className="sticky bottom-0 flex gap-3 border-t border-gray-100 bg-white p-4">
-          <button
+          <button onClick={onEdit}
             type="button"
             className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             <PenLine className="h-4 w-4" /> Edit Profile
           </button>
-          <button
+          <button onClick={onToggleSuspend}
             type="button"
             className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2 text-sm font-medium text-rose-600 hover:bg-rose-100"
           >
-            <Ban className="h-4 w-4" /> Suspend RJ
+            <Ban className="h-4 w-4" /> {rj.status === "suspended" ? "Activate RJ" : "Suspend RJ"}
           </button>
         </div>
       </aside>

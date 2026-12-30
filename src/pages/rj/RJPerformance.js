@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import useAllRows from "./useAllRows";
 import {
   SlidersHorizontal, GitCompareArrows, Upload, RotateCw, Search, ChevronDown,
   Calendar, Users, Star, Phone, ClipboardCheck, CheckCircle2, Clock, Timer,
@@ -17,62 +18,42 @@ import DataTable from "../../components/table/DataTable";
 const wave = (seed) => seed.map((v, i) => ({ i, v }));
 
 const rowOneCards = [
-  { label: "Total Active RJs", value: "1,284", delta: "+2%", deltaTone: "text-emerald-600",
+  { label: "Total Active RJs", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Users, stroke: "#6366f1", trend: wave([4, 6, 5, 7, 6, 8]) },
-  { label: "Average Rating", value: "4.8/5.0", delta: "+0.2%", deltaTone: "text-emerald-600",
+  { label: "Average Rating", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Star, stroke: "#6366f1", trend: wave([5, 4, 6, 5, 7, 6]) },
-  { label: "Calls Today", value: "45,320", delta: "+5%", deltaTone: "text-emerald-600",
+  { label: "Calls Today", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Phone, stroke: "#6366f1", trend: wave([4, 5, 5, 6, 7, 8]) },
-  { label: "Call Acceptance", value: "96.4%", delta: "+1.2%", deltaTone: "text-emerald-600",
+  { label: "Call Acceptance", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: ClipboardCheck, stroke: "#6366f1", trend: wave([5, 6, 5, 6, 7, 6]) },
-  { label: "Completion Rate", value: "98.2%", delta: "+0.9%", deltaTone: "text-emerald-600",
+  { label: "Completion Rate", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: CheckCircle2, stroke: "#6366f1", trend: wave([6, 5, 6, 5, 6, 7]) },
 ];
 
 const rowTwoCards = [
-  { label: "Avg Duration", value: "12m 45s", delta: null, deltaTone: "",
+  { label: "Avg Duration", value: "—", delta: null, deltaTone: "",
     icon: Clock, stroke: "#6366f1", trend: wave([5, 6, 5, 7, 6, 7]) },
-  { label: "Response Time", value: "1.2s", delta: "-0.3s", deltaTone: "text-rose-500",
+  { label: "Response Time", value: "—", delta: "", deltaTone: "text-rose-500",
     icon: Timer, stroke: "#fb7185", trend: wave([8, 6, 7, 5, 4, 3]) },
-  { label: "Monthly Earnings", value: "₹85.4L", delta: "+16%", deltaTone: "text-emerald-600",
+  { label: "Monthly Earnings", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Wallet, stroke: "#6366f1", trend: wave([4, 5, 6, 5, 7, 8]) },
-  { label: "CSAT Score", value: "92%", delta: "+4%", deltaTone: "text-emerald-600",
+  { label: "CSAT Score", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Smile, stroke: "#6366f1", trend: wave([5, 6, 6, 7, 7, 8]) },
 ];
 
 // In a real page this comes from rjPerformance.service.js, already
 // paginated server-side. Flat array here is a stand-in.
-const allRjs = [
-  {
-    rjId: "RJ-88291", name: "Ananya Singh", avatar: "AS", category: "Lifestyle",
-    rating: 4.9, score: 92, completed: "4,281", earning: "₹2.4L",
-    role: "Lifestyle Lead", performanceTag: "EXCELLENT PERFORMANCE", grade: "A+",
-    callQuality: 98.5, attendance: 100, csat: "4.9/5", responseTime: "0.8s",
-    completedCalls: "4,120", missedCalls: "12", avgConversation: "14m 20s",
-  },
-  {
-    rjId: "RJ-90201", name: "Rohan Mehta", avatar: "RM", category: "Finance",
-    rating: 4.7, score: 84, completed: "3,902", earning: "₹1.8L",
-  },
-  {
-    rjId: "RJ-77410", name: "Sarah Khan", avatar: "SK", category: "Tech Support",
-    rating: 4.5, score: 78, completed: "2,560", earning: "₹1.5L",
-  },
-];
 
-const TOTAL_RECORDS = 1284;
+
 const PAGE_SIZE = 10;
 
 // Daily performance trend for the bottom-left chart card — swap for the
 // real series once rjPerformance.service.js returns one.
-const dailyScoreTrend = [40, 55, 48, 60, 52, 70, 65, 85, 78, 90].map((v, i) => ({ i, v }));
+const dailyScoreTrend = [];
 
 // Heatmap intensity grid (2 rows × 12 half-hour-ish buckets) standing in
 // for real call-volume-by-hour data — swap once available.
-const heatmapRows = [
-  [2, 3, 5, 8, 6, 9, 7, 4, 3, 6, 8, 5],
-  [3, 4, 6, 7, 9, 8, 5, 6, 4, 7, 6, 3],
-];
+const heatmapRows = [];
 
 /* ------------------------------------------------------------------ */
 /*  Building blocks                                                   */
@@ -191,6 +172,14 @@ const performanceColumns = [
 /* ------------------------------------------------------------------ */
 
 const RJPerformance = () => {
+  const reload = 0;
+  const { rows } = useAllRows("rj-performance", "rjs", reload);
+  const allRjs = useMemo(() => rows.map((r) => ({
+    id: r.id, rjId: r.displayCode, name: r.fullName, avatar: r.fullName?.slice(0, 2).toUpperCase(),
+    category: r.categories?.join(", ") || "—", rating: r.rating || 0, score: r.score ?? 0,
+    completed: r.completed ?? 0, earning: "—",
+  })), [rows]);
+
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [activeRj, setActiveRj] = useState(allRjs[0]);
@@ -201,7 +190,7 @@ const RJPerformance = () => {
     return allRjs.filter((row) =>
       [row.name, row.rjId].some((field) => field.toLowerCase().includes(q))
     );
-  }, [search]);
+  }, [search, allRjs]);
 
   // Client-side slice over the mock array. Once rjPerformance.service.js
   // is live, `page`/PAGE_SIZE get sent as query params instead and the
@@ -211,7 +200,7 @@ const RJPerformance = () => {
     return filteredRjs.slice(start, start + PAGE_SIZE);
   }, [filteredRjs, page]);
 
-  const totalPages = Math.max(1, Math.ceil(TOTAL_RECORDS / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(allRjs.length / PAGE_SIZE));
   const rangeStart = filteredRjs.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const rangeEnd = Math.min(page * PAGE_SIZE, filteredRjs.length);
 
@@ -296,7 +285,7 @@ const RJPerformance = () => {
           {/* Pagination — compact pill style to match the reference */}
           <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-sm sm:flex-row">
             <p className="text-xs text-gray-400">
-              Showing {rangeStart}-{rangeEnd} of {TOTAL_RECORDS.toLocaleString()} RJs
+              Showing {rangeStart}-{rangeEnd} of {allRjs.length.toLocaleString()} RJs
             </p>
             <div className="flex items-center gap-1.5">
               <button

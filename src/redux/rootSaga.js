@@ -1,7 +1,7 @@
 import { all, fork } from "redux-saga/effects";
 
 import LoginSaga from "../features/Login/LoginSaga";
-import UsersSaga from "../features/user/userSaga";
+import UsersSaga from "../features/Users/UsersSaga";
 import LanguageSaga from "../features/Languages/LanguageSaga";
 import InterestSaga from "../features/Interest/InterestSaga";
 import PlansSaga from "../features/Plans/PlansSaga";

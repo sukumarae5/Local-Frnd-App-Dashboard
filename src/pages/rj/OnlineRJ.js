@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import useRjPresence from "./useRjPresence";
 import {
   Users, CheckCircle2, PhoneCall, Hourglass, PhoneIncoming, Gauge, Wallet, Star,
   Filter, Tag, Languages, RotateCcw, MicOff, Headphones, PhoneOff, Smartphone,
@@ -17,31 +18,31 @@ import TablePagination from "../../components/table/TablePagination";
 // time-series once rj.service.js returns one.
 const trendCards = [
   {
-    label: "Online RJs", value: "2,430", icon: Users, iconBg: "bg-indigo-50", iconColor: "text-indigo-600",
-    stroke: "#4f46e5", trend: [6, 8, 6, 9, 7, 10, 8, 11, 9, 12].map((v, i) => ({ i, v })),
+    label: "Online RJs", value: "—", icon: Users, iconBg: "bg-indigo-50", iconColor: "text-indigo-600",
+    stroke: "#4f46e5", trend: [],
   },
   {
-    label: "Available RJs", value: "1,150", icon: CheckCircle2, iconBg: "bg-emerald-50", iconColor: "text-emerald-600",
-    stroke: "#16a34a", trend: [4, 5, 6, 6, 7, 8, 8, 9, 10, 11].map((v, i) => ({ i, v })),
+    label: "Available RJs", value: "—", icon: CheckCircle2, iconBg: "bg-emerald-50", iconColor: "text-emerald-600",
+    stroke: "#16a34a", trend: [],
   },
   {
-    label: "Busy on Calls", value: "980", icon: PhoneCall, iconBg: "bg-amber-50", iconColor: "text-amber-600",
-    stroke: "#d97706", trend: [7, 9, 8, 10, 7, 8, 6, 7, 5, 6].map((v, i) => ({ i, v })),
+    label: "Busy on Calls", value: "—", icon: PhoneCall, iconBg: "bg-amber-50", iconColor: "text-amber-600",
+    stroke: "#d97706", trend: [],
   },
   {
-    label: "Waiting", value: "300", icon: Hourglass, iconBg: "bg-violet-50", iconColor: "text-violet-600",
-    stroke: "#7c3aed", trend: [8, 9, 7, 8, 6, 7, 5, 6, 4, 5].map((v, i) => ({ i, v })),
+    label: "Waiting", value: "—", icon: Hourglass, iconBg: "bg-violet-50", iconColor: "text-violet-600",
+    stroke: "#7c3aed", trend: [],
   },
 ];
 
 const summaryCards = [
-  { label: "Calls in Progress", value: "980", delta: "+12%", deltaTone: "text-emerald-600",
+  { label: "Calls in Progress", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: PhoneIncoming, iconBg: "bg-indigo-50", iconColor: "text-indigo-600" },
-  { label: "Avg Response", value: "1.2s", delta: "+0.3s", deltaTone: "text-emerald-600",
+  { label: "Avg Response", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Gauge, iconBg: "bg-blue-50", iconColor: "text-blue-600" },
-  { label: "Earnings Today", value: "₹1,45,000", delta: "+24%", deltaTone: "text-emerald-600",
+  { label: "Earnings Today", value: "—", delta: "", deltaTone: "text-emerald-600",
     icon: Wallet, iconBg: "bg-emerald-50", iconColor: "text-emerald-600" },
-  { label: "Avg Rating", value: "4.8", delta: "Stable", deltaTone: "text-amber-500",
+  { label: "Avg Rating", value: "—", delta: "", deltaTone: "text-amber-500",
     icon: Star, iconBg: "bg-amber-50", iconColor: "text-amber-500" },
 ];
 
@@ -53,29 +54,12 @@ const summaryCards = [
 // monitoring card for whichever RJ is on an active call — once
 // rj.service.js returns these for real, nothing on the panel side needs
 // to change.
-const allOnlineRjs = [
-  {
-    name: "Ananya Singh", avatar: "AS", language: "Hindi, English", rjId: "RJ-9921",
-    status: "ON CALL", statusTone: "bg-amber-100 text-amber-700", currentUser: "Rahul M.", duration: "12:4",
-    currentCall: { timer: "14:32", caller: "Rahul M.", quality: "Excellent" },
-  },
-  {
-    name: "Arjun Verma", avatar: "AV", language: "Hindi, Punjabi", rjId: "RJ-8842",
-    status: "AVAILABLE", statusTone: "bg-emerald-100 text-emerald-700", currentUser: "—", duration: "—",
-  },
-];
 
-const TOTAL_RECORDS = 2430;
-
-const liveActivity = [
-  { text: "RJ Arjun went online", who: "Arjun", meta: "2 mins ago", dot: "bg-emerald-500" },
-  { text: "RJ Ananya Singh accepted a call", who: "Ananya Singh", meta: "5 mins ago", dot: "bg-amber-500" },
-  { text: "System Backup completed", meta: "12 mins ago", dot: "bg-indigo-500" },
-];
+const liveActivity = [];
 
 // Static bar heights standing in for a live call-quality waveform — swap
 // for a real audio-level stream once call.service.js exposes one.
-const waveformBars = [4, 8, 5, 10, 6, 9, 4, 7, 10, 5, 8, 6, 9, 5, 7, 4, 8, 6, 10, 5];
+const waveformBars = [];
 
 /* ------------------------------------------------------------------ */
 /*  Building blocks                                                   */
@@ -169,19 +153,32 @@ const rjColumns = [
 /* ------------------------------------------------------------------ */
 
 const OnlineRJ = () => {
-  const [selectedRows, setSelectedRows] = useState(["RJ-9921"]);
+  const search = ""; // this page has no search box
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const { rjs, total, counts } = useRjPresence({ online: true, search, page, pageSize });
 
-  const paginatedRjs = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return allOnlineRjs.slice(start, start + pageSize);
-  }, [page, pageSize]);
+  const paginatedRjs = rjs.map((r) => ({
+    id: r.id,
+    rjId: r.displayCode,
+    name: r.fullName,
+    avatar: r.fullName?.slice(0, 2).toUpperCase(),
+    language: r.languages?.join(", ") || "—",
+    category: r.categories?.join(", ") || "—",
+    rating: Math.round(r.avgRating || 0),
+    status: "ONLINE",
+    currentUser: "—",
+    duration: "—",
+    offlineSince: r.lastActiveAt ? new Date(r.lastActiveAt).toLocaleString("en-IN") : "—",
+    reason: "—",
+    monthlyEarnings: "—",
+  }));
 
-  // The Live Activity panel shows whichever RJ currently has an active
-  // call — once call.service.js is live, this comes from a real-time
-  // subscription instead of scanning the mock array.
-  const onCallRj = allOnlineRjs.find((r) => r.currentCall);
+  const onCallRj = null; // the RJ API returns no live-call data
+
+  // the first card shows the real online count
+  const liveTrendCards = trendCards.map((c, i) => (i === 0 ? { ...c, value: counts.online ?? "—" } : c));
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-[#f6f5fb] lg:grid-cols-[1fr_320px]">
@@ -189,7 +186,7 @@ const OnlineRJ = () => {
       <div className="space-y-4 p-6">
         {/* Trend stat cards */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {trendCards.map((c) => <TrendCard key={c.label} {...c} />)}
+          {liveTrendCards.map((c) => <TrendCard key={c.label} {...c} />)}
         </div>
 
         {/* Summary cards */}
@@ -221,7 +218,7 @@ const OnlineRJ = () => {
         <TablePagination
           page={page}
           pageSize={pageSize}
-          totalItems={TOTAL_RECORDS}
+          totalItems={total}
           onPageChange={setPage}
           onPageSizeChange={(size) => {
             setPageSize(size);
