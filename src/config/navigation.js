@@ -99,7 +99,7 @@ const navigation = [
     children: [
       { label: "All Payments", path: routePaths.ALL_PAYMENTS },
       { label: "Refunds", path: routePaths.PAYMENT_REFUNDS },
-      { label: "gateway", path: routePaths.PAYMENT_GATEWAY},
+      { label: "gateway", path: routePaths.PAYMENT_GATEWAY, roles: ["super_admin", "admin"] },
       { label: "logs", path: routePaths.PAYMENT_LOGS},
       { label: "failed", path: routePaths.PAYMENT_FAILED},
       { label: "successful", path: routePaths.PAYMENT_SUCCESSFUL},

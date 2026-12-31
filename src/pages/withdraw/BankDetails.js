@@ -261,25 +261,55 @@ const BankDetails = () => {
   }, [accounts, nameSearch, accountSearch, bankFilter, statusFilter]);
 
   const openDetails = async (account) => {
-    try {
-      const d = (await axios.get(`${API}/${account.id}`)).data.data;
-      const check = (label, ok, meta) => ({ label, meta, state: ok ? "success" : "warning" });
-      setSelectedAccount({
-        ...account,
-        ifsc: d.submittedDetails.ifscCode || "—",
-        joined: "—", rating: "—", phone: "", email: "—",
-        checklist: [
-          check("Aadhaar Verified", d.verificationChecklist.aadhaarVerified, d.verificationChecklist.aadhaarVerified ? "YES" : "NO"),
-          check("PAN Card Match", d.verificationChecklist.panMatchScore >= 80, `${d.verificationChecklist.panMatchScore ?? "—"}`),
-          check("Penny Drop Test", d.verificationChecklist.pennyDropStatus === "passed", title(d.verificationChecklist.pennyDropStatus)),
-        ],
-      });
-      setSelectedRows([account.id]);
-    } catch (e) {
-      toast.error(errorText(e));
-    }
-  };
+  try {
+    const response = await axios.get(`${API}/${account.id}`);
+    const d = response.data?.data || {};
 
+    const submittedDetails = d.submittedDetails || d.account || d;
+    const checklist = d.verificationChecklist || {};
+
+    const check = (label, ok, meta) => ({
+      label,
+      meta,
+      state: ok ? "success" : "warning",
+    });
+
+    setSelectedAccount({
+      ...account,
+
+      ifsc: submittedDetails.ifscCode || "—",
+      bank: submittedDetails.bankName || account.bank || "—",
+      upi: submittedDetails.upiId || account.upi || "—",
+      joined: "—",
+      rating: "—",
+      phone: "",
+      email: "—",
+
+      checklist: [
+        check(
+          "Aadhaar Verified",
+          Boolean(checklist.aadhaarVerified),
+          checklist.aadhaarVerified ? "YES" : "NO"
+        ),
+        check(
+          "PAN Card Match",
+          (checklist.panMatchScore ?? 0) >= 80,
+          checklist.panMatchScore ?? "—"
+        ),
+        check(
+          "Penny Drop Test",
+          checklist.pennyDropStatus === "passed",
+          title(checklist.pennyDropStatus)
+        ),
+      ],
+    });
+
+    setSelectedRows([account.id]);
+  } catch (e) {
+    console.error("Bank account details error:", e.response?.data || e);
+    toast.error(errorText(e));
+  }
+};
   const updateStatus = async (status) => {
     if (!selectedAccount || busy) return;
     const approve = status === "Verified";

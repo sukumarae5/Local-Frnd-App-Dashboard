@@ -29,13 +29,41 @@ export default function useWithdrawals(status, params) {
     };
   }, [status, key, version]);
 
-  const select = useCallback((item) => {
-    if (!item) return setSelected(null);
-    axios
-      .get(`${base}/${item.id}`)
-      .then((res) => setSelected({ ...item, ...res.data.data, rj: { ...item.rj, ...res.data.data.rj } }))
-      .catch((err) => alert(errorText(err)));
-  }, []);
+const select = useCallback(async (item) => {
+  if (!item) {
+    setSelected(null);
+    return;
+  }
+
+  try {
+    console.log("Selected withdrawal:", item);
+    console.log("Fetching details:", `${base}/${item.id}`);
+
+    const res = await axios.get(`${base}/${item.id}`);
+
+    console.log("Withdrawal detail response:", res.data);
+
+    const details = res.data?.data || {};
+
+    setSelected({
+      ...item,
+      ...details,
+      rj: {
+        ...(item.rj || {}),
+        ...(details.rj || {}),
+      },
+    });
+  } catch (err) {
+    console.error("Withdrawal details API failed:", {
+      url: `${base}/${item.id}`,
+      status: err.response?.status,
+      response: err.response?.data,
+      message: err.message,
+    });
+
+    alert(errorText(err));
+  }
+}, []);
 
   const act = async (request) => {
     setBusy(true);
