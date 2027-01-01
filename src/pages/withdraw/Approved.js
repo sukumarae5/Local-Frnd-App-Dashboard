@@ -202,13 +202,13 @@ export default function Approved() {
       <div className="flex items-start justify-between mb-6 gap-4 flex-wrap">
         <h1 className="text-2xl font-semibold text-slate-900">Approved Withdrawal Requests</h1>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <SlidersHorizontal size={15} /> Advanced Filters
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <Download size={15} /> Export Data
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
             <FileText size={15} /> Generate Payout Report
           </button>
         </div>
@@ -438,10 +438,10 @@ export default function Approved() {
 
               {['approved', 'processing'].includes(selected.status) && (
                 <div className="flex gap-2">
-                  <button disabled={busy} onClick={() => markFailed(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2">
+                  <button data-manage disabled={busy} onClick={() => markFailed(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2">
                     Mark Failed
                   </button>
-                  <button disabled={busy} onClick={() => markPaid(selected)} className="w-full flex items-center justify-center gap-2 rounded-lg border border-indigo-200 text-indigo-600 text-sm font-medium py-2 hover:bg-indigo-50">
+                  <button data-manage disabled={busy} onClick={() => markPaid(selected)} className="w-full flex items-center justify-center gap-2 rounded-lg border border-indigo-200 text-indigo-600 text-sm font-medium py-2 hover:bg-indigo-50">
                     Mark Paid
                   </button>
                 </div>

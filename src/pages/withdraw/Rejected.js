@@ -176,13 +176,13 @@ export default function Rejected() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <SlidersHorizontal size={15} /> Filters
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <Download size={15} /> Export
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
             <FileText size={15} /> Generate Rejection Report
           </button>
         </div>
@@ -243,7 +243,7 @@ export default function Rejected() {
                     <Calendar size={14} /> dd-m
                   </div>
                 </div>
-                <button className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+                <button data-unwired className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
                   Apply Filter
                 </button>
               </div>
@@ -401,7 +401,7 @@ export default function Rejected() {
                   <button disabled={busy || selected.appealStatus !== 'pending'} onClick={() => dismissAppeal(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2 hover:bg-slate-200">
                     Dismiss Appeal
                   </button>
-                  <button disabled={busy || selected.appealStatus !== 'pending'} onClick={() => overrule(selected)} className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
+                  <button data-manage disabled={busy || selected.appealStatus !== 'pending'} onClick={() => overrule(selected)} className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
                     Approve Override
                   </button>
                 </div>

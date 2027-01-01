@@ -15,7 +15,7 @@ export const PRIVACYPOLICY_REVISIONS =
 
 // Restore Privacy Policy Revision
 export const PRIVACYPOLICY_RESTORE = (revisionId) =>
-  `${PRIVACYPOLICY}/restore/${revisionId}`;
+  `${PRIVACYPOLICY}/revisions/${revisionId}/restore`;
 
 // Privacy Policy Status
 export const PRIVACYPOLICY_STATUS =

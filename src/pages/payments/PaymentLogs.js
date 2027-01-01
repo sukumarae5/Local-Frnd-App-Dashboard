@@ -421,7 +421,7 @@ const PaymentLogs = () => {
               />
             </div>
 
-            <button
+            <button data-unwired
               type="button"
               className="hidden h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 sm:flex"
             >
@@ -720,7 +720,7 @@ const PaymentLogs = () => {
               <LatencyCard />
               <LiveFeedCard />
 
-              <button
+              <button data-unwired
                 type="button"
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-600 shadow-sm hover:bg-slate-50"
               >

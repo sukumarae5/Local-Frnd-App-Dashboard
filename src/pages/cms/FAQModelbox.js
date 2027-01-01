@@ -114,7 +114,7 @@ Tip: Recharging during "Happy Hour" (6PM-8PM) grants an additional 5% bonus coin
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <button data-manage
               type="button"
               onClick={() =>
                 onSaveDraft?.({
@@ -128,7 +128,7 @@ Tip: Recharging during "Happy Hour" (6PM-8PM) grants an additional 5% bonus coin
               Save Draft
             </button>
 
-            <button
+            <button data-manage
               type="button"
               onClick={() =>
                 onPublish?.({
@@ -209,7 +209,7 @@ Tip: Recharging during "Happy Hour" (6PM-8PM) grants an additional 5% bonus coin
               </span>
 
               <div className="flex items-center gap-1.5 text-slate-500">
-                <button
+                <button data-unwired
                   type="button"
                   aria-label="Bold"
                   className="rounded p-1 hover:bg-slate-100"
@@ -217,7 +217,7 @@ Tip: Recharging during "Happy Hour" (6PM-8PM) grants an additional 5% bonus coin
                   <Bold size={11} />
                 </button>
 
-                <button
+                <button data-unwired
                   type="button"
                   aria-label="Italic"
                   className="rounded p-1 hover:bg-slate-100"
@@ -225,7 +225,7 @@ Tip: Recharging during "Happy Hour" (6PM-8PM) grants an additional 5% bonus coin
                   <Italic size={11} />
                 </button>
 
-                <button
+                <button data-unwired
                   type="button"
                   aria-label="Preview"
                   className="rounded p-1 hover:bg-slate-100"
@@ -233,7 +233,7 @@ Tip: Recharging during "Happy Hour" (6PM-8PM) grants an additional 5% bonus coin
                   <Eye size={11} />
                 </button>
 
-                <button
+                <button data-unwired
                   type="button"
                   aria-label="List"
                   className="rounded p-1 hover:bg-slate-100"

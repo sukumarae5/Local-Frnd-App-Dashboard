@@ -110,7 +110,7 @@ function SummaryCard({ label, value, delta, deltaTone, icon: Icon, iconBg, iconC
 
 function FilterSelect({ icon: Icon, label }) {
   return (
-    <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-500 shadow-sm">
+    <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-500 shadow-sm">
       <Icon className="h-4 w-4 text-gray-400" /> {label}
     </button>
   );
@@ -199,7 +199,7 @@ const OnlineRJ = () => {
           <FilterSelect icon={Filter} label="Status: All" />
           <FilterSelect icon={Tag} label="Category: All" />
           <FilterSelect icon={Languages} label="Language: All" />
-          <button className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-100 bg-white px-3 py-2.5 text-sm font-medium text-indigo-600 shadow-sm">
+          <button data-unwired className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-100 bg-white px-3 py-2.5 text-sm font-medium text-indigo-600 shadow-sm">
             <RotateCcw className="h-3.5 w-3.5" /> Reset Filters
           </button>
         </div>
@@ -295,19 +295,19 @@ const OnlineRJ = () => {
                 </div>
               </div>
               <div className="mt-4 flex justify-around border-t border-gray-100 pt-3">
-                <button className="flex flex-col items-center gap-1 text-gray-500">
+                <button data-unwired className="flex flex-col items-center gap-1 text-gray-500">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100">
                     <MicOff className="h-4 w-4" />
                   </span>
                   <span className="text-[11px]">Mute</span>
                 </button>
-                <button className="flex flex-col items-center gap-1 text-gray-500">
+                <button data-unwired className="flex flex-col items-center gap-1 text-gray-500">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100">
                     <Headphones className="h-4 w-4" />
                   </span>
                   <span className="text-[11px]">Listen</span>
                 </button>
-                <button className="flex flex-col items-center gap-1 text-rose-500">
+                <button data-unwired className="flex flex-col items-center gap-1 text-rose-500">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-50">
                     <PhoneOff className="h-4 w-4" />
                   </span>

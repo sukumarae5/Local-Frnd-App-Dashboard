@@ -420,10 +420,10 @@ export default function ActiveUsers() {
             <div className="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors" />
             <div className="absolute left-0.5 top-0.5 h-4 w-4 bg-white rounded-full transition-transform peer-checked:translate-x-5" />
           </label>
-          <button className="flex items-center gap-1.5 text-sm text-slate-300 bg-[#1a1d29] px-3 py-2 rounded-lg border border-white/5 hover:bg-[#22273a] transition-colors">
+          <button data-unwired className="flex items-center gap-1.5 text-sm text-slate-300 bg-[#1a1d29] px-3 py-2 rounded-lg border border-white/5 hover:bg-[#22273a] transition-colors">
             <RefreshCw size={14} /> Refresh Now
           </button>
-          <button className="flex items-center gap-1.5 text-sm text-white bg-violet-600 px-3 py-2 rounded-lg hover:bg-violet-500 transition-colors">
+          <button data-unwired className="flex items-center gap-1.5 text-sm text-white bg-violet-600 px-3 py-2 rounded-lg hover:bg-violet-500 transition-colors">
             <SlidersHorizontal size={14} /> Advanced Filters
           </button>
         </div>
@@ -577,10 +577,10 @@ export default function ActiveUsers() {
             </div>
 
             <div className="grid grid-cols-2 gap-2 mt-3">
-              <button className="flex items-center justify-center gap-1.5 text-xs font-medium bg-white/15 hover:bg-white/25 transition-colors rounded-lg py-2">
+              <button data-unwired className="flex items-center justify-center gap-1.5 text-xs font-medium bg-white/15 hover:bg-white/25 transition-colors rounded-lg py-2">
                 <Send size={13} /> Send Warning
               </button>
-              <button className="flex items-center justify-center gap-1.5 text-xs font-medium bg-white text-violet-700 hover:bg-white/90 transition-colors rounded-lg py-2">
+              <button data-unwired className="flex items-center justify-center gap-1.5 text-xs font-medium bg-white text-violet-700 hover:bg-white/90 transition-colors rounded-lg py-2">
                 <WalletCards size={13} /> Update Wallet
               </button>
             </div>

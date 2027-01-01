@@ -97,7 +97,7 @@ export default function Avatars() {
     <div className="space-y-4 text-gray-800 dark:text-gray-100">
       <PageHeader title="Avatars" subtitle="Pictures users can choose in the app, and how many use each">
         {canEdit
-          ? <button type="button" className={`${btn} flex items-center gap-1`} onClick={() => openForm(EMPTY)}><MdAdd /> Add avatar</button>
+          ? <button data-manage type="button" className={`${btn} flex items-center gap-1`} onClick={() => openForm(EMPTY)}><MdAdd /> Add avatar</button>
           : <span className="text-sm text-gray-500">View only for your role</span>}
       </PageHeader>
       {error && !open && <p role="alert" className="text-sm text-red-600">{error}</p>}

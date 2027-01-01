@@ -85,7 +85,7 @@ function FilterField({ label, children }) {
 
 function FilterSelect({ value, icon: Icon }) {
   return (
-    <button className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 shadow-sm">
+    <button data-unwired className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 shadow-sm">
       <span className="flex items-center gap-1.5">
         {Icon && <Icon className="h-3.5 w-3.5 text-gray-400" />}
         {value}
@@ -172,13 +172,13 @@ const RJRatings = () => {
           <h1 className="mt-1 text-2xl font-bold text-gray-800">RJ Ratings &amp; Reviews</h1>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <Download className="h-4 w-4" /> Export
           </button>
-          <button className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
             <BarChart3 className="h-4 w-4" /> Generate Quality Report
           </button>
         </div>

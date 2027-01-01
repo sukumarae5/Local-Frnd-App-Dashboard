@@ -208,13 +208,13 @@ const UserActivity = () => {
           <h1 className="mt-1 text-2xl font-bold text-gray-800">User Activity</h1>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <SlidersHorizontal className="h-4 w-4" /> Advanced Filter
           </button>
           <button onClick={exportCsv} className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <Download className="h-4 w-4" /> Export
           </button>
-          <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
+          <button data-unwired className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
             <RefreshCw className="h-4 w-4" />
           </button>
         </div>
@@ -238,7 +238,7 @@ const UserActivity = () => {
                   <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> LIVE
                 </span>
               </div>
-              <button className="text-xs font-medium text-indigo-600">View All</button>
+              <button data-unwired className="text-xs font-medium text-indigo-600">View All</button>
             </div>
             <div className="space-y-3">
               {feed.map((f) => (

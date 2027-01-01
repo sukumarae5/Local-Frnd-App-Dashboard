@@ -244,23 +244,23 @@ export default function RevenueReports() {
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="flex items-center gap-2">
-            <button type="button" className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">
+            <button data-unwired type="button" className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">
               <Calendar className="h-3.5 w-3.5" />
               Oct 01, 2023 - Oct 31, 2023
             </button>
-            <button type="button" className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">
+            <button data-unwired type="button" className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Advanced Filters
             </button>
           </div>
           <div className="flex items-center gap-1.5">
-            <button type="button" className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50" aria-label="Download">
+            <button data-unwired type="button" className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50" aria-label="Download">
               <Download className="h-3.5 w-3.5" />
             </button>
-            <button type="button" className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50" aria-label="Print">
+            <button data-unwired type="button" className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50" aria-label="Print">
               <Printer className="h-3.5 w-3.5" />
             </button>
-            <button type="button" className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50" aria-label="Refresh">
+            <button data-unwired type="button" className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50" aria-label="Refresh">
               <RotateCw className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -355,10 +355,10 @@ export default function RevenueReports() {
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-gray-800">Recent Transaction Ledger</h3>
           <div className="flex items-center gap-2">
-            <button type="button" className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
+            <button data-unwired type="button" className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
               Download CSV
             </button>
-            <button type="button" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">
+            <button data-unwired type="button" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">
               View All
             </button>
           </div>

@@ -32,6 +32,7 @@ import {
 import DataTable from "../../components/table/DataTable";
 import TablePagination from "../../components/table/TablePagination";
 import Button from "../../components/ui/Button";
+import { getRoleCode } from "api/adminPanelApi";
 
 import UserDetailsModal from "../../pages/users/UserDetailsModal";
 import AddUserModel from "../../pages/users/AddUserModel";
@@ -653,7 +654,7 @@ function FilterSelect({
   options,
 }) {
   return (
-    <button
+    <button data-unwired
       type="button"
       className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-500 shadow-sm"
     >
@@ -1675,7 +1676,7 @@ const AllUsers = () => {
                 "active"
               }
               disabled={
-                isUpdatingThisUser
+                isUpdatingThisUser || getRoleCode() === "support"
               }
               onChange={(
                 isActive
@@ -1740,7 +1741,7 @@ const AllUsers = () => {
         <div className="flex flex-wrap items-center gap-3">
           {/* FILTER */}
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm"
           >
@@ -1751,7 +1752,7 @@ const AllUsers = () => {
 
           {/* EXPORT */}
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm"
           >
@@ -1762,7 +1763,7 @@ const AllUsers = () => {
 
           {/* EXCEL */}
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm"
           >
@@ -1903,7 +1904,7 @@ const AllUsers = () => {
 
         {/* DATE */}
 
-        <button
+        <button data-unwired
           type="button"
           className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-500 shadow-sm"
         >
@@ -1977,11 +1978,11 @@ const AllUsers = () => {
           }
 
           onEditRow={
-            handleEditUser
+            getRoleCode() === "support" ? undefined : handleEditUser
           }
 
           onDeleteRow={
-            handleDeleteUser
+            getRoleCode() === "support" ? undefined : handleDeleteUser
           }
         />
       )}

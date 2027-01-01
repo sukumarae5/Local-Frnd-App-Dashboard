@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useMemo,
@@ -926,7 +925,7 @@ const PrivacyPolicy = () => {
             Preview
           </button>
 
-          <button
+          <button data-manage
             type="button"
             className={buttonStyle}
             disabled={
@@ -946,7 +945,7 @@ const PrivacyPolicy = () => {
               : "Save as Draft"}
           </button>
 
-          <button
+          <button data-manage
             type="button"
             className={primaryButton}
             disabled={
@@ -1089,7 +1088,7 @@ const PrivacyPolicy = () => {
               </h2>
 
               <div className="flex gap-2">
-                <button
+                <button data-manage
                   type="button"
                   className={buttonStyle}
                   onClick={() =>
@@ -1414,7 +1413,7 @@ const PrivacyPolicy = () => {
                 Policy Sections
               </h2>
 
-              <button
+              <button data-manage
                 type="button"
                 className={primaryButton}
                 onClick={() =>
@@ -1473,7 +1472,7 @@ const PrivacyPolicy = () => {
 
                         <td className="p-3">
                           <div className="flex gap-3">
-                            <button
+                            <button data-manage
                               type="button"
                               onClick={() =>
                                 setEditSection(
@@ -1488,7 +1487,7 @@ const PrivacyPolicy = () => {
                               />
                             </button>
 
-                            <button
+                            <button data-manage
                               type="button"
                               onClick={() =>
                                 setDeleteSection(
@@ -1839,7 +1838,7 @@ const PrivacyPolicy = () => {
                     </p>
                   </div>
 
-                  <button
+                  <button data-manage
                     type="button"
                     disabled={
                       restoring ||
@@ -2019,7 +2018,7 @@ const PrivacyPolicy = () => {
             </p>
 
             <div className="flex justify-end gap-3">
-              <button
+              <button data-manage
                 type="button"
                 className={buttonStyle}
                 disabled={deleting}
@@ -2030,7 +2029,7 @@ const PrivacyPolicy = () => {
                 Cancel
               </button>
 
-              <button
+              <button data-manage
                 type="button"
                 onClick={
                   handleDeleteSection

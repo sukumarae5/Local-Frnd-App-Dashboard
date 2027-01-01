@@ -140,7 +140,7 @@ const OfferDetails = ({ publicId, onClose, onChanged }) => {
 
             <div className="mt-4 flex gap-2">
               {allowedFor(offer).map((status) => (
-                <button key={status} onClick={() => setNext(status)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600">
+                <button data-manage key={status} onClick={() => setNext(status)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600">
                   Set {status}
                 </button>
               ))}

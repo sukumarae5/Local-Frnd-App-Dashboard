@@ -268,7 +268,7 @@ const Announcement = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
+            <button data-unwired
               type="button"
               className="flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[8px] font-medium text-slate-600 shadow-sm"
             >
@@ -278,7 +278,7 @@ const Announcement = () => {
               Filters
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[8px] font-medium text-slate-600 shadow-sm"
             >
@@ -286,7 +286,7 @@ const Announcement = () => {
               Schedule
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[8px] font-medium text-slate-600 shadow-sm"
             >
@@ -294,7 +294,7 @@ const Announcement = () => {
               Export
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex h-8 items-center gap-1 rounded-lg bg-indigo-600 px-3.5 text-[8px] font-semibold text-white shadow-md shadow-indigo-200"
             >
@@ -488,14 +488,14 @@ const Announcement = () => {
                 </div>
 
                 <div className="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                  <button
+                  <button data-unwired
                     type="button"
                     className="h-8 rounded-lg border border-slate-200 bg-white px-4 text-[8px] font-medium text-slate-600"
                   >
                     Discard
                   </button>
 
-                  <button
+                  <button data-unwired
                     type="button"
                     className="flex h-8 items-center gap-1 rounded-lg border border-indigo-300 bg-white px-4 text-[8px] font-medium text-indigo-600"
                   >
@@ -503,7 +503,7 @@ const Announcement = () => {
                     Save Draft
                   </button>
 
-                  <button
+                  <button data-manage
                     type="button"
                     onClick={handlePublish}
                     disabled={sending}
@@ -685,7 +685,7 @@ const Announcement = () => {
                 })}
               </div>
 
-              <button
+              <button data-unwired
                 type="button"
                 className="mt-3 w-full border-t border-slate-100 pt-2 text-center text-[8px] font-semibold text-indigo-600"
               >

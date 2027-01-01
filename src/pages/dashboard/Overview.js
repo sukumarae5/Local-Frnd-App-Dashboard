@@ -269,7 +269,7 @@ const Overview = () => {
         <div className="flex items-center gap-3">
 
           {/* Download Report */}
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 shadow-sm transition hover:bg-gray-50"
           >
@@ -279,7 +279,7 @@ const Overview = () => {
           </button>
 
           {/* Add User */}
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
           >

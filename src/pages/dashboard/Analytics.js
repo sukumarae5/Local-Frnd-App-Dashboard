@@ -134,10 +134,10 @@ const Analytics = ({ admin }) => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             Last 30 Days <ChevronDown className="h-4 w-4" />
           </button>
-          <button className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
             <Download className="h-4 w-4" /> Export Report
           </button>
         </div>
@@ -271,7 +271,7 @@ const Analytics = ({ admin }) => {
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-semibold text-gray-800">Latest Transactions</h3>
-            <button className="text-xs font-medium text-indigo-600">View All</button>
+            <button data-unwired className="text-xs font-medium text-indigo-600">View All</button>
           </div>
           <DataTable
             columns={transactionColumns}
@@ -285,7 +285,7 @@ const Analytics = ({ admin }) => {
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-semibold text-gray-800">Live / Recent Calls</h3>
-            <button className="text-xs font-medium text-indigo-600">Monitor</button>
+            <button data-unwired className="text-xs font-medium text-indigo-600">Monitor</button>
           </div>
           <div className="space-y-3">
             {recentCalls.map((c) => (
@@ -334,7 +334,7 @@ const Analytics = ({ admin }) => {
           <h3 className="mb-4 font-semibold text-gray-800">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-3">
             {quickActions.map(({ label, icon: Icon }) => (
-              <button key={label} className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 py-3 text-[11px] font-medium text-gray-600 hover:bg-gray-50">
+              <button data-unwired key={label} className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 py-3 text-[11px] font-medium text-gray-600 hover:bg-gray-50">
                 <Icon className="h-4 w-4 text-indigo-600" /> {label}
               </button>
             ))}

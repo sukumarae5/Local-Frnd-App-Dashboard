@@ -41,14 +41,6 @@ import LanguageEditeFrom from "./LanguageEditeFrom";
 /* Static chart data                                                  */
 /* ================================================================== */
 
-const NEW_USERS_TREND = [30, 45, 38, 55, 42, 60, 90];
-
-const LANG_DIST = [
-  { label: "Hindi", pct: 45, color: "#4f46e5" },
-  { label: "English", pct: 35, color: "#8b5cf6" },
-  { label: "Telugu", pct: 20, color: "#c2410c" },
-];
-
 /* ================================================================== */
 /* Initial Add Language Form                                          */
 /* ================================================================== */
@@ -1393,7 +1385,7 @@ export default function Languages() {
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm hover:bg-gray-50"
             >
@@ -1401,7 +1393,7 @@ export default function Languages() {
               Advanced Filters
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm hover:bg-gray-50"
             >
@@ -1410,7 +1402,7 @@ export default function Languages() {
             </button>
           </div>
 
-          <button
+          <button data-manage
             type="button"
             onClick={() => {
               dispatch(
@@ -1430,97 +1422,9 @@ export default function Languages() {
 
         {/* Stat Row 1 */}
 
-        <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard
-            icon={Globe2}
-            iconBg="bg-indigo-50"
-            iconText="text-indigo-600"
-            label="Total Languages"
-            value="35"
-            note="Across all regions"
-          />
-
-          <StatCard
-            badge="+5%"
-            label="Active Languages"
-            value="28"
-            note="Currently operational"
-          />
-
-          <StatCard
-            icon={Map}
-            iconBg="bg-amber-50"
-            iconText="text-amber-600"
-            label="Regional Languages"
-            value="12"
-            note="Dialects supported"
-          />
-
-          <div className="flex flex-col rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <span className="text-xs font-medium text-gray-500">
-              Localization Complete
-            </span>
-
-            <div className="mt-1 text-2xl font-bold text-indigo-600">
-              85%
-            </div>
-
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
-              <div className="h-full w-[85%] rounded-full bg-indigo-500" />
-            </div>
-
-            <span className="mt-1.5 text-xs text-gray-400">
-              22 Languages fully verified
-            </span>
-          </div>
-        </div>
 
         {/* Stat Row 2 */}
 
-        <div className="mb-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard
-            icon={Users}
-            iconBg="bg-violet-50"
-            iconText="text-violet-600"
-            label="Total Users"
-            value="1.2M"
-            note="Global reach"
-          />
-
-          <StatCard
-            icon={Mic}
-            iconBg="bg-orange-50"
-            iconText="text-orange-500"
-            label="Total RJs"
-            value="420"
-            note="Voice ambassadors"
-          />
-
-          <StatCard
-            icon={TrendingUp}
-            iconBg="bg-indigo-50"
-            iconText="text-indigo-600"
-            label="Most Popular"
-            value="Hindi"
-            note="430K active users"
-          />
-
-          <div className="flex flex-col rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <span className="text-xs font-medium text-gray-500">
-              Translation Progress
-            </span>
-
-            <div className="mt-1 text-2xl font-bold text-emerald-600">
-              92%
-            </div>
-
-            <MiniWave color="#a5b4fc" />
-
-            <span className="mt-1 text-xs text-gray-400">
-              Verification required for 3 items
-            </span>
-          </div>
-        </div>
 
         {/* Main */}
 
@@ -1600,7 +1504,7 @@ export default function Languages() {
                     )}
 
                     <div className="flex items-end">
-                      <button
+                      <button data-unwired
                         type="button"
                         className="w-full rounded-lg bg-indigo-100 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-200"
                       >
@@ -1701,45 +1605,6 @@ export default function Languages() {
 
               {/* Charts */}
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-                  <div className="mb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-gray-800">
-                      New Users by Language
-                    </h3>
-
-                    <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-500">
-                      Last 30 Days
-                    </span>
-                  </div>
-
-                  <NewUsersLineChart
-                    values={
-                      NEW_USERS_TREND
-                    }
-                    labels={[
-                      "Week 1",
-                      "Week 2",
-                      "Week 3",
-                      "Week 4",
-                    ]}
-                  />
-                </div>
-
-                <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-                  <h3 className="mb-4 text-sm font-semibold text-gray-800">
-                    Language Distribution
-                  </h3>
-
-                  <LanguageDonut
-                    centerValue="1.2M"
-                    centerLabel="Total"
-                    segments={
-                      LANG_DIST
-                    }
-                  />
-                </div>
-              </div>
             </div>
 
             {/* ====================================================== */}

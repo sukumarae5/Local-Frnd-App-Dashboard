@@ -1060,7 +1060,7 @@ const FAQ = () => {
         <div className="flex items-center justify-end gap-2">
 
           {/* EXISTING EDIT BUTTON */}
-          <button
+          <button data-manage
             type="button"
             title="Edit FAQ"
             aria-label={`Edit ${row.question}`}
@@ -1074,7 +1074,7 @@ const FAQ = () => {
           </button>
 
           {/* DELETE BUTTON - BACKEND API */}
-          <button
+          <button data-manage
             type="button"
             title="Delete FAQ"
             aria-label={`Delete ${row.question}`}
@@ -1211,7 +1211,7 @@ const FAQ = () => {
 
           <div className="flex items-center gap-2">
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
             >
@@ -1219,7 +1219,7 @@ const FAQ = () => {
               Advanced Filters
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
             >
@@ -1227,7 +1227,7 @@ const FAQ = () => {
               Export
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-100"
             >
@@ -1311,9 +1311,7 @@ const FAQ = () => {
 
           <StatCard
             label="TOTAL VIEWS"
-            value="1.24M"
-            sub="+4.2% week-on-week"
-            subTone="success"
+            value="—"
             icon={
               <Eye className="h-3.5 w-3.5" />
             }
@@ -1322,8 +1320,7 @@ const FAQ = () => {
 
           <StatCard
             label="HELPFUL VOTES"
-            value="94.8k"
-            sub="98.1% interactions total"
+            value="—"
             icon={
               <ThumbsUp className="h-3.5 w-3.5" />
             }
@@ -1332,12 +1329,11 @@ const FAQ = () => {
 
           <StatCard
             label="AVG HELPFULNESS"
-            value="96.2%"
+            value="—"
             icon={
               <ShieldCheck className="h-3.5 w-3.5" />
             }
             iconTone="green"
-            progress={96.2}
           />
 
         </div>
@@ -1360,7 +1356,7 @@ const FAQ = () => {
                 Categories
               </h3>
 
-              <button
+              <button data-manage
                 type="button"
                 onClick={handleOpenAddCategory}
                 className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
@@ -1427,7 +1423,7 @@ const FAQ = () => {
 
               </div>
 
-              <button
+              <button data-manage
                 type="button"
                 onClick={handleOpenAddFaq}
                 className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"

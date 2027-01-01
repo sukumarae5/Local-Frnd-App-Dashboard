@@ -281,7 +281,7 @@ export default function DataTable({
               {/* EDIT BUTTON */}
 
               {onEditRow && (
-                <button
+                <button data-manage
                   type="button"
                   onClick={(event) => {
                     /*
@@ -315,7 +315,7 @@ export default function DataTable({
               {/* DELETE BUTTON */}
 
               {onDeleteRow && (
-                <button
+                <button data-manage
                   type="button"
                   onClick={(event) => {
                     /*
@@ -455,7 +455,7 @@ export default function DataTable({
                 selected
               </span>
 
-              <button
+              <button data-manage
                 type="button"
                 onClick={() =>
                   onDeleteSelected(

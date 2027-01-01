@@ -157,7 +157,7 @@ function TransactionDetailsModal({ payment, onClose }) {
                     <p className="text-xs font-medium text-slate-700">{step.label}</p>
                     <p className="text-[11px] text-slate-400">{step.time}</p>
                     {step.link && (
-                      <button className="flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-700 mt-0.5">
+                      <button data-unwired className="flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-700 mt-0.5">
                         <Download size={11} />
                         Download {step.link}
                       </button>
@@ -171,10 +171,10 @@ function TransactionDetailsModal({ payment, onClose }) {
 
         {/* footer actions */}
         <div className="flex items-center gap-2 px-5 py-4 border-t border-slate-100">
-          <button className="flex-1 text-sm font-medium rounded-lg py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+          <button data-unwired className="flex-1 text-sm font-medium rounded-lg py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
             Support Ticket
           </button>
-          <button className="flex-1 text-sm font-medium rounded-lg py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+          <button data-unwired className="flex-1 text-sm font-medium rounded-lg py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
             Approve Refund
           </button>
         </div>
@@ -308,7 +308,7 @@ export default function Successful() {
                 className="w-full text-sm border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-slate-600 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300"
               />
             </div>
-            <button className="flex items-center gap-1.5 text-xs font-medium text-slate-500 border border-slate-200 rounded-lg px-3 py-1.5 hover:bg-slate-50">
+            <button data-unwired className="flex items-center gap-1.5 text-xs font-medium text-slate-500 border border-slate-200 rounded-lg px-3 py-1.5 hover:bg-slate-50">
               <SlidersHorizontal size={13} />
               Advanced Filters
             </button>

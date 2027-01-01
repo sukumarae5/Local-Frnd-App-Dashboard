@@ -273,14 +273,14 @@ export default function HomeBanners() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
             >
               <Upload className="h-4 w-4" />
               Export
             </button>
-            <button onClick={() => setEditing({})}
+            <button data-manage onClick={() => setEditing({})}
               type="button"
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 hover:from-indigo-500 hover:to-violet-500"
             >
@@ -357,7 +357,7 @@ export default function HomeBanners() {
                 </div>
               </div>
             </div>
-            <button
+            <button data-unwired
               type="button"
               className="mt-4 flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700"
             >
@@ -414,7 +414,7 @@ export default function HomeBanners() {
                 </div>
               </div>
             </div>
-            <button
+            <button data-unwired
               type="button"
               className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-100"
             >

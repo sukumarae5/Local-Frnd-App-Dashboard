@@ -274,14 +274,14 @@ export default function PromotionalBanners() {
           </div>
           <div className="flex flex-col items-end gap-3">
             <div className="flex items-center gap-2">
-              <button
+              <button data-unwired
                 type="button"
                 className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm hover:bg-gray-50"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Advanced Filter
               </button>
-              <button
+              <button data-unwired
                 type="button"
                 className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm hover:bg-gray-50"
               >
@@ -289,7 +289,7 @@ export default function PromotionalBanners() {
                 Export
               </button>
             </div>
-            <button onClick={() => setEditing({})}
+            <button data-manage onClick={() => setEditing({})}
               type="button"
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-200 hover:from-indigo-500 hover:to-violet-500"
             >
@@ -439,7 +439,7 @@ export default function PromotionalBanners() {
                 </div>
               ))}
             </div>
-            <button type="button" className="mt-4 text-sm font-medium text-indigo-600 hover:text-indigo-700">
+            <button data-unwired type="button" className="mt-4 text-sm font-medium text-indigo-600 hover:text-indigo-700">
               View All Performance Metrics
             </button>
           </div>

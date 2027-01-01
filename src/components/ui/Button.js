@@ -20,7 +20,7 @@ const Button = ({
   };
 
   return (
-    <button
+    <button data-manage
       type="button"
       onClick={handleToggle}
       disabled={disabled}

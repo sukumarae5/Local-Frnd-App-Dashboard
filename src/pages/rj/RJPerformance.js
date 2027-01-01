@@ -118,7 +118,7 @@ function ScoreRing({ value, size = 120, stroke = 10 }) {
 
 function FilterSelect({ value, icon: Icon }) {
   return (
-    <button className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-500 shadow-sm">
+    <button data-unwired className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-500 shadow-sm">
       {Icon && <Icon className="h-3.5 w-3.5 text-gray-400" />}
       {value}
       <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
@@ -216,16 +216,16 @@ const RJPerformance = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 shadow-sm">
             <SlidersHorizontal className="h-4 w-4" /> Advanced Filters
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 shadow-sm">
             <GitCompareArrows className="h-4 w-4" /> Compare RJs
           </button>
-          <button className="flex items-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm">
             <Upload className="h-4 w-4" /> Export
           </button>
-          <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
+          <button data-unwired className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
             <RotateCw className="h-4 w-4" />
           </button>
         </div>
@@ -267,7 +267,7 @@ const RJPerformance = () => {
             <FilterSelect value="Performance: All" />
             <FilterSelect value="Category: All" />
             <FilterSelect value="Last 30 Days" icon={Calendar} />
-            <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
+            <button data-unwired className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
               <SlidersHorizontal className="h-4 w-4" />
             </button>
           </div>
@@ -478,7 +478,7 @@ const RJPerformance = () => {
               </div>
             )}
 
-            <button className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-medium text-white hover:bg-indigo-700">
+            <button data-unwired className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-medium text-white hover:bg-indigo-700">
               View Full Report
             </button>
           </aside>

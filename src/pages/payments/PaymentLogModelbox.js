@@ -269,7 +269,7 @@ const PaymentLogModelbox = ({
         {/* footer */}
         <div className="border-t border-slate-200 bg-white px-4 py-4">
           <div className="grid grid-cols-2 gap-3">
-            <button
+            <button data-manage
               type="button"
               onClick={() => onRetry?.(selectedLog)}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700"

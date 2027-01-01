@@ -321,7 +321,7 @@ const BannerDetailsModelbox = ({
         </div>
 
         <footer className="grid shrink-0 grid-cols-2 gap-3 border-t border-slate-200 bg-white px-4 py-4">
-          <button
+          <button data-manage
             type="button"
             onClick={() => onArchive?.(banner)}
             className="h-10 rounded-xl border border-slate-300 bg-white text-[12px] font-medium text-slate-600 transition hover:bg-slate-50"
@@ -329,7 +329,7 @@ const BannerDetailsModelbox = ({
             Archive
           </button>
 
-          <button
+          <button data-manage
             type="button"
             onClick={() => onEdit?.(banner)}
             className="flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 text-[12px] font-semibold text-white shadow-sm transition hover:bg-indigo-700"

@@ -187,13 +187,13 @@ export default function PendingRequests() {
       <div className="flex items-start justify-between mb-6 gap-4 flex-wrap">
         <h1 className="text-2xl font-semibold text-slate-900">Pending Withdrawal Requests</h1>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <SlidersHorizontal size={15} /> Filters
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <Download size={15} /> Export
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
             <FileText size={15} /> Generate Payout Report
           </button>
         </div>
@@ -339,7 +339,7 @@ export default function PendingRequests() {
                   </p>
                 </div>
               </div>
-              <button className="text-xs text-indigo-500 font-medium mb-4">View full profile</button>
+              <button data-unwired className="text-xs text-indigo-500 font-medium mb-4">View full profile</button>
 
               <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide mb-2">Transaction Summary</p>
               <div className="grid grid-cols-2 gap-2 mb-4">
@@ -419,10 +419,10 @@ export default function PendingRequests() {
               />
 
               <div className="flex gap-2">
-                <button disabled={busy} onClick={() => reject(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2 hover:bg-slate-200">
+                <button data-manage disabled={busy} onClick={() => reject(selected)} className="flex-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium py-2 hover:bg-slate-200">
                   Reject Request
                 </button>
-                <button disabled={busy} onClick={() => approve(selected)} className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
+                <button data-manage disabled={busy} onClick={() => approve(selected)} className="flex-1 rounded-lg bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">
                   Approve Payout
                 </button>
               </div>
@@ -447,7 +447,7 @@ export default function PendingRequests() {
                 </div>
               ))}
             </div>
-            <button className="flex items-center justify-center gap-1 w-full text-xs font-medium text-indigo-600 mt-3">
+            <button data-unwired className="flex items-center justify-center gap-1 w-full text-xs font-medium text-indigo-600 mt-3">
               View all critical <ChevronRight size={12} />
             </button>
           </div>
