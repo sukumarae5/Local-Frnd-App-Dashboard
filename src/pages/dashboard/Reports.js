@@ -189,16 +189,16 @@ const Reports = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             Last 30 Days <ChevronDown className="h-4 w-4" />
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <FileText className="h-4 w-4" /> Docs
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <Upload className="h-4 w-4" /> Import
           </button>
-          <button className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
             <Download className="h-4 w-4" /> Export
           </button>
         </div>
@@ -301,7 +301,7 @@ const Reports = () => {
         <Card>
           <div className="mb-1 flex items-center justify-between">
             <h3 className="font-semibold text-gray-800">User Acquisition</h3>
-            <button className="text-xs font-medium text-indigo-600">View All</button>
+            <button data-unwired className="text-xs font-medium text-indigo-600">View All</button>
           </div>
           <p className="mb-3 text-2xl font-bold text-gray-800">{count(newUsers)}</p>
           <div className="h-24">
@@ -319,7 +319,7 @@ const Reports = () => {
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-semibold text-gray-800">Top Performing RJs</h3>
-            <button className="text-xs font-medium text-indigo-600">View All</button>
+            <button data-unwired className="text-xs font-medium text-indigo-600">View All</button>
           </div>
           <DataTable
             columns={topRJColumns}

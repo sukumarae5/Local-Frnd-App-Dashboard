@@ -35,22 +35,13 @@ const statCards = [
   {
     key: "verified", label: "Total RJs",
     value: "—",
-    badge: "+12%",
-    badgeTone: "text-emerald-600",
     icon: Users,
     iconBg: "bg-indigo-50",
     iconColor: "text-indigo-600",
-    trend: [4, 5, 4, 6, 5, 7, 6, 8].map((value, index) => ({
-      index,
-      value,
-    })),
-    stroke: "#4f46e5",
   },
   {
     label: "Active",
     value: "—",
-    badge: "88%",
-    badgeTone: "text-emerald-600",
     icon: CheckCircle2,
     iconBg: "bg-emerald-50",
     iconColor: "text-emerald-600",
@@ -85,8 +76,6 @@ const statCards = [
   {
     label: "Avg Rating",
     value: "—",
-    badge: "4.8",
-    badgeTone: "text-blue-500",
     icon: Star,
     iconBg: "bg-blue-50",
     iconColor: "text-blue-500",
@@ -94,8 +83,6 @@ const statCards = [
   {
     label: "Monthly Earn",
     value: "—",
-    badge: "+8%",
-    badgeTone: "text-emerald-600",
     icon: TrendingUp,
     iconBg: "bg-blue-50",
     iconColor: "text-blue-500",
@@ -103,8 +90,6 @@ const statCards = [
   {
     label: "KYC Compliance",
     value: "—",
-    badge: "99.2%",
-    badgeTone: "text-teal-500",
     icon: ShieldCheck,
     iconBg: "bg-teal-50",
     iconColor: "text-teal-500",
@@ -179,7 +164,7 @@ const StatCard = ({
 
 const FilterSelect = ({ icon: Icon, label }) => {
   return (
-    <button
+    <button data-unwired
       type="button"
       className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-500 shadow-sm transition hover:bg-gray-50"
     >
@@ -416,7 +401,7 @@ const VerifiedRJ = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm transition hover:bg-gray-50"
           >
@@ -424,7 +409,7 @@ const VerifiedRJ = () => {
             Refresh
           </button>
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm transition hover:bg-gray-50"
           >
@@ -432,7 +417,7 @@ const VerifiedRJ = () => {
             Export
           </button>
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
           >
@@ -481,7 +466,7 @@ const VerifiedRJ = () => {
         <FilterSelect label="Rating 4.0+" />
         <FilterSelect icon={Calendar} label="Date Range" />
 
-        <button
+        <button data-unwired
           type="button"
           aria-label="More filters"
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm transition hover:bg-gray-50"

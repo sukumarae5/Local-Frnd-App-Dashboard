@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "components/layout/sidebar/Sidebar";
 import Topbar from "components/layout/Topbar/Topbar";
@@ -15,6 +15,12 @@ const DashboardLayout = () => {
   const viewOnly =
     getRoleCode() === "support" &&
     VIEW_ONLY_FOR_SUPPORT.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+  // Hides change actions, including ones in pop-ups, on view-only sections.
+  useEffect(() => {
+    document.body.classList.toggle("view-only", viewOnly);
+    return () => document.body.classList.remove("view-only");
+  }, [viewOnly]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -245,7 +245,7 @@ function FilterField({ label, children }) {
 
 function FilterSelect({ value }) {
   return (
-    <button
+    <button data-unwired
       type="button"
       className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 shadow-sm transition hover:border-indigo-200"
     >
@@ -510,7 +510,7 @@ const RJEarnings = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-600"
           >
@@ -518,7 +518,7 @@ const RJEarnings = () => {
             Refresh
           </button>
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-600"
           >
@@ -526,7 +526,7 @@ const RJEarnings = () => {
             Download
           </button>
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
           >
@@ -592,7 +592,7 @@ const RJEarnings = () => {
             </FilterField>
           </div>
 
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-medium text-indigo-600 transition hover:bg-indigo-100"
           >

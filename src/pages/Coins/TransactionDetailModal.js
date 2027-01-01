@@ -106,15 +106,15 @@ function TransactionDetailModal({ txn, onClose }) {
 
           {/* Actions */}
           <div className="grid grid-cols-2 gap-2">
-            <button className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">
+            <button data-unwired className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">
               <Receipt className="h-3.5 w-3.5" /> Receipt
             </button>
-            <button className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">
+            <button data-unwired className="flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">
               <PhoneCall className="h-3.5 w-3.5" /> Related Call
             </button>
           </div>
 
-          <button className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-100">
+          <button data-unwired className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-100">
             <Undo2 className="h-4 w-4" /> Reverse Transaction
           </button>
         </div>

@@ -366,7 +366,7 @@ const PaymentGateway = () => {
           </p>
         </div>
 
-        <button
+        <button data-unwired
           type="button"
           className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
         >
@@ -396,7 +396,7 @@ const PaymentGateway = () => {
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500"
           >
@@ -404,7 +404,7 @@ const PaymentGateway = () => {
             Status: Live
           </button>
 
-          <button
+          <button data-unwired
             type="button"
             className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500"
           >
@@ -579,7 +579,7 @@ const PaymentGateway = () => {
           </p>
 
           <div className="flex items-center gap-2">
-            <button
+            <button data-unwired
               type="button"
               aria-label="Download gateway ledger"
               className="rounded-md p-1.5 text-slate-400 transition hover:bg-white hover:text-slate-600"
@@ -587,7 +587,7 @@ const PaymentGateway = () => {
               <Download size={15} />
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               aria-label="Refresh gateway ledger"
               className="rounded-md p-1.5 text-slate-400 transition hover:bg-white hover:text-slate-600"

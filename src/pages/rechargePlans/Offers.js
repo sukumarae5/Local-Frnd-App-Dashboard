@@ -953,7 +953,7 @@ const Offers = () => {
         const status = row.status.toUpperCase();
         const next = status === "PAUSED" ? "ACTIVE" : ["ACTIVE", "SCHEDULED"].includes(status) ? "PAUSED" : null;
         const button = (title, Icon, onClick, tone = "text-slate-500 hover:bg-slate-100") => (
-          <button
+          <button data-manage={title !== "View details" || undefined}
             type="button"
             title={title}
             aria-label={title}
@@ -1528,7 +1528,7 @@ const Offers = () => {
 
           {/* EXPORT */}
 
-          <button className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600">
+          <button data-unwired className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600">
 
             <Upload
               size={15}
@@ -1541,7 +1541,7 @@ const Offers = () => {
 
           {/* CREATE OFFER */}
 
-          <button
+          <button data-manage
             onClick={
               handleAddOffer
             }
@@ -1745,7 +1745,7 @@ const Offers = () => {
                     (o) => selectedRows.includes(o.publicId) && !TRANSITIONS[o.status.toUpperCase()]?.includes(value)
                   );
                   return (
-                    <button key={value} disabled={invalid} onClick={() => setConfirm({ status: value })} className="rounded-md border border-indigo-200 bg-white px-3 py-1 text-xs disabled:opacity-40">
+                    <button data-manage key={value} disabled={invalid} onClick={() => setConfirm({ status: value })} className="rounded-md border border-indigo-200 bg-white px-3 py-1 text-xs disabled:opacity-40">
                       Set {value}
                     </button>
                   );

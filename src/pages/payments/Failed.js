@@ -186,11 +186,11 @@ function TransactionDetailsModal({ payment, onClose }) {
 
         {/* footer actions */}
         <div className="flex items-center gap-2 px-5 py-4 border-t border-slate-100">
-          <button className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg py-2.5 transition-colors">
+          <button data-unwired className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg py-2.5 transition-colors">
             <Send size={15} />
             Send Retry Link
           </button>
-          <button
+          <button data-unwired
             aria-label="Email user"
             className="h-10 w-10 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors"
           >

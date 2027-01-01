@@ -12,7 +12,7 @@ import {
 
 const ToggleSwitch = ({ enabled, onChange }) => {
   return (
-    <button
+    <button data-manage
       type="button"
       role="switch"
       aria-checked={enabled}
@@ -327,7 +327,7 @@ const GatewayDetailsModal = ({
 
         {/* Footer */}
         <footer className="flex items-center gap-3 border-t border-slate-100 bg-white px-6 py-4">
-          <button
+          <button data-manage
             type="button"
             onClick={handleSave}
             className="h-11 flex-1 rounded-xl bg-indigo-600 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.99]"
@@ -335,7 +335,7 @@ const GatewayDetailsModal = ({
             Update Config
           </button>
 
-          <button
+          <button data-manage
             type="button"
             onClick={() => onDelete?.(gateway)}
             className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-slate-500 transition hover:bg-rose-50 hover:text-rose-500"

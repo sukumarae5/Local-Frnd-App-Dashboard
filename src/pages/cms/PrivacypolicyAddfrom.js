@@ -345,7 +345,7 @@ const PrivacypolicyAddfrom = ({
                   Policy Sections
                 </h3>
 
-                <button
+                <button data-manage
                   type="button"
                   onClick={addSection}
                   disabled={saving}
@@ -367,7 +367,7 @@ const PrivacypolicyAddfrom = ({
                         Section {index + 1}
                       </h4>
 
-                      <button
+                      <button data-manage
                         type="button"
                         disabled={saving}
                         onClick={() =>

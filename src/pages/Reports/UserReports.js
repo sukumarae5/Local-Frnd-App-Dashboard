@@ -506,7 +506,7 @@ const UserReports = () => {
 
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
             >
@@ -517,7 +517,7 @@ const UserReports = () => {
               <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
             >
@@ -555,22 +555,7 @@ const UserReports = () => {
               {users.length}
             </p>
 
-            <p className="text-xs font-medium text-emerald-600">
-              ↗ +12.5%
-            </p>
 
-            <Sparkline
-              points={[
-                30,
-                45,
-                25,
-                55,
-                35,
-                60,
-                50,
-              ]}
-              color="#8B87E8"
-            />
           </Card>
 
           <Card className="px-4 py-3.5">
@@ -591,28 +576,13 @@ const UserReports = () => {
               {users.filter((u) => u.status === "active").length}
             </p>
 
-            <p className="text-xs font-medium text-emerald-600">
-              ↗ +5.2%
-            </p>
 
-            <Sparkline
-              points={[
-                40,
-                55,
-                30,
-                50,
-                65,
-                45,
-                60,
-              ]}
-              color="#A78BFA"
-            />
           </Card>
 
           <Card className="bg-indigo-50/70 px-4 py-3.5">
             <div className="flex items-start justify-between">
               <p className="text-[11px] font-semibold tracking-wide text-gray-500">
-                ONLINE USERS
+                NEW TODAY
               </p>
 
               <IconCircle
@@ -630,14 +600,14 @@ const UserReports = () => {
             <p className="mt-4 flex items-center gap-1.5 text-xs font-medium text-emerald-600">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
 
-              Live pulse monitoring
+              Registered today
             </p>
           </Card>
 
           <Card className="px-4 py-3.5">
             <div className="flex items-start justify-between">
               <p className="text-[11px] font-semibold tracking-wide text-gray-400">
-                PREMIUM USERS
+                VERIFIED USERS
               </p>
 
               <IconCircle
@@ -652,22 +622,7 @@ const UserReports = () => {
               {users.filter((u) => u.verificationStatus === "verified").length}
             </p>
 
-            <p className="text-xs font-medium text-emerald-600">
-              ↗ +22.1%
-            </p>
 
-            <Sparkline
-              points={[
-                20,
-                30,
-                25,
-                45,
-                40,
-                60,
-                75,
-              ]}
-              color="#B45309"
-            />
           </Card>
         </div>
 
@@ -691,7 +646,7 @@ const UserReports = () => {
             </div>
 
             <p className="text-lg font-bold text-gray-900">
-              78.4%
+              —
             </p>
 
             <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
@@ -1132,7 +1087,7 @@ const UserReports = () => {
                 />
               </div>
 
-              <button
+              <button data-unwired
                 type="button"
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-gray-50"
                 aria-label="Filter"

@@ -108,7 +108,7 @@ function FilterField({ label, children }) {
 
 function FilterSelect({ value }) {
   return (
-    <button className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 shadow-sm">
+    <button data-unwired className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600 shadow-sm">
       {value}
       <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
     </button>
@@ -155,7 +155,7 @@ const offlineColumns = [
     key: "actions",
     label: "Actions",
     render: () => (
-      <button className="text-gray-400 hover:text-gray-600" aria-label="Row actions">
+      <button data-unwired className="text-gray-400 hover:text-gray-600" aria-label="Row actions">
         ⋯
       </button>
     ),
@@ -203,13 +203,13 @@ const OfflineRJ = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <Download className="h-4 w-4" /> Export
           </button>
-          <button className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
             <Send className="h-4 w-4" /> Send Notification
           </button>
         </div>
@@ -248,10 +248,10 @@ const OfflineRJ = () => {
         </div>
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3 lg:w-1/2">
           <FilterField label="Language"><FilterSelect value="All Languages" /></FilterField>
-          <button className="flex items-center gap-1.5 pb-2.5 text-sm font-medium text-indigo-600">
+          <button data-unwired className="flex items-center gap-1.5 pb-2.5 text-sm font-medium text-indigo-600">
             <SlidersHorizontal className="h-3.5 w-3.5" /> More Filters
           </button>
-          <button className="pb-2.5 text-sm font-medium text-indigo-600">Clear All</button>
+          <button data-unwired className="pb-2.5 text-sm font-medium text-indigo-600">Clear All</button>
         </div>
       </div>
 

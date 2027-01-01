@@ -109,13 +109,13 @@ export default function AllPayments() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <SlidersHorizontal size={15} /> Filter
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <Download size={15} /> Export
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
             <FileText size={15} /> Generate Report
           </button>
         </div>
@@ -125,21 +125,9 @@ export default function AllPayments() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm relative overflow-hidden">
           <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">Total Revenue</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">₹4.2Cr</p>
-          <p className="text-xs font-medium text-emerald-500 mt-1">↗ +12.5% vs last month</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1">{money(data.stats.totalCount === undefined ? undefined : paid)}</p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
-          <p className="text-xs text-slate-400 font-medium">Active Gateways</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">3</p>
-          <div className="flex gap-1.5 mt-3">
-            {gatewayPerformance.map((g) => (
-              <span key={g.code} className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${g.bg} ${g.color}`}>
-                {g.code}
-              </span>
-            ))}
-          </div>
-        </div>
 
         <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
           <p className="text-xs text-slate-400 font-medium">Today's Revenue</p>

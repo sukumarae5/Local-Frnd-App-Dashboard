@@ -83,7 +83,7 @@ export default function AdminRoles() {
                 <td className="py-2">{a.fullName}</td><td>{a.email}</td><td>{ROLES[a.roleCode] || a.role}</td><td>{a.status}</td>
                 <td className="space-x-3 text-right">
                   <button type="button" title="Edit" aria-label={`Edit ${a.fullName}`} className={iconBtn} onClick={() => { close(); setForm({ ...EMPTY, ...a, password: "" }); setOpen(true); }}><MdEdit /></button>
-                  <button type="button" title="Remove" aria-label={`Remove ${a.fullName}`} className={iconBtn} onClick={async () => (await ask({ title: "Remove admin?", message: `${a.fullName} will lose dashboard access.`, action: "Remove", destructive: true })) && run(() => api("delete", `/admins/${a.publicId}`), "Admin removed")}><MdDelete className="text-red-600" /></button>
+                  <button data-manage type="button" title="Remove" aria-label={`Remove ${a.fullName}`} className={iconBtn} onClick={async () => (await ask({ title: "Remove admin?", message: `${a.fullName} will lose dashboard access.`, action: "Remove", destructive: true })) && run(() => api("delete", `/admins/${a.publicId}`), "Admin removed")}><MdDelete className="text-red-600" /></button>
                 </td>
               </tr>
             ))}

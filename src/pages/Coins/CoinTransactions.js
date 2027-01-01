@@ -237,7 +237,7 @@ const CoinTransactions = () => {
           <button onClick={() => setRefreshKey((k) => k + 1)} title="Refresh" className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm">
             <RotateCw className="h-4 w-4" />
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <FileBarChart2 className="h-4 w-4" /> Audit Report
           </button>
         </div>
@@ -261,7 +261,7 @@ const CoinTransactions = () => {
         <div className="space-y-4">
           {/* Advanced filters */}
           <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <button className="flex items-center gap-1.5 text-sm font-medium text-gray-600">
+            <button data-unwired className="flex items-center gap-1.5 text-sm font-medium text-gray-600">
               <SlidersHorizontal className="h-4 w-4" /> Advanced Filters
             </button>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">

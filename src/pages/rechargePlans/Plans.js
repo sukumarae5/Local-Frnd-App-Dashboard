@@ -129,7 +129,7 @@ function FilterSelect({
   value,
 }) {
   return (
-    <button
+    <button data-unwired
       type="button"
       className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 shadow-sm"
     >
@@ -1624,14 +1624,14 @@ const Plans = () => {
               </p>
 
               <div className="flex gap-2">
-                <button
+                <button data-unwired
                   type="button"
                   className="flex-1 rounded-xl border border-gray-200 bg-white py-1.5 text-xs font-medium text-gray-600"
                 >
                   30 Days
                 </button>
 
-                <button
+                <button data-unwired
                   type="button"
                   className="flex-1 rounded-xl border border-gray-200 bg-white py-1.5 text-xs font-medium text-gray-600"
                 >
@@ -1640,7 +1640,7 @@ const Plans = () => {
               </div>
             </div>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-50 py-2 text-sm font-medium text-indigo-600"
             >
@@ -1903,7 +1903,7 @@ const Plans = () => {
                   Purchases
                 </h3>
 
-                <button
+                <button data-unwired
                   type="button"
                   className="flex items-center gap-1 text-xs font-medium text-indigo-600"
                 >

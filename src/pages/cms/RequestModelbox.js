@@ -171,7 +171,7 @@ const RequestModelbox = ({
               </div>
             </div>
 
-            <button
+            <button data-unwired
               type="button"
               aria-label="Open customer profile"
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"
@@ -296,7 +296,7 @@ const RequestModelbox = ({
               Reply to Customer
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               aria-label="Attach file"
               className="flex h-9 items-center justify-center rounded-[9px] bg-slate-100 text-slate-600 transition hover:bg-slate-200"

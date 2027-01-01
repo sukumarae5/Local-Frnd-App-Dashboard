@@ -63,7 +63,7 @@ const Participant = ({
         </div>
       </div>
 
-      <button
+      <button data-unwired
         type="button"
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-100"
         aria-label={`${name} settings`}

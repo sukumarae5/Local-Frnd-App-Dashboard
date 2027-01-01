@@ -141,7 +141,7 @@ function FilterField({ label, children }) {
 
 function SelectBox({ value }) {
   return (
-    <button
+    <button data-unwired
       type="button"
       className="flex w-full items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600"
     >
@@ -491,7 +491,7 @@ const TransactionReports = () => {
               </div>
             </div>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
             >
@@ -500,7 +500,7 @@ const TransactionReports = () => {
               Filters
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
             >
@@ -899,7 +899,7 @@ const TransactionReports = () => {
             </FilterField>
 
             <div className="flex items-end">
-              <button
+              <button data-unwired
                 type="button"
                 className="w-full rounded-lg bg-slate-800 py-2 text-sm font-medium text-white transition hover:bg-slate-900"
               >

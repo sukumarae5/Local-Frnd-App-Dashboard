@@ -232,7 +232,7 @@ function PayoutHistory({ payouts }) {
           Payout History
         </h3>
 
-        <button
+        <button data-unwired
           type="button"
           className="text-xs font-semibold text-indigo-600 transition hover:text-indigo-700"
         >

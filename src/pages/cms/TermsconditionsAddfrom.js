@@ -283,7 +283,7 @@ const TermsconditionsAddfrom = ({
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="font-bold">Sections</h3>
 
-                <button
+                <button data-manage
                   type="button"
                   onClick={addSection}
                   className="flex items-center gap-2 rounded-lg bg-[#5141E9] px-4 py-2 text-sm text-white"
@@ -304,7 +304,7 @@ const TermsconditionsAddfrom = ({
                         Section {index + 1}
                       </h4>
 
-                      <button
+                      <button data-manage
                         type="button"
                         onClick={() => removeSection(index)}
                         className="flex items-center gap-1 text-sm text-red-600"

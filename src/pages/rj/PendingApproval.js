@@ -125,7 +125,7 @@ function ProgressCard({ label, value, icon: Icon, iconBg, iconColor, barColor, p
 
 function FilterSelect({ label }) {
   return (
-    <button className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-500 shadow-sm">
+    <button data-unwired className="flex w-full items-center justify-between gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-500 shadow-sm">
       {label}
       <ChevronDown className="h-3.5 w-3.5" />
     </button>
@@ -226,13 +226,13 @@ const PendingApproval = () => {
           <h1 className="mt-1 text-2xl font-bold text-gray-800">Pending Approval RJs</h1>
         </div>
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <SlidersHorizontal className="h-4 w-4" /> Advanced Filters
           </button>
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm">
             <Upload className="h-4 w-4" /> Export
           </button>
-          <button className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
+          <button data-unwired className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm">
             <FileText className="h-4 w-4" /> Approval Guidelines
           </button>
         </div>
@@ -270,7 +270,7 @@ const PendingApproval = () => {
           <FilterSelect label="Category" />
           <FilterSelect label="Language" />
           <FilterSelect label="Gender" />
-          <button className="flex items-center justify-center gap-1.5 rounded-xl bg-indigo-100 px-3 py-2.5 text-sm font-medium text-indigo-700 shadow-sm">
+          <button data-unwired className="flex items-center justify-center gap-1.5 rounded-xl bg-indigo-100 px-3 py-2.5 text-sm font-medium text-indigo-700 shadow-sm">
             <Calendar className="h-3.5 w-3.5" /> Date Range
           </button>
         </div>

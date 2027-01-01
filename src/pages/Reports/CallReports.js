@@ -354,7 +354,7 @@ const CallReports = () => {
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
             >
@@ -467,13 +467,6 @@ const CallReports = () => {
             }
             tone="red"
             accent
-            deltaNode={
-              <span className="text-right text-xs font-semibold leading-tight text-red-500">
-                +20%
-                <br />
-                spike
-              </span>
-            }
             label="Peak Concurrent"
             value={"—"}
           />
@@ -483,11 +476,6 @@ const CallReports = () => {
               <Headphones className="h-4 w-4" />
             }
             tone="violet"
-            deltaNode={
-              <span className="text-xs font-semibold text-blue-500">
-                HD 91%
-              </span>
-            }
             label="Quality Score"
             value={"—"}
           />

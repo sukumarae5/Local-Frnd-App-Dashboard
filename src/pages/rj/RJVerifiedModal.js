@@ -383,7 +383,7 @@ const RJVerifiedModal = ({
 
         {/* Bottom action area */}
         <footer className="relative shrink-0 border-t border-indigo-100 bg-[#edf3ff] px-4 pb-3 pt-5">
-          <button
+          <button data-unwired
             type="button"
             aria-label="More actions"
             className="absolute left-1/2 top-0 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:bg-indigo-700"

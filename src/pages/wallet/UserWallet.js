@@ -166,9 +166,9 @@ const UserWallet = () => {
     { key: "lastTransactionAt", label: "Last Transaction", render: (r) => when(r.lastTransactionAt) },
     { key: "actions", label: "Actions", render: (r) => (
       <div className="flex gap-2 whitespace-nowrap">
-        <button type="button" className={button} onClick={stop(() => setAction({ wallet: r, type: "credit" }))}>Credit</button>
-        <button type="button" className={button} onClick={stop(() => setAction({ wallet: r, type: "debit" }))}>Debit</button>
-        <button type="button" className={button} disabled={busyId === r.id} onClick={stop(() => toggleFreeze(r))}>{r.isFrozen ? "Unfreeze" : "Freeze"}</button>
+        <button data-manage type="button" className={button} onClick={stop(() => setAction({ wallet: r, type: "credit" }))}>Credit</button>
+        <button data-manage type="button" className={button} onClick={stop(() => setAction({ wallet: r, type: "debit" }))}>Debit</button>
+        <button data-manage type="button" className={button} disabled={busyId === r.id} onClick={stop(() => toggleFreeze(r))}>{r.isFrozen ? "Unfreeze" : "Freeze"}</button>
       </div>
     ) },
   ];

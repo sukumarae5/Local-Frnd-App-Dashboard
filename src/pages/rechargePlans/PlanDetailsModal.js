@@ -300,7 +300,7 @@ const PlanDetailsModal = ({ plan, isOpen, onClose }) => {
             Cancel
           </button>
 
-          <button
+          <button data-manage
             type="button"
             onClick={handleSave}
             className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"

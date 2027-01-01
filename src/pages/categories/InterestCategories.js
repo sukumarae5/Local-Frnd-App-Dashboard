@@ -1378,7 +1378,7 @@ const InterestCategories = () => {
 
             <div className="flex items-center gap-2">
 
-              <button
+              <button data-unwired
                 type="button"
 
                 className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm hover:bg-gray-50"
@@ -1414,7 +1414,7 @@ const InterestCategories = () => {
               </button>
 
 
-              <button
+              <button data-unwired
                 type="button"
 
                 className="rounded-xl border border-gray-200 bg-white p-2.5 text-gray-500 shadow-sm hover:bg-gray-50"
@@ -1423,7 +1423,7 @@ const InterestCategories = () => {
               </button>
 
 
-              <button
+              <button data-manage
                 type="button"
 
                 onClick={() =>
@@ -1766,7 +1766,7 @@ const InterestCategories = () => {
 
 
             <div className="flex items-end">
-              <button
+              <button data-unwired
                 type="button"
                 className="w-full rounded-lg bg-indigo-100 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-200"
               >
@@ -2206,7 +2206,7 @@ const InterestCategories = () => {
                   </div>
 
 
-                  <button
+                  <button data-manage
                     type="button"
 
                     onClick={() => {

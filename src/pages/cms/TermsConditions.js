@@ -836,7 +836,7 @@ const TermsConditions = () => {
             Public Preview
           </button>
 
-          <button
+          <button data-manage
             disabled={!page || mutationLoading}
             onClick={handlePublish}
             className="flex items-center gap-2 rounded-xl bg-[#5141E9] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
@@ -895,7 +895,7 @@ const TermsConditions = () => {
             Terms & Conditions Records ({items.length})
           </h3>
 
-          <button
+          <button data-manage
             onClick={() => {
               setEditData(null);
               setAddFormOpen(true);
@@ -1095,7 +1095,7 @@ const TermsConditions = () => {
                     })}
                   </div>
 
-                  <button
+                  <button data-manage
                     onClick={() => {
                       setEditData(null);
                       setAddFormOpen(true);
@@ -1122,7 +1122,7 @@ const TermsConditions = () => {
                       <RefreshCw size={16} />
                     </button>
 
-                    <button
+                    <button data-manage
                       onClick={() => {
                         setEditData(page);
                         setAddFormOpen(true);
@@ -1302,7 +1302,7 @@ const TermsConditions = () => {
                               </td>
 
                               <td className="px-3 py-3">
-                                <button
+                                <button data-manage
                                   disabled={
                                     mutationLoading
                                   }
@@ -1470,7 +1470,7 @@ const TermsConditions = () => {
                 </div>
 
                 <div className="mt-4 flex gap-2">
-                  <button
+                  <button data-manage
                     disabled={
                       mutationLoading ||
                       page.status === "draft"
@@ -1483,7 +1483,7 @@ const TermsConditions = () => {
                     Set Draft
                   </button>
 
-                  <button
+                  <button data-manage
                     disabled={
                       mutationLoading ||
                       page.status === "archived"
@@ -1616,7 +1616,7 @@ const TermsConditions = () => {
                   </p>
                 </div>
 
-                <button
+                <button data-manage
                   onClick={openInfo}
                   className="flex items-center gap-1 rounded-lg border px-3 py-2 text-xs"
                 >
@@ -1642,7 +1642,7 @@ const TermsConditions = () => {
                 </p>
 
                 {page.content?.contact && (
-                  <button
+                  <button data-manage
                     type="button"
                     onClick={() =>
                       handleDeleteSection({
@@ -1922,7 +1922,7 @@ const TermsConditions = () => {
             </div>
 
             <div className="flex justify-end gap-3 border-t p-4">
-              <button
+              <button data-manage
                 type="button"
                 onClick={() =>
                   setSectionEditOpen(false)

@@ -351,7 +351,7 @@ const rjColumns = [
     align: "right",
 
     render: () => (
-      <button
+      <button data-unwired
         type="button"
         className="rounded-md p-1 text-gray-300 transition hover:bg-gray-100 hover:text-gray-500"
         aria-label="More actions"
@@ -476,7 +476,7 @@ const RjReports = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-indigo-50/60 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-indigo-50"
             >
@@ -485,7 +485,7 @@ const RjReports = () => {
               Advanced Filters
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-indigo-50/60 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-indigo-50"
             >
@@ -494,7 +494,7 @@ const RjReports = () => {
               Last 30 Days
             </button>
 
-            <button
+            <button data-unwired
               type="button"
               className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
             >
@@ -568,18 +568,14 @@ const RjReports = () => {
             </p>
 
             <p className="mt-1 flex items-baseline gap-1.5 text-lg font-semibold text-gray-900">
-              10,150
-
-              <span className="text-sm font-normal text-gray-400">
-                (81.5%)
-              </span>
+              —
             </p>
 
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
               <div
                 className="h-full rounded-full bg-indigo-600"
                 style={{
-                  width: "81.5%",
+                  width: "0%",
                 }}
               />
             </div>
@@ -591,12 +587,9 @@ const RjReports = () => {
             </p>
 
             <p className="mt-1 text-lg font-semibold text-gray-900">
-              420
+              —
             </p>
 
-            <p className="mt-1 text-xs font-medium text-emerald-600">
-              ↑ 12% from last month
-            </p>
           </Card>
 
           <Card className="px-4 py-4">
@@ -608,9 +601,6 @@ const RjReports = () => {
               —
             </p>
 
-            <p className="mt-1 text-xs font-medium text-emerald-600">
-              ↗ +12% spike
-            </p>
           </Card>
 
           <Card className="px-4 py-4">
@@ -620,24 +610,11 @@ const RjReports = () => {
 
             <div className="mt-1 flex items-center gap-1.5">
               <span className="text-lg font-semibold text-gray-900">
-                4.8
+                —
               </span>
 
-              <span className="flex text-amber-400">
-                {Array.from({
-                  length: 5,
-                }).map((_, index) => (
-                  <Star
-                    key={index}
-                    className="h-3.5 w-3.5 fill-amber-400"
-                  />
-                ))}
-              </span>
             </div>
 
-            <p className="mt-1 text-xs text-gray-400">
-              Based on 45k reviews
-            </p>
           </Card>
         </div>
 
@@ -671,7 +648,7 @@ const RjReports = () => {
                   Status
                 </p>
 
-                <button
+                <button data-unwired
                   type="button"
                   className="flex w-full items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600"
                 >
@@ -686,7 +663,7 @@ const RjReports = () => {
                   Category
                 </p>
 
-                <button
+                <button data-unwired
                   type="button"
                   className="flex w-full items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600"
                 >
@@ -726,7 +703,7 @@ const RjReports = () => {
               )}
             </div>
 
-            <button
+            <button data-unwired
               type="button"
               className="mt-5 w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
             >
@@ -990,7 +967,7 @@ const RjReports = () => {
 
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 rounded-lg bg-gray-100 p-1">
-                <button
+                <button data-unwired
                   type="button"
                   className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-indigo-600 shadow-sm"
                   aria-label="Row view"
@@ -998,7 +975,7 @@ const RjReports = () => {
                   <Rows3 className="h-3.5 w-3.5" />
                 </button>
 
-                <button
+                <button data-unwired
                   type="button"
                   className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400"
                   aria-label="Grid view"
@@ -1007,7 +984,7 @@ const RjReports = () => {
                 </button>
               </div>
 
-              <button
+              <button data-unwired
                 type="button"
                 className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
               >

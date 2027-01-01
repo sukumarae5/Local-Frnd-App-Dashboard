@@ -181,10 +181,10 @@ export default function Refunds() {
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
             <Download size={15} /> Export (CSV/PDF)
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+          <button data-unwired className="flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
             <PlusCircle size={15} /> Generate Refund Report
           </button>
         </div>
@@ -259,8 +259,8 @@ export default function Refunds() {
                     <div className="border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-400 bg-white">dd-mm</div>
                   </div>
                   <div className="ml-auto flex items-center gap-4">
-                    <button className="text-xs font-medium text-indigo-500 hover:underline">Clear All</button>
-                    <button className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+                    <button data-unwired className="text-xs font-medium text-indigo-500 hover:underline">Clear All</button>
+                    <button data-unwired className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
                       Apply Filters
                     </button>
                   </div>
@@ -274,8 +274,8 @@ export default function Refunds() {
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-semibold text-slate-700">Recent Refund Requests</p>
               <div className="flex items-center gap-2">
-                <button className="text-slate-400 hover:text-slate-600"><RefreshCw size={15} /></button>
-                <button className="text-slate-400 hover:text-slate-600"><MoreVertical size={15} /></button>
+                <button data-unwired className="text-slate-400 hover:text-slate-600"><RefreshCw size={15} /></button>
+                <button data-unwired className="text-slate-400 hover:text-slate-600"><MoreVertical size={15} /></button>
               </div>
             </div>
             <DataTable
@@ -358,7 +358,7 @@ export default function Refunds() {
                   <p className="text-[10px] font-semibold text-indigo-200 uppercase tracking-wide">Active Review</p>
                   <p className="text-sm font-bold text-white">{selectedRefund.id}</p>
                 </div>
-                <button onClick={() => setSelectedRefund(null)} className="text-indigo-200 hover:text-white">
+                <button data-manage onClick={() => setSelectedRefund(null)} className="text-indigo-200 hover:text-white">
                   <X size={16} />
                 </button>
               </div>
@@ -412,10 +412,10 @@ export default function Refunds() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <button onClick={() => resolve('approve')} className="w-full rounded-full bg-indigo-600 text-white text-sm font-semibold py-2.5 hover:bg-indigo-700">
+                  <button data-manage onClick={() => resolve('approve')} className="w-full rounded-full bg-indigo-600 text-white text-sm font-semibold py-2.5 hover:bg-indigo-700">
                     Approve &amp; Process
                   </button>
-                  <button onClick={() => resolve('reject')} className="w-full rounded-full border border-red-200 text-red-500 text-sm font-medium py-2.5 hover:bg-red-50">
+                  <button data-manage onClick={() => resolve('reject')} className="w-full rounded-full border border-red-200 text-red-500 text-sm font-medium py-2.5 hover:bg-red-50">
                     Reject Refund
                   </button>
                 </div>
@@ -479,7 +479,7 @@ export default function Refunds() {
                 <p className="text-[10px] text-slate-300">Adjustment Req.</p>
                 <p className="text-sm font-bold text-white">—</p>
               </div>
-              <button className="bg-white text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full">
+              <button data-unwired className="bg-white text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full">
                 Review
               </button>
             </div>

@@ -37,8 +37,6 @@ import VerifiedRJ from "pages/rj/VerifiedRJ";
 import RJEarnings from "pages/rj/RJEarnings";
 import RJRatings from "pages/rj/RJRatings";
 import RJPerformance from "pages/rj/RJPerformance";
-import CoinPackages from "pages/Coins/CoinPackages";
-import CoinPurchaseHistory from "pages/Coins/CoinPurchaseHistory";
 import CoinTransactions from "pages/Coins/CoinTransactions";
 import Plans from "pages/rechargePlans/Plans";
 import Offers from "pages/rechargePlans/Offers";
@@ -54,19 +52,13 @@ import Failed from "pages/payments/Failed";
 import Successful from "pages/payments/Successful";
 import HomeBanners from "pages/banners/HomeBanners";
 import PromotionalBanners from "pages/banners/PromotionalBanners";
-import SplashScreens from "pages/banners/SplashScreens";
-import VoiceCallCategories from "pages/categories/VoiceCallCategories";
 import InterestCategories from "pages/categories/InterestCategories";
 import Languages from "pages/categories/Languages";
 import ActiveUsers from "pages/liveMonitoring/ActiveUsers";
 import ActiveCalls from "pages/liveMonitoring/ActiveCalls";
 import ServerStatus from "pages/liveMonitoring/ServerStatus";
 import APIStatus from "pages/liveMonitoring/APIStatus";
-import PushNotifications from "pages/notifications/PushNotifications";
 import Announcement from "pages/notifications/Announcement";
-import SMS from "pages/notifications/SMS";
-import Email from "pages/notifications/Email";
-import ScheduledNotifications from "pages/notifications/ScheduledNotifications";
 import PrivacyPolicy from "pages/cms/PrivacyPolicy";
 import TermsConditions from "pages/cms/TermsConditions";
 import FAQ from "pages/cms/FAQ";
@@ -78,7 +70,6 @@ import CallReports from "pages/Reports/CallReports";
 import TransactionReports from "pages/Reports/TransactionReports";
 import UserReports from "pages/Reports/UserReports";
 import SubscriptionList from "pages/subscription/SubscriptionList";
-import VideoCallCategories from "pages/categories/VideoCallCategories";
 import MyProfile from "pages/profile/MyProfile";
 import LifestyleCategories from "pages/categories/LifestyleCategories";
 import LifeStyle from "pages/categories/LifeStyle";
@@ -149,8 +140,6 @@ const router = createBrowserRouter([
              {path:routePaths.RJ_PERFORMANCE,element:<RJPerformance/>},
 
 
-            {path:routePaths.COIN_PACKAGES,element:<CoinPackages/>},
-            {path:routePaths.COIN_PURCHASE_HISTORY,element:<CoinPurchaseHistory/>},
             {path:routePaths.COIN_TRANSACTIONS,element:<Navigate to={routePaths.WALLET_TRANSACTIONS} replace />},
 
 
@@ -172,11 +161,8 @@ const router = createBrowserRouter([
             //..Banners
             {path:routePaths.HOME_BANNERS,element:<HomeBanners/>},
             {path:routePaths.PROMOTIONAL_BANNERS,element:<PromotionalBanners/>},
-            {path:routePaths.SPLASH_SCREENS,element:<SplashScreens/>},
 
             // ..categories
-            {path:routePaths.VOICE_CALL_CATEGORIES,element:<VoiceCallCategories/>},
-            {path:routePaths.VIDEO_CALL_CATEGORIES,element:<VideoCallCategories/>},
             {path:routePaths.INTEREST_CATEGORIES,element:<InterestCategories/>},
             {path:routePaths.LANGUAGES,element:<Languages/>},
             {path:routePaths.LIFESTYLE_CATEGORIES,element:<LifestyleCategories/>},
@@ -196,11 +182,7 @@ const router = createBrowserRouter([
             {path:routePaths.API_STATUS ,element:<APIStatus/>},
 
           //notifications
-          {path:routePaths.PUSH_NOTIFICATIONS,element:<PushNotifications/>},
           {path:routePaths.ANNOUNCEMENTS,element:<Announcement/>},
-          {path:routePaths.SMS,element:<SMS/>},
-            {path:routePaths.EMAIL,element:<Email/>},
-            {path:routePaths.SCHEDULED,element:<ScheduledNotifications/>},
 
             //CMS
               {path:routePaths.PRIVACY_POLICY,element:<PrivacyPolicy/>},

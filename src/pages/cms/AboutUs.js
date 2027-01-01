@@ -88,7 +88,7 @@ const StatCard = ({ label, value, badge, icon, sub }) => (
 );
 
 const ToolbarButton = ({ children }) => (
-  <button
+  <button data-unwired
     type="button"
     className="flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-200/70 hover:text-gray-700"
   >
@@ -914,7 +914,7 @@ const AboutUs = () => {
         <div className="flex flex-wrap items-center gap-2">
 
           {/* PREVIEW BUTTON */}
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
           >
@@ -943,7 +943,7 @@ const AboutUs = () => {
           </button>
 
           {/* HISTORY BUTTON */}
-          <button
+          <button data-unwired
             type="button"
             className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
           >
@@ -1339,7 +1339,7 @@ const AboutUs = () => {
             </div>
 
             <div className="px-5 pb-5 pt-3">
-              <button
+              <button data-unwired
                 type="button"
                 className="w-full rounded-lg border border-indigo-200 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50"
               >

@@ -37,11 +37,11 @@ const metrics = [
   { label: "API LATENCY", value: "—", suffix: "ms", icon: Gauge, iconClass: "text-indigo-600", type: "latency" },
   { label: "CPU USAGE", value: "—", suffix: "%", icon: Cpu, iconClass: "text-indigo-600", progress: 0 },
   { label: "MEMORY", value: "—", suffix: "%", icon: MemoryStick, iconClass: "text-indigo-600", progress: 0 },
-  { label: "DB CONNS", value: "—", icon: Database, iconClass: "text-indigo-600", note: "↗ +12% vs last hr", noteClass: "text-emerald-500" },
+  { label: "DB CONNS", value: "—", icon: Database, iconClass: "text-indigo-600" },
   { label: "REDIS HIT", value: "—", suffix: "%", icon: Zap, iconClass: "text-indigo-600" },
   { label: "WEBSOCKETS", value: "—", suffix: "k", icon: Network, iconClass: "text-indigo-600" },
   { label: "WEBRTC CALLS", value: "—", icon: PhoneCall, iconClass: "text-indigo-600" },
-  { label: "ERROR RATE", value: "—", suffix: "%", icon: TriangleAlert, iconClass: "text-red-500", note: "-0.02% from peak", noteClass: "text-emerald-500" },
+  { label: "ERROR RATE", value: "—", suffix: "%", icon: TriangleAlert, iconClass: "text-red-500" },
 ];
 
 
@@ -218,7 +218,7 @@ const ServerStatus = () => {
         label: "Action",
         width: "110px",
         render: (row) => (
-          <button
+          <button data-unwired
             type="button"
             className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700"
           >
@@ -313,7 +313,7 @@ const ServerStatus = () => {
                 Refresh Now
               </button>
 
-              <button
+              <button data-unwired
                 type="button"
                 className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[10px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
               >
@@ -335,7 +335,7 @@ const ServerStatus = () => {
                     All Systems Operational
                   </h1>
                   <p className="mt-0.5 text-[10px] leading-4 text-slate-500">
-                    Global infrastructure is stable across all 14 nodes.
+                    Based on the checks listed on this page.
                   </p>
                 </div>
               </div>
@@ -360,7 +360,7 @@ const ServerStatus = () => {
                     Last Deploy
                   </p>
                   <p className="mt-1 text-[12px] font-bold text-slate-800">
-                    24m ago
+                    —
                   </p>
                 </div>
               </div>
@@ -506,7 +506,7 @@ const ServerStatus = () => {
                 Real-Time Alerts
               </h2>
 
-              <button
+              <button data-unwired
                 type="button"
                 className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700"
               >

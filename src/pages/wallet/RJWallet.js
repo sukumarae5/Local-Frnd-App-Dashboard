@@ -126,8 +126,8 @@ export default function RJWallet() {
     { key: "lifetime", label: "Lifetime Earnings", render: (r) => money(r.lifetime) },
     { key: "actions", label: "Actions", render: (r) => (
       <div className="flex gap-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className={button} disabled={busy} onClick={() => move(r, "Payout", payout)}>Payout</button>
-        <button type="button" className={button} disabled={busy} onClick={() => move(r, "Bonus", addBonus)}>Bonus</button>
+        <button data-manage type="button" className={button} disabled={busy} onClick={() => move(r, "Payout", payout)}>Payout</button>
+        <button data-manage type="button" className={button} disabled={busy} onClick={() => move(r, "Bonus", addBonus)}>Bonus</button>
       </div>
     ) },
   ];
