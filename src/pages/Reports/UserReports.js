@@ -41,38 +41,6 @@ const Card = ({ className = "", children }) => (
   </div>
 );
 
-const Sparkline = ({ points, color }) => {
-  const width = 100;
-  const height = 34;
-  const step = width / (points.length - 1);
-
-  const path = points
-    .map(
-      (point, index) =>
-        `${index === 0 ? "M" : "L"} ${(index * step).toFixed(
-          1
-        )} ${(height - (point / 100) * height).toFixed(1)}`
-    )
-    .join(" ");
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="mt-1 h-8 w-full"
-      preserveAspectRatio="none"
-    >
-      <path
-        d={path}
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-};
-
 const IconCircle = ({ icon, tone }) => {
   const tones = {
     indigo: "bg-indigo-100 text-indigo-500",
@@ -205,13 +173,6 @@ const SubscriptionPill = ({ tier }) => {
 /* =========================================================
    CHART DATA
 ========================================================= */
-
-
-
-
-
-
-
 
 /* =========================================================
    USER DATA

@@ -50,7 +50,8 @@ const AddPlan = ({
     const formData = new FormData();
 
     Object.entries(form).forEach(([key, value]) => {
-      formData.append(key, value);
+      // Blank optional fields are left out so the backend applies its defaults.
+      if (value !== "") formData.append(key, value);
     });
 
     if (icon) {
