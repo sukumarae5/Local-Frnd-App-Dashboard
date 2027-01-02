@@ -14,11 +14,7 @@ import {
   Download,
   Plus,
   Globe2,
-  Map,
-  Users,
-  Mic,
-  TrendingUp,
-  ChevronDown,
+          ChevronDown,
   ChevronUp,
   Star,
   X,
@@ -62,245 +58,17 @@ const INITIAL_LANGUAGE_FORM = {
 /* Stat Card                                                          */
 /* ================================================================== */
 
-function StatCard({
-  icon: Icon,
-  iconBg,
-  iconText,
-  label,
-  value,
-  badge,
-  note,
-  noteTone,
-  progress,
-}) {
-  return (
-    <div className="flex flex-col rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-gray-500">
-          {label}
-        </span>
-
-        {badge ? (
-          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600">
-            {badge}
-          </span>
-        ) : (
-          Icon && (
-            <span
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ${iconBg} ${iconText}`}
-            >
-              <Icon className="h-4 w-4" />
-            </span>
-          )
-        )}
-      </div>
-
-      <div className="mt-2 text-2xl font-bold text-gray-800">
-        {value}
-      </div>
-
-      {progress != null && (
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
-          <div
-            className="h-full rounded-full bg-indigo-500"
-            style={{
-              width: `${progress}%`,
-            }}
-          />
-        </div>
-      )}
-
-      {note && (
-        <span
-          className={`mt-1.5 text-xs ${
-            noteTone || "text-gray-400"
-          }`}
-        >
-          {note}
-        </span>
-      )}
-    </div>
-  );
-}
-
 /* ================================================================== */
 /* Mini Wave                                                          */
 /* ================================================================== */
-
-function MiniWave({ color = "#c7d2fe" }) {
-  return (
-    <svg
-      viewBox="0 0 100 24"
-      className="mt-1 h-6 w-full"
-      preserveAspectRatio="none"
-    >
-      <path
-        d="M0,18 L15,14 L30,20 L45,8 L60,16 L75,6 L100,12"
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 /* ================================================================== */
 /* New Users Line Chart                                               */
 /* ================================================================== */
 
-function NewUsersLineChart({ values, labels }) {
-  const w = 400;
-  const h = 120;
-
-  const max = Math.max(...values);
-  const min = Math.min(...values);
-  const range = max - min || 1;
-
-  const step =
-    values.length > 1
-      ? w / (values.length - 1)
-      : 0;
-
-  const path = values
-    .map((value, index) => {
-      const x = index * step;
-
-      const y =
-        h -
-        ((value - min) / range) * (h - 16) -
-        8;
-
-      return `${index === 0 ? "M" : "L"}${x.toFixed(
-        1
-      )},${y.toFixed(1)}`;
-    })
-    .join(" ");
-
-  return (
-    <div>
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        className="h-28 w-full"
-        preserveAspectRatio="none"
-      >
-        <path
-          d={path}
-          fill="none"
-          stroke="#4f46e5"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-
-      <div className="mt-1 flex justify-between text-[11px] text-gray-400">
-        {labels.map((label) => (
-          <span key={label}>
-            {label}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /* ================================================================== */
 /* Language Donut                                                     */
 /* ================================================================== */
-
-function LanguageDonut({
-  segments,
-  centerValue,
-  centerLabel,
-}) {
-  const radius = 58;
-  const stroke = 20;
-  const circumference = 2 * Math.PI * radius;
-
-  let offsetAcc = 0;
-
-  return (
-    <div className="flex items-center gap-6">
-      <div className="relative h-36 w-36 shrink-0">
-        <svg
-          viewBox="0 0 150 150"
-          className="h-36 w-36 -rotate-90"
-        >
-          <circle
-            cx="75"
-            cy="75"
-            r={radius}
-            fill="none"
-            stroke="#f1f5f9"
-            strokeWidth={stroke}
-          />
-
-          {segments.map((segment) => {
-            const segmentLength =
-              (segment.pct / 100) * circumference;
-
-            const dasharray = `${segmentLength} ${
-              circumference - segmentLength
-            }`;
-
-            const dashoffset = -offsetAcc;
-
-            offsetAcc += segmentLength;
-
-            return (
-              <circle
-                key={segment.label}
-                cx="75"
-                cy="75"
-                r={radius}
-                fill="none"
-                stroke={segment.color}
-                strokeWidth={stroke}
-                strokeDasharray={dasharray}
-                strokeDashoffset={dashoffset}
-              />
-            );
-          })}
-        </svg>
-
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <div className="text-xl font-bold text-gray-800">
-            {centerValue}
-          </div>
-
-          <div className="text-[10px] font-medium text-gray-400">
-            {centerLabel}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        {segments.map((segment) => (
-          <div
-            key={segment.label}
-            className="flex items-center gap-2 text-sm"
-          >
-            <span
-              className="h-2.5 w-2.5 rounded-full"
-              style={{
-                backgroundColor: segment.color,
-              }}
-            />
-
-            <span className="text-gray-600">
-              {segment.label}{" "}
-              <span className="text-gray-400">
-                ({segment.pct}%)
-              </span>
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /* ================================================================== */
 /* Toggle Field                                                       */

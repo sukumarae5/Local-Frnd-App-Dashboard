@@ -358,7 +358,7 @@ export default function Refunds() {
                   <p className="text-[10px] font-semibold text-indigo-200 uppercase tracking-wide">Active Review</p>
                   <p className="text-sm font-bold text-white">{selectedRefund.id}</p>
                 </div>
-                <button data-manage onClick={() => setSelectedRefund(null)} className="text-indigo-200 hover:text-white">
+                <button onClick={() => setSelectedRefund(null)} className="text-indigo-200 hover:text-white">
                   <X size={16} />
                 </button>
               </div>
